@@ -35,7 +35,7 @@ def request(entity, metric):
     Series exclude empty shows: Kodi's playcount rule otherwise treats empty
     shows as watched. Resume is not a third disjoint watch state.
     """
-    params = {"limits": {"start": 0, "end": 1}}
+    params: dict[str, object] = {"limits": {"start": 0, "end": 1}}
     filters = []
     if entity == "Series":
         filters.append(rule("numepisodes", "greaterthan", "0"))

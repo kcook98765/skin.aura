@@ -29,7 +29,7 @@
                 <control type="image"><height>76</height><texture border="5" colordiffuse="main_fg_12">common/box.png</texture></control>
                 <control type="label">
                     <left>20</left><width>350</width><height>76</height>
-                    <font>font_small</font><textcolor>main_fg_100</textcolor><label>$INFO[ListItem.Label]</label>
+                    <textcolor>main_fg_100</textcolor><label>$INFO[ListItem.Label]</label>
                 </control>
                 <control type="label">
                     <left>390</left><right>20</right><height>76</height>
@@ -40,7 +40,7 @@
                 <control type="image"><height>76</height><texture border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texture><visible>Control.HasFocus(50)</visible></control>
                 <control type="label">
                     <left>20</left><width>350</width><height>76</height>
-                    <font>font_small</font><textcolor>$VAR[LibraryOverview_RowColor]</textcolor><label>$INFO[ListItem.Label]</label>
+                    <textcolor>$VAR[LibraryOverview_RowColor]</textcolor><label>$INFO[ListItem.Label]</label>
                 </control>
                 <control type="label">
                     <left>390</left><right>20</right><height>76</height>
@@ -93,7 +93,7 @@
         <control type="button" id="70">
             <left>1390</left><top>970</top><width>460</width><height>65</height>
             <font>font_statusbar</font><label>$LOCALIZE[31984]</label>
-            <textcolor>main_fg_100</textcolor><focusedcolor>selected</focusedcolor>
+            <textcolor>main_fg_100</textcolor><focusedcolor>Selected</focusedcolor>
             <texturefocus border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texturefocus>
             <texturenofocus border="5" colordiffuse="main_fg_12">common/box.png</texturenofocus>
             <!-- Dispatch is gated, not the control: focus stays stable while busy. -->
@@ -103,7 +103,7 @@
         <control type="button" id="71">
             <left>70</left><top>970</top><width>460</width><height>65</height>
             <font>font_statusbar</font><label>$LOCALIZE[222]</label>
-            <textcolor>main_fg_100</textcolor><focusedcolor>selected</focusedcolor>
+            <textcolor>main_fg_100</textcolor><focusedcolor>Selected</focusedcolor>
             <texturefocus border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texturefocus>
             <texturenofocus border="5" colordiffuse="main_fg_12">common/box.png</texturenofocus>
             <onclick>Action(Back)</onclick>
@@ -112,7 +112,7 @@
         <control type="button" id="72">
             <left>730</left><top>970</top><width>570</width><height>65</height>
             <font>font_statusbar</font><label>$LOCALIZE[20387]</label>
-            <textcolor>main_fg_100</textcolor><focusedcolor>selected</focusedcolor>
+            <textcolor>main_fg_100</textcolor><focusedcolor>Selected</focusedcolor>
             <texturefocus border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texturefocus>
             <texturenofocus border="5" colordiffuse="main_fg_12">common/box.png</texturenofocus>
             <onclick>ActivateWindow(Videos,videodb://recentlyaddedepisodes/,return)</onclick>

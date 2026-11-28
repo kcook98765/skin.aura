@@ -673,7 +673,7 @@
         <value>$LOCALIZE[31988]</value>
     </variable>
     <variable name="LibraryOverview_RowColor">
-        <value condition="Control.HasFocus(50)">selected</value>
+        <value condition="Control.HasFocus(50)">Selected</value>
         <value>main_fg_100</value>
     </variable>
 </includes>
