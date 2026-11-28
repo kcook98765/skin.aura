@@ -253,6 +253,8 @@ class DiscoveryWidget(unittest.TestCase):
         local = "Integer.IsGreater(Window.Property(Aura.Info.DBID),0)"
         gate = play.findtext("visible")
         self.assertEqual(gate, enabled + " + ![" + tagged + " + !" + local + "]")
+        self.assertEqual([n.text for n in play.findall("visible")][1:],
+                         ["!Window.IsVisible(Custom_1140_AiringCalendar.xml)"])
         # Bounded Boolean translation of this exact source expression only;
         # not a Kodi condition evaluator or native visibility acceptance.
         for category in (*categories, "", "Trending Movies", "Aura Online Discovery TV Other"):

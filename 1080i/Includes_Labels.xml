@@ -580,7 +580,7 @@
     </variable>
 
     <variable name="Label_EndTime">
-        <value condition="!String.IsEmpty(ListItem.EndTime) + !String.IsEqual(ListItem.EndTime,System.Time)">$INFO[ListItem.EndTime]</value>
+        <value condition="!String.IsEmpty(ListItem.EndTime) + !String.IsEqual(ListItem.EndTime,System.Time) + !Window.IsVisible(Custom_1140_AiringCalendar.xml)">$INFO[ListItem.EndTime]</value>
     </variable>
 
     <variable name="Label_Genre">
