@@ -107,9 +107,12 @@ class BackupRestoreContracts(unittest.TestCase):
         self.assertIn(CLEAR, [n.text for n in self.settings.findall("onload")])
         self.assertIn(CLEAR, [n.text for n in self.settings.findall("onunload")])
         for number in list(range(9001, 9009)) + [9010]:
-            actions = [n.text for n in self.control(str(number)).findall("onfocus")]
-            self.assertIn(CLEAR, actions)
-            self.assertIn("SetProperty(CurrentFocus,$NUMBER[%s])" % number, actions)
+            actions = [(n.get("condition"), n.text)
+                       for n in self.control(str(number)).findall("onfocus")]
+            self.assertEqual(actions, [
+                (None, "SetProperty(CurrentFocus,$NUMBER[%s])" % number),
+                (None, CLEAR),
+            ])
 
     def test_short_localized_steps_and_notice_replace_each_other(self):
         for number, visible, label in (("9905", NORMAL, "31910"),
