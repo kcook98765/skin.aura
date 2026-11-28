@@ -4,7 +4,7 @@ Open **Airing calendar** from Aura's skin settings. To add it to Home, use the e
 
 **Seven days** covers today and the next six local dates. Use **Today**, **Tomorrow** or a weekday to narrow the list. Weekday tabs select that weekday's next occurrence, including today. Each row gives the local series name and the provider's scheduled episode title, season, episode and date. Artwork and the summary appear when provided. Only TV series with matching external IDs in your Kodi library can appear.
 
-Press **Info** on a schedule row for a read-only episode preview. Select the row to open its Kodi library series. Browse to a locally available episode for its native information, watched status and playback. A schedule listing can appear before the corresponding episode is added to Kodi. **Retry schedule** reevaluates the selected date range. After reconnecting, use Retry to check again. Warm schedules can remain visible offline.
+Press **Info** on a schedule row for a read-only episode preview. Select the row to open its Kodi library series. Browse to a locally available episode for its native information, watched status and playback. Back preserves the selected date and returns focus to the previous row position. The episode at that position can change if the schedule changes while you are away. A schedule listing can appear before the corresponding episode is added to Kodi. **Retry schedule** reevaluates the selected date range. After reconnecting, use Retry to check again. Warm schedules can remain visible offline.
 
 ## Versioned provider audit
 

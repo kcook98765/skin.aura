@@ -890,6 +890,8 @@ def migration_checks(checks, source, roots, original_xml):
     pending = "Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0)"
     ready = pending + " + " + enabled + " + " + library + " + Integer.IsGreater(Container(50).NumItems,0) + !Container(50).IsUpdating"
     restore = "SetFocus(50,$INFO[Window.Property(Aura.Calendar.ReturnRow)],absolute)"
+    correct = "Control.Move(50,-1)"
+    correction_guard = ready + " + Integer.IsGreater(Container(50).NumItems,Window.Property(Aura.Calendar.ReturnRow))"
     clear = "ClearProperty(Aura.Calendar.ReturnRow)"
     unsupported = "!" + enabled + " | !" + library
     holding = enabled + " + " + library + " + " + pending + " + [Container(50).IsUpdating | !Integer.IsGreater(Container(50).NumItems,0)]"
@@ -898,9 +900,9 @@ def migration_checks(checks, source, roots, original_xml):
     checks.require("calendar:return-focus", [(n.get("condition"), n.text) for n in calendar.findall("onload")[1:]] == [
         (unsupported, clear),
         (pending + " + " + enabled + " + " + library + " + [Container(50).IsUpdating | !Integer.IsGreater(Container(50).NumItems,0)]", "SetFocus(71)"),
-        (ready, restore), (ready, clear)] and
+        (ready, restore), (correction_guard, correct), (ready, clear)] and
         [(n.get("condition"), n.text) for n in calendar.findall(".//control[@id='9000']/onfocus")] == [
-            (unsupported, clear), (ready, restore), (ready, clear)] and
+            (unsupported, clear), (ready, restore), (correction_guard, correct), (ready, clear)] and
         retry is not None and ordinary_retry is not None and retry.findtext("visible") == holding and
         ordinary_retry.findtext("visible") == enabled + " + " + library + " + ![" + pending + " + [Container(50).IsUpdating | !Integer.IsGreater(Container(50).NumItems,0)]]" and
         actions(retry, "onclick") == ["SetProperty(Aura.Calendar.Retry,$VAR[AiringCalendar_RetryNext])"] and

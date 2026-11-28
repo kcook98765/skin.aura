@@ -8,6 +8,7 @@
     <onload condition="!System.AddonIsEnabled(script.skin.info.service) | !Library.HasContent(tvshows)">ClearProperty(Aura.Calendar.ReturnRow)</onload>
     <onload condition="Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0) + System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows) + [Container(50).IsUpdating | !Integer.IsGreater(Container(50).NumItems,0)]">SetFocus(71)</onload>
     <onload condition="Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0) + System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows) + Integer.IsGreater(Container(50).NumItems,0) + !Container(50).IsUpdating">SetFocus(50,$INFO[Window.Property(Aura.Calendar.ReturnRow)],absolute)</onload>
+    <onload condition="Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0) + System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows) + Integer.IsGreater(Container(50).NumItems,0) + !Container(50).IsUpdating + Integer.IsGreater(Container(50).NumItems,Window.Property(Aura.Calendar.ReturnRow))">Control.Move(50,-1)</onload>
     <onload condition="Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0) + System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows) + Integer.IsGreater(Container(50).NumItems,0) + !Container(50).IsUpdating">ClearProperty(Aura.Calendar.ReturnRow)</onload>
     <controls>
         <include>Global_Background</include>
@@ -19,6 +20,7 @@
                  consume the handoff only after the rebound directory has settled. -->
             <onfocus condition="!System.AddonIsEnabled(script.skin.info.service) | !Library.HasContent(tvshows)">ClearProperty(Aura.Calendar.ReturnRow)</onfocus>
             <onfocus condition="Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0) + System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows) + Integer.IsGreater(Container(50).NumItems,0) + !Container(50).IsUpdating">SetFocus(50,$INFO[Window.Property(Aura.Calendar.ReturnRow)],absolute)</onfocus>
+            <onfocus condition="Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0) + System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows) + Integer.IsGreater(Container(50).NumItems,0) + !Container(50).IsUpdating + Integer.IsGreater(Container(50).NumItems,Window.Property(Aura.Calendar.ReturnRow))">Control.Move(50,-1)</onfocus>
             <onfocus condition="Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0) + System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows) + Integer.IsGreater(Container(50).NumItems,0) + !Container(50).IsUpdating">ClearProperty(Aura.Calendar.ReturnRow)</onfocus>
             <left>70</left>
             <top>145</top>

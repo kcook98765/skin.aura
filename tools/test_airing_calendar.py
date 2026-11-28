@@ -25,6 +25,8 @@ ROWS = "Integer.IsGreater(Container(50).NumItems,0)"
 DAY = "$INFO[Window.Property(Aura.Calendar.Day)]"
 PENDING = "Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0)"
 RESTORE = "SetFocus(50,$INFO[Window.Property(Aura.Calendar.ReturnRow)],absolute)"
+CORRECT = "Control.Move(50,-1)"
+BEFORE_LAST = "Integer.IsGreater(Container(50).NumItems,Window.Property(Aura.Calendar.ReturnRow))"
 CLEAR = "ClearProperty(Aura.Calendar.ReturnRow)"
 VALID = ENABLED + " + !Container(50).IsUpdating + Integer.IsGreater(Container(50).ListItem.Property(tvshowdbid),0)"
 
@@ -35,7 +37,8 @@ def condition(value, state):
         return True
     atoms = {ENABLED: state.get("enabled", True), LIBRARY: state.get("library", True),
              UPDATING: state.get("updating", False), ROWS: state.get("rows", False),
-             PENDING: state.get("pending", False)}
+             PENDING: state.get("pending", False),
+             BEFORE_LAST: state.get("num_items", 0) > state.get("return_row", 0)}
     for name, choices in (("Day", ("week", "today", "tomorrow")),
                           ("Retry", ("alternate",))):
         for choice in choices:
@@ -125,7 +128,7 @@ class AiringCalendar(unittest.TestCase):
                          ["$LOCALIZE[31921]", "$LOCALIZE[33006]", "$LOCALIZE[33007]",
                           *["$LOCALIZE[%s]" % n for n in range(11, 18)]])
         # Focus may complete a pending return, but must never change the date/query.
-        self.assertEqual([n.text for n in tabs.findall("onfocus")], [CLEAR, RESTORE, CLEAR])
+        self.assertEqual([n.text for n in tabs.findall("onfocus")], [CLEAR, RESTORE, CORRECT, CLEAR])
         for item in items:
             self.assertEqual([n.text for n in item.findall("onclick")],
                              ["SetProperty(Aura.Calendar.Day,%s)" % item.findtext("property"), CLEAR])
@@ -279,7 +282,7 @@ class AiringCalendar(unittest.TestCase):
     def test_return_handoff_events_are_bounded_and_empty_result_remains_usable(self):
         loads = self.window.findall("onload")
         self.assertEqual([n.text for n in loads],
-                         ["SetProperty(Aura.Calendar.Day,week)", CLEAR, "SetFocus(71)", RESTORE, CLEAR])
+                         ["SetProperty(Aura.Calendar.Day,week)", CLEAR, "SetFocus(71)", RESTORE, CORRECT, CLEAR])
         for number in (70, 71):
             self.assertEqual(self.control(number).get("type"), "button")
         for tag in ("left", "top", "width", "height", "label", "font", "texturefocus", "texturenofocus"):
@@ -305,6 +308,30 @@ class AiringCalendar(unittest.TestCase):
         for node in self.window.iter():
             if "ReturnRow" in (node.text or ""):
                 self.assertNotIn("Skin.", node.text)
+
+    def test_return_row_correction_guard_first_middle_last_and_truncated(self):
+        ready = PENDING + " + " + ENABLED + " + " + LIBRARY + " + " + ROWS + " + !" + UPDATING
+        for nodes in (self.window.findall("onload"), self.control(9000).findall("onfocus")):
+            restore_index = next(i for i, node in enumerate(nodes) if node.text == RESTORE)
+            self.assertEqual([(n.text, n.get("condition")) for n in nodes[restore_index:]],
+                             [(RESTORE, ready), (CORRECT, ready + " + " + BEFORE_LAST), (CLEAR, ready)])
+            move = nodes[restore_index + 1]
+            # Source guard/model only: SetFocus takes a zero-based index and
+            # clamps; CurrentItem captured a positive one-based ordinal.
+            for name, row, count, expected_move in (
+                    ("first", 1, 4, True), ("middle", 2, 4, True),
+                    ("last", 4, 4, False), ("truncated", 4, 2, False),
+                    ("singleton", 1, 1, False), ("empty", 4, 0, False)):
+                for enabled, library, updating, pending in itertools.product((False, True), repeat=4):
+                    with self.subTest(event=move.tag, case=name, enabled=enabled,
+                                      library=library, updating=updating, pending=pending):
+                        state = dict(enabled=enabled, library=library, updating=updating,
+                                     pending=pending, rows=count > 0, num_items=count, return_row=row)
+                        moved = condition(move.get("condition"), state)
+                        self.assertEqual(moved, expected_move and enabled and library and not updating and pending)
+                        if enabled and library and not updating and pending and count:
+                            selected_ordinal = min(row + 1, count) - int(moved)
+                            self.assertEqual(selected_ordinal, min(row, count))
 
     def test_authored_provider_boundaries_remain_enabled(self):
         checks = Checks()
