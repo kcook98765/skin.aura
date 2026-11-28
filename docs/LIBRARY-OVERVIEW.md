@@ -1,325 +1,282 @@
-# Library overview — Stage 10A (#50 under #30)
+# Library overview
 
-## Scope and source identity
+For **Aura 2.1.1 (`skin.aura`) on Kodi 21.3 Omega**. Open
+**Settings → Skin settings → Miscellaneous → Library overview** to see a
+snapshot of the current Kodi profile's video and music library. Counts use
+Kodi's configured database and work with providers offline. Disconnected media
+remain countable while their records remain in that database.
 
-Source/audit handoff for **Kodi 21.3 Omega**, Aura `skin.aura` **2.1.1**.
-Starting HEAD was `c9d3f949535c74af601fe29b9389fa5ca4ec38d8`, on
-`feature/omega-library-overview`, in the authorized Stage 10 worktree. During
-implementation HEAD moved externally to
-`9f8fe3122eeb212f57adc56668d822909f4f0dc1`; this agent did not commit, reset,
-push, package, deploy or operate Kodi. The final handoff includes uncommitted
-source after that checkpoint. Coordination owns source checkpointing and native
-execution. No Stage 10B or maintenance implementation is authorized here.
+## Browse and refresh
 
-Exact core excerpts audited: the supplied
-`aura-library-stage10.ydq2N4Hm/kodi-21.3` directory. Provider sources are the
-retained Stage 1 `official/source` copies, not a moving online branch or a
-provider configuration. This document records source semantics, not measured
-performance or acceptance on the restored Flathub profile.
+Select a statistic row to browse its native Kodi library. Watched, unwatched
+and in-progress figures are read-only and have no filtered browse action.
 
-## Entry, layout and navigation
+| Row | Browse destination | Count and display limits |
+| --- | --- | --- |
+| Movies | `videodb://movies/titles/` | Movie entities. Versions, files and sets are not separate counted entities. Grouping and native filters can change displayed rows. |
+| Series with episodes | `videodb://tvshows/titles/` | Excludes empty series. Native browsing also follows the empty-series visibility setting and other display filters. |
+| Episodes | `videodb://tvshows/titles/-1/-1/` | All shows and seasons, including specials. Native display filters apply. |
+| Music videos | `videodb://musicvideos/titles/` | Native titles and display filters. |
+| Album artists | No browse action | Explicit API album-artist membership can differ from the native artist display setting. |
+| Albums | `musicdb://albums/` | Album releases, excluding single releases. Native display filters apply. |
+| Songs | `musicdb://songs/` | All songs, including singles. Native display filters apply. |
 
-**Settings → Skin settings → Miscellaneous → Library overview**, button
-**9618**, opens `Custom_1142_LibraryOverview.xml` via `ActivateWindow(1142)`.
-This follows the existing optional Airing calendar entry pattern. Existing
-System information is hardware/system-focused; MediaSettings is a native
-settings destination, not an existing aggregate overview. Neither is replaced.
+**Recently added episodes** opens `videodb://recentlyaddedepisodes/` without a
+count. Kodi caps this result using its configured recent-items limit. A browse
+window's displayed row count can differ from the overview's entity total.
+Native context actions and playback remain available inside browse windows.
+The overview issues no playback or library-mutation commands.
+
+Opening the overview or selecting **Refresh counts** takes a new snapshot.
+Returning from native browsing can also trigger a new snapshot through window
+onload. Playback, scans, cleans, removals and other library changes do not
+update a page left open. Select Refresh after those operations.
+
+Old figures clear when a batch starts. Status changes from `busy` to `ready`,
+`partial`, `restricted` or `interrupted`. A Busy guard suppresses overlapping
+requests. Leaving stops further calls between requests. An executing native
+request has no adapter timeout or forced abort. There is no recurring timer,
+event observer, polling loop or background daemon. Only transient window
+properties are written. Settings, persistent caches and media records are
+unchanged.
+
+Back uses Kodi history. Browse actions use `ActivateWindow(...,return)`.
+The settings entry is control **9618**, opening custom window **1142**
+(`Custom_1142_LibraryOverview.xml`, native window **11142**). Statistic list
+**50** and buttons **70** Refresh, **71** Back, **72** Recently added episodes
+and **73** Library maintenance have keyboard and mouse navigation. Return to
+Skin settings restores `CurrentFocus=9006`, then **9618**, after the existing
+settings focus reset.
 There is no new Home item, shortcut migration or settings toggle.
 
-The custom window's native numeric identity is **11142** (custom ID 1142 plus
-10000). It uses Aura's existing background, fonts, colours and box textures.
-Seven 80-pixel rows fit between y=260 and y=820; notes end before the controls
-at y=970–1035. Existing English fallback localizations 31979–31989 describe
-the legend, offline snapshot and missing figures. Other locales are unchanged.
-Rendering, glyph fit and contrast still require native inspection.
+## Count definitions and limits
 
-Control **50** contains seven authored statistic rows. Clicking a video row
-opens its native library, not a watched/in-progress subset:
+`resources/library_overview.py` uses local `xbmc.executeJSONRPC`. Each request
+has `limits={"start":0,"end":1}`, no sort, no requested detail or artwork
+properties, and no paging. Only a successful response's integer `limits.total`
+is accepted. Zero displays as **0**. Missing, negative, non-integer, malformed
+or JSON-RPC error totals display as **—**. Item-list length, `limits.end`,
+HasContent and provider defaults are never count fallbacks. A successful
+response can still conceal a Kodi database error.
 
-| Row | Native destination | Matching/display caveat |
-| --- | --- | --- |
-| Movies | `videodb://movies/titles/` | Native watched/text/view filters and movie grouping can change displayed rows. Count is movie entities, not files, versions or sets. |
-| Series with episodes | `videodb://tvshows/titles/` | Count excludes empty series; native titles additionally obey the user's empty-series visibility and other display filters. It is an actionable general browse view, not a claim that its displayed row count must equal the statistic. |
-| Episodes | `videodb://tvshows/titles/-1/-1/` | Native all-series/all-season episode browse; display filters still apply. |
-| Music videos | `videodb://musicvideos/titles/` | Native titles and display filters. |
-| Album artists | None (`noop`) | Read-only: explicit API album-artist membership need not match the user's native artist display setting. |
-| Albums | `musicdb://albums/` | Album releases, excluding single releases, plus native display filtering. |
-| Songs | `musicdb://songs/` | All songs including singles, plus native display filtering. |
-
-All browse actions use `ActivateWindow(...,return)`, never ReplaceWindow or
-playback. Individual watch/resume figures are read-only: no filtered URL is
-pretended to match them. JSON XSP directory URLs are **not implemented**.
-Existing browsing, context actions and playback inside native library windows
-are left to Kodi; the overview itself issues no playback or mutation command.
-
-Buttons **70** Refresh counts, **71** Back, and **72** Recently added episodes
-are mouse targets with a closed keyboard focus graph. The latter reuses
-`videodb://recentlyaddedepisodes/`, as already used by Aura's TV shortcuts.
-It has **no count**. Core `VideoDatabase.cpp:8573–8578` applies its configured
-recent-items cap; that result's `limits.total` would not be a whole-library total.
-
-Back uses Kodi history, not a forced Home jump. The overview has no `onback`
-override and no `defaultcontrol always="true"`; native window state is intended
-to retain row 50's selected item, or button 72, on return from browsing.
-This retention is a native test gate, not proven by XML parsing. Returning to
-SkinSettings explicitly restores `CurrentFocus=9006`, then focus **9618**, after
-`Defs_Settings_OnLoad` has performed its existing topbar focus reset. Existing
-settings controls and their actions are not rewritten. SkinSettings' existing
-shortcut-build-on-unload behavior remains unchanged.
-
-## Exact figure definitions
-
-`resources/library_overview.py` executes built-in **local** `xbmc.executeJSONRPC`.
-Only `limits.total` from a successful response is used. Every request uses
-`limits={"start":0,"end":1}`, no sort, no requested detail/art properties and
-no paging. A successful integer **0** remains `0`; missing, negative,
-non-integer, malformed or JSON-RPC error totals become **—**. There is no
-fallback to item-list length, `limits.end`, HasContent or a provider's default.
-This detects API/shape errors, not errors that Kodi itself might conceal inside
-an otherwise successful response.
-
-| Entity | Method/selection | Watched and unwatched | In progress |
+| Entity | API and selection | Watched / unwatched | In progress |
 | --- | --- | --- | --- |
-| Movies | `VideoLibrary.GetMovies` | `playcount greaterthan "0"` / `playcount is "0"` | `inprogress true`, `value=""`: native resume-bookmark membership. |
-| Series with episodes | `VideoLibrary.GetTVShows`; **every** metric ANDs `numepisodes greaterthan "0"` | Native series playcount rule: complete / incomplete library episode viewing; incomplete is not synonymous with never started. Empty series excluded from numerator and denominator. | Native series smart-playlist rule: some but not all episodes watched, OR no watched episodes with a positive episode resume position. |
-| Episodes | `VideoLibrary.GetEpisodes`, all shows/seasons | Same native playcount filters as movies | Same bookmark rule, at episode entity level. Specials are not excluded. |
-| Music videos | `VideoLibrary.GetMusicVideos` | Same native playcount filters | **Unsupported** in the audited 21.3 smart-playlist rules; show —, never query it. |
+| Movies | `VideoLibrary.GetMovies` | `playcount greaterthan "0"` / `playcount is "0"` | `inprogress true`, `value=""`, using native resume-bookmark membership. |
+| Series with episodes | `VideoLibrary.GetTVShows`, AND `numepisodes greaterthan "0"` on every metric | Native complete / incomplete library-episode viewing rule. Incomplete includes never-started series. | Some but not all episodes watched, or no watched episodes with a positive episode resume position. |
+| Episodes | `VideoLibrary.GetEpisodes`, all shows and seasons | Same playcount filters as movies. | Same bookmark rule at episode level. |
+| Music videos | `VideoLibrary.GetMusicVideos` | Same playcount filters. | Unsupported by the audited 21.3 smart-playlist rules. Displays — without a query. |
 | Album artists | `AudioLibrary.GetArtists`, `albumartistsonly=true`, `allroles=false` | Not requested | Not requested |
 | Albums | `AudioLibrary.GetAlbums`, `includesingles=false` | Not requested | Not requested |
 | Songs | `AudioLibrary.GetSongs`, `includesingles=true`, `singlesonly=false` | Not requested | Not requested |
 
-All emitted filter leaves contain **field, operator and value**. Kodi 21.3
-`List.Filter.Rule` requires `value` even for the boolean operator `true`.
-Coordination's first native run reached the page but reported a partial
-snapshot; its exact-schema feedback identified the previously missing empty
-value on the three in-progress queries. That defect is corrected and has a
-negative required-key regression control. Native rerun of the correction is
-pending; the initial focused tests had not covered this schema requirement.
+Every filter leaf supplies `field`, `operator` and `value`. Kodi 21.3 requires
+`value` even for boolean operator `true`. The three in-progress queries include
+the required empty value, covered by a negative required-key regression control.
 
-Video watched/unwatched are queried independently, not inferred from whether
-the library exists. They partition an entity's total under normal stable Kodi
-data. In progress is **not** a third disjoint bucket: movie/episode bookmarks
-can overlap watched, and incomplete series overlap the unwatched series count.
-It is never subtracted from total or unwatched. A series' percentage uses
-series watched / series total, never episode counts; likewise each other video
-row uses its own entity denominator. Percent is one decimal and hidden for
-empty or unavailable totals/watched values. A valid 0% for a nonempty library
-is displayed. Plain decimal numbers avoid formatted-zero/unavailable confusion.
+Watched and unwatched are independent queries and normally partition each
+video entity's total. In progress overlaps those counts. Movie and episode
+bookmarks can overlap watched, and incomplete series overlap unwatched. No
+in-progress figure is subtracted from total or unwatched. Each percentage is
+**that row's watched / total**, shown to one decimal place. Series percentages
+use series counts. Empty or unavailable total/watched values hide the
+percentage. A valid **0.0%** for a nonempty library remains visible.
 
-Queries are separate observations, not a database transaction. If watched +
-unwatched differs from total, both watch counts and percentage are suppressed.
-Any subtotal greater than a known total is suppressed rather than clamped.
-Errors/inconsistencies make status `partial`. Consistent results do not prove
-the library stayed unchanged throughout the batch.
+Requests are separate observations without a database transaction. If watched
+plus unwatched differs from total, both watch counts and the percentage are
+suppressed. A subtotal exceeding a known total is suppressed. Errors and
+inconsistencies produce `partial`. A consistent batch does not establish that
+the library stayed unchanged throughout.
 
-### Core evidence and bounded cost
+### Bounded cost and lock controls
 
-* `LibraryGUIInfo.cpp`: HasContent answers booleans, not count labels.
-  Its scanning conditions are queue state, not a count or completion receipt.
-* `AddonBuiltins.cpp:212–281`: RunScript accepts a Python script URL. If the
-  argument is not an add-on ID, `scriptpath=params[0]`, then ExecuteAsync uses
-  that path. The adapter uses `special://skin/resources/library_overview.py`,
-  avoiding a new script extension/manifest import and avoiding default
-  `xbmcaddon.Addon()` context when invoked with no script add-on object.
-* `VideoLibrary.cpp:29–83,143–185,241–295,324–368` parses limits into the
-  database sort description and converts rule filters into XSP internally.
-  `HandleItems:1147–1154` carries the database total even with a one-item page;
-  `FileItemHandler.cpp:292–303` publishes limits before serializing the page.
-* `VideoDatabase.cpp:8183–8225,8317–8355,8445–8483,9346–9401`: for the chosen
-  no-sort/no-XSP-limit requests, SQL `COUNT(1)` is followed by SQL LIMIT. Thus
-  this is not requesting a huge CFileItemList merely to count it. A count can
-  still scan tables, joins and aggregate views; it is not constant-time SQL.
-  Native item/thumbnail-loader setup can still occur for the one returned row.
-* `SmartPlayList.cpp:780–811,1009–1012,1057–1065`: movie/episode in-progress
-  checks bookmark type 1, series uses the episode/watch rule above, and the
-  video zero-playcount rule includes NULL. The music-video field list at
-  479–498 and boolean handler have no music-video in-progress support.
-* `VideoDatabase.cpp:419–434`: native series counts come from the tvshowcounts
-  view, not a Python episode summation. They follow Kodi's stored episode and
-  watched-count semantics. `GetTvShowsNav:8311–8314` applies empty-show display
-  preference; JSON-RPC `GetTVShows` calls ByWhere directly, hence our explicit
-  nonempty filter. The overview's series smart rule is not a reimplementation
-  of the separately authored `GetInProgressTvShowsNav:8589–8594` predicate.
-* `AudioLibrary.cpp:GetArtists/GetAlbums/GetSongs` calls the JSON database
-  methods with parsed limits. `MusicDatabase.cpp:6626–6629,7364–7368,7809–7812`
-  performs SQL counts; `6732–6737,7453–7458,7939–7944` applies SQL page limits
-  before returning entity rows. No Python enumeration is needed. Album release
-  filtering follows `MusicDatabase.cpp:13658–13663`.
+One successful open or Refresh makes **18 sequential local calls**: four each
+for movies, series and episodes, three for music videos, and three audio totals.
+For these no-sort/no-XSP-limit requests, Kodi runs SQL `COUNT(1)` and applies SQL
+page limits before returning entity rows. Counts can scan tables, joins and
+aggregate views. Native item and thumbnail-loader setup can occur for the one
+returned row. Large-library and remote-MySQL timing remain unqualified. Kodi's
+configured database can itself be remote. The adapter creates no additional
+connection and consults no media files, online metadata or provider databases.
 
-One successful open/Refresh batch makes **18 sequential local calls**: four
-each for movies/series/episodes, three for music videos, and three audio totals.
-There is no claim about elapsed time on a large or remote-MySQL Kodi library.
-Native measurements must qualify that cost. The active profile's configured
-Kodi database may itself be remote; the adapter does not create another
-connection or consult media files, online metadata or provider databases.
+Audited video methods apply source-lock filtering **after** SQL totals.
+Consequently, when `System.HasLocks` is true and `System.IsMaster` is false,
+the adapter refuses **all count queries**, clears old values and displays
+`restricted`. This includes audio counts. Native browsing retains Kodi's own
+authorization. The adapter never unlocks sources or infers access from a
+profile name. Native lock/master and stale-value behavior remain pending.
 
-### Profile and source-lock policy
+## Versioned implementation and capability audit
 
-Counts describe the current Kodi profile's database, not storage accessibility
-or a filesystem inventory. Source-lock filtering occurs **after** SQL totals
-in the audited video methods (`VideoDatabase.cpp:8241–8245,8371–8374,
-8500–8503,9417–9419`). Therefore those totals cannot safely be advertised as
-locked-source-filtered counts. `SystemGUIInfo.cpp:541–542,557–558` establishes
-`System.HasLocks` and `System.IsMaster` semantics.
+The reviewed Kodi source is pinned to [21.3-Omega][core]. Provider entries
+describe the reviewed versions and relevant routes. The overview does not use
+their counts, start their services or change their settings and enrichment.
+This is a bounded audit within the 32 reviewed runtime dependencies.
 
-The adapter refuses **all count queries** when `System.HasLocks` is true and
-`System.IsMaster` is false. It clears previous numbers and shows `restricted`;
-native browsing still enforces Kodi's own authorization. This conservative
-policy also suppresses audio counts in that session. It does not unlock
-anything or infer permission from the current profile's name. Native testing
-must verify the condition behavior and no stale aggregates in this branch.
-
-## Reviewed provider/capability inventory
-
-No overview query uses these providers, changes their settings, starts their
-services or changes their existing Aura enrichment behavior.
-
-| Retained provider/version | Audited capability | Disposition |
+| Component/version | Reviewed implementation and capability | Overview use or limit |
 | --- | --- | --- |
-| Skin Info Service **2.0.2** | `lib/plugin/pathstats.py:get_path_statistics/handle_path_stats`; Files.GetDirectory of all video items, playcount/resume plus TV episode properties; Home `SkinInfo.PathStats.*` and one plugin item. TV shows form three categories; movies/episodes prioritize resume over watched. Missing/error returns initialized zeros. | Rejected as an authoritative whole-library count: enumeration, ambiguous error zeros and incompatible partition/overlap semantics. No audio equivalent established by this route. |
-| Embuary Helper **2.0.8** | `resources/lib/plugin_content.py:getpathstats`; Files.GetDirectory without a one-row limit, caller prefix (default Stats), counts episode/TV metadata and other items' playcount/resume. Broad exception handling leaves zero or partial accumulators. | Rejected for this snapshot. Its watched and in-progress can overlap; the non-TV item count is not a complete mixed-library entity total. Existing widgets/helpers unchanged. |
-| TMDb Helper **5.4.16** | `resources/tmdbhelper/lib/api/kodi/rpc.py:KodiLibrary` enumerates typed native movie/show/season/episode metadata into cached lookup records; database caching uses 180-minute entries and empty-result fallbacks. | Useful existing ID/metadata lookup, not a vetted aggregate count interface. No new query or cache use. |
-| Embuary Info **2.0.8** | `resources/lib/localdb.py:get_local_media/query_local_media` gets full sorted movie/show lists with metadata and local cache. | Existing enrichment/local matching, not a bounded count or music statistics source. No new use. |
-| Skin Shortcuts **2.0.3** | Existing `Items_Settings` route into SkinSettings and existing saved/native browse actions; widget/source selection infrastructure. | Reuse navigation patterns only; no saved shortcut or generated Home changes. |
+| Kodi **21.3 Omega** | Local video/audio JSON-RPC totals with one-row limits and native rule filters. | Sole count source. HasContent supplies booleans only. |
+| Skin Info Service **2.0.2** | `lib/plugin/pathstats.py:get_path_statistics/handle_path_stats` enumerates video items with `Files.GetDirectory`, emitting `SkinInfo.PathStats.*` and a plugin item. TV has three categories. Movies/episodes prioritize resume over watched. Errors can retain initialized zeros. | Unsuitable for authoritative totals because of enumeration, ambiguous zeros and different overlap semantics. No audio equivalent established by this route. |
+| Embuary Helper **2.0.8** | `resources/lib/plugin_content.py:getpathstats` enumerates directory items without a one-row limit, using a caller prefix, default `Stats`. Exceptions can leave zero or partial counts. Watched and in-progress can overlap. | No count use. Non-TV item counts do not establish a complete mixed-library total. Existing helpers remain unchanged. |
+| TMDb Helper **5.4.16** | `resources/tmdbhelper/lib/api/kodi/rpc.py:KodiLibrary` enumerates typed native movie/show/season/episode metadata into cached lookup records, with 180-minute entries and empty-result fallbacks. | Existing ID/metadata lookup. No qualified aggregate count interface or new cache use. |
+| Embuary Info **2.0.8** | `resources/lib/localdb.py:get_local_media/query_local_media` gets full sorted movie/show metadata lists with a local cache. | Existing enrichment/local matching. No bounded count or music-statistics use. |
+| Skin Shortcuts **2.0.3** | `Items_Settings`, saved/native browse actions and widget/source selection infrastructure. | Existing navigation patterns reused. No saved-shortcut or generated Home changes. |
+| Global Search **9.0.7** | Local Kodi library search and result browsing. | Local search only. Existing entry remains unchanged. Search results never supply overview totals. |
 
-The existing Global Search entry/dependency and its browsing remain unchanged;
-search results are not used as library totals. This is a bounded audit of the
-relevant retained provider routes, not a claim to enumerate every capability
-of all 32 reviewed runtime dependencies.
+### Reviewed Kodi source
 
-### Deliberately omitted / unsupported figures
+- [JSON-RPC video handlers][video-rpc] parse limits and rule filters and carry
+  database totals through `HandleItems`. [FileItemHandler][items] publishes
+  limits before page serialization. [Audio handlers][audio-rpc] pass parsed
+  limits to the JSON database methods.
+- [Video database][video-db] count/page paths are at lines 8183–8225,
+  8317–8355, 8445–8483 and 9346–9401. Source-lock post-filtering is at
+  8241–8245, 8371–8374, 8500–8503 and 9417–9419. The `tvshowcounts` view
+  supplies native episode/watched semantics. `GetTVShows` calls ByWhere
+  directly, requiring the overview's explicit nonempty-series filter. Its
+  smart rule is distinct from `GetInProgressTvShowsNav`.
+- [Smart-playlist rules][rules] define bookmark type 1 for movie/episode
+  in-progress, the series episode/watch rule and NULL-inclusive zero playcount
+  at 780–811, 1009–1012 and 1057–1065. The music-video field list at 479–498
+  and boolean handler provide no music-video in-progress support.
+- [Music database][music-db] performs SQL counts at 6626–6629, 7364–7368 and
+  7809–7812, with page limits at 6732–6737, 7453–7458 and 7939–7944. Album
+  release filtering is at 13658–13663.
+- [LibraryGUIInfo][library-info] exposes HasContent and queue scanning state.
+  [SystemGUIInfo][system-info] defines HasLocks and IsMaster at 541–542 and
+  557–558. [RunScript][script] accepts a Python path and executes it
+  asynchronously. The adapter uses
+  `special://skin/resources/library_overview.py` without a script extension,
+  manifest import or default `xbmcaddon.Addon()` context.
 
-* No invented `VideoLibrary.GetStatistics`, `AudioLibrary.GetStatistics` or
-  aggregate library-count method: none is established by the audited handlers.
-* **Seasons:** `VideoLibrary.GetSeasons:206–220` uses per-show GetSeasonsNav,
-  then HandleFileItemList; limits are not pushed through that JSON handler.
-  No whole-library season total or per-show query fan-out is implemented.
-* **Movie sets:** `GetMovieSets:105–116` obtains sets before limiting the
-  serialized result. No bounded aggregate set total is implemented. Movie
-  entity totals are never relabeled as set totals.
-* **Recently added:** navigation only, because the native result is capped;
-  no count masquerades as a whole-library or time-period inventory.
-* **Music playback:** no played/unplayed, album watched percentage, resume or
-  total play-event count. Song playcounts are not video watched semantics;
-  album/artist aggregate playback definitions and matching browse routes would
-  need separate qualification. No music playback is started by this page.
-* No provider-sourced counts, disk size/duration sums, storage/source totals,
-  online-only media, PVR inventory or filesystem availability check.
+### Available and omitted capabilities
 
-## Scan/clean source audit only — no maintenance controls
+- No aggregate `VideoLibrary.GetStatistics` or `AudioLibrary.GetStatistics`
+  method is established by the reviewed handlers.
+- **Seasons:** `GetSeasons` uses per-show `GetSeasonsNav` without pushing limits
+  through that JSON handler. No whole-library total or per-show fan-out.
+- **Movie sets:** `GetMovieSets` obtains sets before limiting serialization.
+  No bounded set total. Movie totals retain movie-entity semantics.
+- **Recently added:** browse only. The configured cap in
+  [VideoDatabase.cpp, lines 8573–8578][recent] prevents a whole-library total.
+- **Music playback:** no played/unplayed, album watched percentage, resume or
+  total play-event count. Song playcounts do not define video watched state.
+  Album/artist playback aggregates and matching routes remain unqualified.
+- **Available, not shown:** native song `playcount` and `lastplayed` fields
+  and recently added/recently played music routes. The overview requests no
+  song playback details and adds no recent-music entry.
+- No JSON XSP browse URLs, provider counts, disk-size/duration sums,
+  storage/source totals, online-only media, PVR inventory or filesystem
+  availability checks.
 
-`LibraryBuiltins.cpp:310–331` shows UpdateLibrary(video/music) is effectively
-a start/**stop** toggle when already scanning; its implementation uses the
-second argument for directory and third for userInitiated, despite the nearby
-older parameter comment. `VideoLibrary.Scan:967–975` and
-`AudioLibrary.Scan:1034–1042` dispatch this builtin and return **ACK**, not proof
-that scanning succeeded or completed.
+## Optional library maintenance
 
-`LibraryBuiltins.cpp:38–108` guards clean against scanning, supports video
-content/path selection and modal/user-initiated variants, and can return
-without cleaning when selected paths are empty. Music clean uses its own
-queue. `VideoLibrary.Clean:1003–1017` / `AudioLibrary.Clean:1066–1074` dispatch
-builtins and return ACK. Queue scanning state also includes cleaning jobs
-(`VideoLibraryQueue.cpp` / `MusicLibraryQueue.cpp`); a boolean alone is not a
-phase/progress/success record. No scan, clean, cancel, export or reset action
-is wired into this page or adapter. Stage 10B remains gated.
+Overview button **73** opens the separate optional maintenance screen **1143**
+(`Custom_1143_LibraryMaintenance.xml`, native window **11143**). Opening either
+screen starts no maintenance operation. Initial focus is the safe **Back**
+control **80**, which remains available during operations and restricted sessions.
 
-## Offline lifecycle and refresh
+- **Update video/music library** dispatches `UpdateLibrary(video)` or
+  `UpdateLibrary(music)`. Every operation and settings entry checks
+  `!Library.IsScanning + [!System.HasLocks | System.IsMaster]` on both enable
+  and click. An active library queue or a locked non-master session disables
+  those entries. The scan guard prevents an update click from toggling an
+  existing scan off.
+- **Active-operation status** uses `Library.IsScanningVideo` and
+  `Library.IsScanningMusic`, with an idle label from `!Library.IsScanning`
+  and a lock warning. Queue state covers updating and cleaning. It supplies
+  no phase, percentage, completion or success result.
+- **Native settings and sources** open `MediaSettings` at `source.videos`,
+  `source.music` or `library`. Native scans honor the existing source and
+  scraper settings. They can access configured media and metadata services.
+  The offline count qualification does not establish offline scan behavior.
+- **Clean video/music library** opens native settings at
+  `videolibrary.cleanup` or `musiclibrary.cleanup`. The owner selects Clean
+  library there and responds to Kodi's confirmation. Cancelling that
+  confirmation leaves the clean unstarted. Cancellation during an operation
+  remains Kodi's native responsibility. The maintenance screen adds no
+  direct clean, stop or cancel command.
+- **Settings level and return focus:** the implementation preserves both.
+  Native Clean visibility requires
+  **Advanced or Expert**. At lower levels, only the Library category may be
+  focused. The screen never raises the level or automatically selects Clean.
+  Its default control has no forced-reset flag, allowing the originating
+  control to retain focus on native settings return. Back to the overview
+  explicitly restores button **73**. Native Stage 10B focus and cancellation
+  results will be supplied by Codex.
 
-Open runs the adapter once, as does explicit Refresh. Returning from a native
-browse window can invoke onload and take a new snapshot as well. Status is
-`busy` during the batch, then `ready`, `partial`, `restricted` or `interrupted`.
-Old numbers clear at the beginning. A window-local Busy guard and the Refresh
-action condition suppress overlapping requests; concurrency/rapid-click
-behavior still needs native verification. Leaving stops further calls between
-requests, not an already executing native request. No API timeout, forced
-abort, daemon, recurring timer, event observer or polling loop is added.
+### Native scan and clean semantics
 
-No internet is needed for these counts. Offline means database-known library
-items remain countable even when their media storage is disconnected. Playback,
-scans, cleans, removals or library changes while the page stays open do **not**
-refresh this snapshot. Refresh after those operations. A page-bounded event
-observer would require a separate proposal to Codex; none is implemented or
-implicitly authorized. Only transient window properties are written, not
-settings, JSON caches, a cache database or media records.
+[LibraryBuiltins.cpp][maintenance] implements `UpdateLibrary(video/music)` as
+a start/**stop** toggle when already scanning. The implementation uses the
+second argument for directory and third for userInitiated. VideoLibrary.Scan
+and AudioLibrary.Scan dispatch it and return **ACK**. ACK does not establish
+scan success or completion.
 
-## Validation, packaging and native rerun handoff
+Clean guards against scanning, supports video content/path selection and
+modal/user-initiated variants, and can return without cleaning when selected
+paths are empty. Music clean uses its own queue. VideoLibrary.Clean and
+AudioLibrary.Clean return ACK after dispatch. Both library queues include
+cleaning jobs in scanning state. The overview's count adapter remains read-only.
+Export and reset are not exposed.
 
-**PASS:** `python3 -B -m unittest discover -s tools -p test_library_overview.py -v`
-ran **21 tests** after the boolean-value correction. They cover the exact
-18-call plan, count filters and required keys (including a failing negative
-control), zero/unavailable, independent failures, arithmetic/empty percentage,
-overlap, inconsistent observations, early exit, Busy cleanup, source-lock
-suppression, exact property/XML/script bindings, read-only actions, focus
-edges, settings return order and English fallback labels. They are source
-contracts, not a JSON-RPC server, GUI implementation or SQL fixture simulation.
-Earlier in this run the unchanged Stage 9 calendar suite passed **17** tests
-and the media-information suite passed **35** tests.
+Stage 10B qualification covers local operations on the authorized managed
+fixture and the existing native configuration. It establishes no provider,
+production, remote-library or general scraper qualification. Native B tests
+are in progress. This document claims no B runtime pass. Codex will supply
+measured outcomes and the review link draft.
 
-**BLOCKED:** Toolkit Omega lane inspection/static validation under this role's
-existing shell grants. The attempted installed-interpreter `stub-lanes`
-command was denied before execution; no installed Python/platform/stub/mypy/
-checker versions or metadata-cache provenance were observed. The loaded
-development/validation/version-compatibility skills require the **same Omega
-interpreter** for `stub-lanes` and subsequent `validate --branch omega --cache`
-with the explicit installed cache. Coordination must run that lane and retain
-all stages/warnings; no Nexus substitution, full-static PASS, package acceptance
-or runtime acceptance is claimed here.
+## Qualification and packaging status
 
-**Packaging pending (Codex):** the only new runtime paths are
-`1080i/Custom_1142_LibraryOverview.xml` and `resources/library_overview.py`.
-Modified runtime files are `1080i/SkinSettings.xml`,
-`1080i/Includes_Labels.xml` and the English strings file. Both new paths need
-explicit payload review/admission before an installer can include them.
-`tools/runtime-files.txt`, package pins and `addon.xml` remain unchanged; no
-alternate manifest is passed to the builder. Tests and this document stay
-development-only. No installer, release artifact or source archive has been
-prepared by this agent. New Python-in-skin packaging/checker considerations
-belong to that pending review, not an automatic dependency/manifest change.
+- **PASS — exact A2 populated native run, Stage 10A:** verified counts changed
+  from **5→7 movies**, **13→15 episodes**, **2→5 albums** and **3→7 songs**.
+  Checks covered the sets/compilation fixture, watched and resume changes,
+  synthetic movie removal, playback and physical Stop, and movie and album
+  return focus. All providers were offline.
+- **PASS — A3 completion, Stage 10A:** the empty library showed **0** for every
+  supported count and hid every percentage. Unsupported music-video
+  in-progress remained **—**. Mouse activation of Recently added episodes
+  and return focus passed, as did physical-keyboard Refresh.
+- A3 observed readiness was **2.208 seconds populated** and **3.287 seconds
+  empty**. There were **zero classified TLS connections** in the tested A
+  overview and browse window. These observations cover the tested fixtures
+  and measured windows.
+- **A2 static evidence:** **148 focused passes** and **129 XML files** parsed.
+  Source contracts cover the 18-call plan, filters and required keys,
+  unavailable/zero values, arithmetic and overlap, inconsistent observations,
+  exit/Busy cleanup, lock suppression, XML/script bindings, read-only actions,
+  focus edges, settings return order and English fallback labels 31979–31989.
+- **A3 static recheck:** candidate-specific color and typing findings were
+  corrected. Version-specific Omega Toolkit typing passed after correction.
+  No validation was rerun for this documentation update.
+- **Remaining A limits:** lock/failure recovery, rapid Refresh and
+  exit-during-batch behavior, broader focus/visual coverage and representative
+  large-library cost remain pending.
+- **Packaging approval pending:** the inherited manifest digest mismatch
+  remains unresolved. The Stage 3
+  `1080i/Custom_1141_SearchCategories.xml` entry remains unapproved. Stage 10 paths
+  `1080i/Custom_1142_LibraryOverview.xml`,
+  `1080i/Custom_1143_LibraryMaintenance.xml` and `resources/library_overview.py`
+  must be recorded in final-release packaging and require explicit
+  runtime-payload and pinned release-manifest approval.
+  Existing runtime edits include `1080i/SkinSettings.xml`,
+  `1080i/Includes_Labels.xml` and English strings. `tools/runtime-files.txt`,
+  package pins and `addon.xml` remain unchanged. Tests and this document stay
+  outside the runtime payload.
+- **Private-distribution review required:** one kdk unofficial Python policy
+  warning flags the script in the skin. Its inclusion and execution need
+  explicit review for private distribution. No official-repository package
+  approval or release readiness is claimed. Validation and packaging gates
+  remain open.
 
-### Native inspection order / probes
-
-Coordination reported that the initial native build reached the overview but
-was partial. Inspect the **corrected** source first; that report is not native
-acceptance of these final bytes. This agent neither controlled Kodi nor made
-or published visual evidence in this source-only run.
-
-1. **Fresh execution/schema:** verify loaded adapter bytes, active window
-   **11142**, and the three in-progress requests with `value:""`. Probe
-   `Window(11142).Property(Aura.Library.Status)` and `.Busy`; expect a bounded
-   busy → ready transition on valid fixtures, with Busy cleared. Sample
-   `.Progress` while busy (e.g. `Series.InProgress`); it clears on completion.
-   Preserve any actual JSON-RPC error instead of explaining — as an empty DB.
-2. **Bindings/zeros:** on that same window probe
-   `Aura.Library.{Movies,Series,Episodes,MusicVideos,Artists,Albums,Songs}.`
-   `{Total,Watched,Unwatched,InProgress,Percent}`. Video rows use all five;
-   music displays Total only. Unsupported properties are —, empty percentages
-   are `""`, valid zeros are `"0"`. Compare rendered static-list `ListItem.Label2`
-   against the properties after Refresh, including without moving focus.
-3. **Counts/fixtures:** independently qualify an empty library; unwatched,
-   watched, partially resumed and watched-plus-resumed movies/episodes; a fully
-   watched series, partially watched series, never-watched series with a
-   resumed episode, empty series, specials, music videos, album artists,
-   compilation artists, album releases, singles and songs. Confirm native SQL
-   totals, not result-page length; compare current profile/shared DB policy.
-4. **Locks/failures:** with separately authorized fixture/profile changes,
-   verify locked non-master suppresses all queries and stale numbers, master
-   behavior, an actual failed method, refresh after recovery, exit during a
-   batch and rapid Refresh. Record partial/restricted/interrupted transitions,
-   invocation count and CPU/time/memory with representative larger libraries.
-5. **Focus/history:** enter through SkinSettings **9006 → 9618**. Check custom
-   list **50**, selected row `CurrentItem`/label, buttons **70/71/72**, mouse,
-   keyboard and physical Back. Browse each actionable row then Back: restore
-   its originating statistic. Recently added returns to **72**. Back from the
-   overview must restore SkinSettings `CurrentFocus=9006`, control **9618**,
-   not Home/topbar. Repeat first/middle/last rows and busy/empty states.
-6. **Visual/preservation:** confirm all text fits at 1080i, readable fallback
-   glyphs, no clipped last row/footer, theme contrast and no focus trap. Check
-   series native display filtering and the recent-items cap are not mistaken
-   for a broken statistic. Confirm Home, shortcuts, provider enrichments and
-   all previously qualified screens remain unchanged. Only after separately
-   authorized native verification should coordination select owner evidence.
-
-Overall handoff: **PARTIAL** — focused source contracts pass; Omega Toolkit
-validation, corrected native fixture/performance/focus qualification and
-packaging admission remain separate gates. No Stage 10B authorization follows.
+[core]: https://github.com/xbmc/xbmc/tree/21.3-Omega
+[video-rpc]: https://github.com/xbmc/xbmc/blob/21.3-Omega/xbmc/interfaces/json-rpc/VideoLibrary.cpp
+[audio-rpc]: https://github.com/xbmc/xbmc/blob/21.3-Omega/xbmc/interfaces/json-rpc/AudioLibrary.cpp
+[items]: https://github.com/xbmc/xbmc/blob/21.3-Omega/xbmc/interfaces/json-rpc/FileItemHandler.cpp#L292-L303
+[video-db]: https://github.com/xbmc/xbmc/blob/21.3-Omega/xbmc/video/VideoDatabase.cpp
+[music-db]: https://github.com/xbmc/xbmc/blob/21.3-Omega/xbmc/music/MusicDatabase.cpp
+[rules]: https://github.com/xbmc/xbmc/blob/21.3-Omega/xbmc/playlists/SmartPlayList.cpp
+[library-info]: https://github.com/xbmc/xbmc/blob/21.3-Omega/xbmc/guilib/guiinfo/LibraryGUIInfo.cpp
+[system-info]: https://github.com/xbmc/xbmc/blob/21.3-Omega/xbmc/guilib/guiinfo/SystemGUIInfo.cpp#L541-L558
+[script]: https://github.com/xbmc/xbmc/blob/21.3-Omega/xbmc/interfaces/builtins/AddonBuiltins.cpp#L212-L281
+[recent]: https://github.com/xbmc/xbmc/blob/21.3-Omega/xbmc/video/VideoDatabase.cpp#L8573-L8578
+[maintenance]: https://github.com/xbmc/xbmc/blob/21.3-Omega/xbmc/interfaces/builtins/LibraryBuiltins.cpp
