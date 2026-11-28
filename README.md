@@ -2,7 +2,8 @@
 
 ![Aura for Kodi Omega — branded skin fanart](fanart.jpg)
 
-**Aura 2.1.1 ALPHA — usable work in progress, unofficial continuation.**
+**Aura 2.1.1 ALPHA — current public release, unofficial continuation.**
+**2.2.0 BETA is forthcoming and remains a private build.**
 
 Aura brings [jurialmunkey's original skin](https://github.com/jurialmunkey/skin.aura)
 to Kodi Omega, retaining its horizontal Home menu, multiple widgets, rounded
@@ -11,8 +12,11 @@ It is in regular use, but is not finished or comprehensively tested.
 
 **The current public release is still 2.1.1 ALPHA.** The upcoming functionality
 below is later development, not a description of that frozen download. Current
-source proposes **`2.1.90` for PRIVATE Stage 14 qualification only**;
-the eventual public version is undecided. This is not an officially validated release.
+source freezes **2.2.0 BETA** (Kodi numeric version **`2.2.0`**). Its build remains
+private pending owner approval of the exact manifest, Python adapter distribution,
+rights, unofficial admission and publication. **`2.1.90` remains the already
+qualified historical private version** for PRIVATE Stage 14; that qualification
+does not transfer to 2.2.0. This is not an officially validated release.
 
 - [Source and issues](https://github.com/kcook98765/skin.aura)
 - [Recommended repository and installation guide](https://github.com/kcook98765/kcook-lab-repo#readme)
@@ -79,12 +83,13 @@ Old Skin Helper/CherryPy installation instructions no longer apply. Saved
 widgets pointing to discontinued providers need manual source reselection in
 the Home menu/widget editor; settings migration is not guaranteed.
 
-## Upcoming: current development, not in the frozen alpha
+## Upcoming 2.2.0 BETA: not in the frozen alpha
 
 These features have scoped campaign evidence on disposable **Flathub Kodi 21.3
 Omega on Linux**, not blanket platform or release acceptance. Details and limits
-are in the linked guides. This source-only Stage 14 preparation adds no fresh
-native qualification.
+are in the linked guides. Stage 14 qualified native installation and the upgrade
+from the published alpha on that runtime using private build 2.1.90. The 2.2.0
+package has its own focused readback.
 
 | Area | How to use it / boundaries |
 | --- | --- |
@@ -169,7 +174,7 @@ archives are not supported. See the full guide for guards and cancellation limit
 ## Dependencies and compatibility limits
 
 [`addon.xml`](addon.xml) is authoritative for **current source**, not the frozen
-2.1.1 package. Kodi provides GUI API **5.17.0** and, in the proposed private
+2.1.1 package. Kodi provides GUI API **5.17.0** and, in the private 2.2.0
 manifest, Python API **3.0.1** for the one-shot local overview adapter. This API
 floor is not a claim about a particular embedded Python interpreter version.
 
@@ -211,8 +216,8 @@ disposable Kodi qualification. AI output and static passes are not owner or
 functional acceptance. See [Development](docs/DEVELOPMENT.md),
 [Testing](docs/TESTING.md), [Compatibility](docs/COMPATIBILITY.md) and
 [Packaging](docs/PACKAGING.md). Historical stage results describe their exact
-scope, not a later release. The owner must separately approve the proposed
-manifest, Python adapter distribution, rights/policy and any public publication.
+scope, not a later release. The owner must separately approve the exact
+manifest, Python adapter distribution, rights, unofficial admission and publication.
 
 ## Original credits and licensing
 

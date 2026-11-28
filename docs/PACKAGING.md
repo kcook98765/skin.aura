@@ -1,24 +1,26 @@
 # Private Stage 14 package preparation
 
-**Proposed manifest/private qualification only. PUBLIC DISTRIBUTION BLOCKERS
-remain unresolved.** The owner must separately approve the manifest, distribution
-of the Python adapter, rights/policy and public publication. Determinism is not
+**2.2.0 BETA version freeze; forthcoming, private build only. PUBLIC DISTRIBUTION
+BLOCKERS remain unresolved.** The owner must separately approve the exact manifest,
+distribution of the Python adapter, rights, unofficial admission and publication. Determinism is not
 permission, runtime acceptance or official Kodi repository approval. See the
 [license review](THIRD-PARTY-LICENSE-REVIEW.md) and [user guide](../README.md).
 
 ## Identity and dependencies
 
 Current source and tooling must agree on `skin.aura`, `Aura`, provider
-`kcook98765`, and **`2.1.90`**. This numeric private candidate orders after
-published 2.1.1 and before proposed 2.2.0. Tests use strict numeric split/tuple
+`kcook98765`, and **`2.2.0`** (displayed as **2.2.0 BETA** in release documentation).
+**`2.1.90` remains the already qualified historical private version**; its
+qualification does not transfer to this freeze. Numeric ordering remains
+**2.1.1 < 2.1.90 < 2.2.0**. Tests use strict numeric split/tuple
 comparison only for these three versions, not a general Kodi version comparator.
 Official Omega add-on checker **0.0.36** rejects the former tilde-suffixed
 candidate with `InvalidVersion` before scanning: its Python/PEP 440 version
 parser does not accept that spelling, although Kodi natively installs it.
 Native installability therefore does not establish checker compatibility;
 numeric identity alone does not establish a successful checker scan.
-This is a **PRIVATE proposed version**, not a release decision. Any
-eventual public version remains undecided. The public **2.1.1 ALPHA** artifact,
+The **2.2.0 BETA** release is forthcoming; its build remains private pending the
+owner approvals above. The public **2.1.1 ALPHA** artifact,
 source pin, URL and checksum in README.md remain frozen.
 
 The proposed manifest adds a direct **`xbmc.python` 3.0.1** requirement because
@@ -89,7 +91,7 @@ python3 -B -m unittest discover -s tools -p 'test_*.py' -v
 ```
 
 The output contains `skin.aura/`,
-`skin.aura-2.1.90-omega-stage14-private.zip` and private `receipt.json`.
+`skin.aura-2.2.0-omega-stage14-private.zip` and private `receipt.json`.
 The builder snapshots bytes before output, sorts entries, fixes timestamps and
 normalizes modes (files 0644, directories 0755), then verifies CRC and source/
 stage/ZIP readback. It does **not** validate the add-on or authorize deployment.

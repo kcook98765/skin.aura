@@ -16,9 +16,12 @@ including the
 [`xbmc.gui` manifest](https://github.com/xbmc/xbmc/blob/a3a448d26b8d560a65655dab2cd122994dc4e146/addons/xbmc.gui/addon.xml).
 Moving development documentation is not a substitute for release-pinned source.
 
-The current public release remains **2.1.1 ALPHA**. Stage 14 proposes manifest
-and tooling version **`2.1.90`** for private qualification only; no
-public candidate/version is approved. A direct Python API **3.0.1** floor now
+The current public release remains **2.1.1 ALPHA**. Stage 14 freezes manifest
+and tooling version **`2.2.0`** for the forthcoming **2.2.0 BETA**; its build stays
+private pending owner approval of the exact manifest, adapter distribution,
+rights, unofficial admission and publication. **`2.1.90` remains the already
+qualified historical private version**; that qualification does not transfer
+to 2.2.0. A direct Python API **3.0.1** floor now
 declares the exact local overview script requirement, not a new platform claim.
 Verify agreement before packaging; the historical **2.0.23** baseline remains
 a separate comparison artifact with its historical README and bytes.

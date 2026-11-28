@@ -3,18 +3,20 @@
 ## Candidate scope
 
 The public release remains **2.1.1 ALPHA**, frozen as identified in the sole
-primary [README.md](../README.md). Stage 14 proposes **`2.1.90`** for
-**private qualification only**, targeting Kodi 21.3 / GUI 5.17.0 and directly
-declaring Python API 3.0.1 for the local overview adapter. The eventual public
-version is undecided. The add-on ID remains `skin.aura`; manifest and tooling
+primary [README.md](../README.md). Stage 14 freezes **2.2.0 BETA**, with numeric
+version **`2.2.0`** and a forthcoming release whose build remains private.
+**`2.1.90` remains the already qualified historical private version**; its
+qualification does not transfer to 2.2.0. The target remains Kodi 21.3 / GUI
+5.17.0, directly declaring Python API 3.0.1 for the local overview adapter.
+The add-on ID remains `skin.aura`; manifest and tooling
 identity must match. Historical baseline packaging remains 2.0.23, with its
 original README and archive selection unchanged. See [Packaging](PACKAGING.md)
 for the exact reviewed membership, digest correction and narrow Python policy.
 
 Internal development uses **OpenCode**, **AI-assisted development** and the
 Kodi Agent Toolkit. Human/owner review remains necessary: tool/model output is
-not release approval. The owner must separately approve the proposed manifest,
-Python adapter distribution, rights/policy and public publication. This Stage 14
+not release approval. The owner must separately approve the exact manifest,
+Python adapter distribution, rights, unofficial admission and publication. This Stage 14
 README/package task performs no native/MCP work and introduces no fresh runtime
 acceptance. Earlier Phase 2 was source preparation without native testing;
 later campaign documents retain their separately scoped native results.

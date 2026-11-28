@@ -306,7 +306,7 @@ class ReviewedInventoryRegressions(unittest.TestCase):
         source = Source(ROOT, baseline=True, archive=True)
         self.assertEqual(ET.fromstring(source.read("addon.xml")).get("version"), "2.0.23")
         self.assertEqual(BASELINE_VERSION, "2.0.23")
-        self.assertEqual(VERSION, "2.1.90")
+        self.assertEqual(VERSION, "2.2.0")
         self.assertIn("README", source.files)
         self.assertNotIn("README.md", source.files)
         self.assertNotIn("resources/library_overview.py", source.files)
@@ -381,16 +381,19 @@ class ReviewedInventoryRegressions(unittest.TestCase):
         self.assertEqual(changes["README.md"], "A")
         self.assertEqual(changes["resources/library_overview.py"], "A")
 
+    def test_numeric_release_version_ordering(self):
+        self.assertRegex(VERSION, r"^[0-9]+\.[0-9]+\.[0-9]+$")
+        # Only these numeric comparators; not a general Kodi version sort.
+        self.assertEqual(VERSION, "2.2.0")
+        published, historical_private, frozen_beta = (
+            tuple(map(int, version.split(".")))
+            for version in ("2.1.1", "2.1.90", VERSION))
+        self.assertLess(published, historical_private)
+        self.assertLess(historical_private, frozen_beta)
+
     def test_private_candidate_identity_and_dependencies(self):
         addon = ET.parse(ROOT / "addon.xml").getroot()
         self.assertEqual(addon.get("version"), VERSION)
-        self.assertRegex(VERSION, r"^[0-9]+\.[0-9]+\.[0-9]+$")
-        # Only these numeric comparators; not a general Kodi version sort.
-        published, candidate, proposed = (
-            tuple(map(int, version.split(".")))
-            for version in ("2.1.1", VERSION, "2.2.0"))
-        self.assertLess(published, candidate)
-        self.assertLess(candidate, proposed)
         self.assertEqual(addon.find("./requires/import[@addon='xbmc.python']").get("version"), "3.0.1")
         old = ET.fromstring(git(ROOT, "show", "145687548eee42efa8f84c65665f8b4eb4f9412e:addon.xml"))
         def helpers(tree):
@@ -400,7 +403,7 @@ class ReviewedInventoryRegressions(unittest.TestCase):
 
     def test_unapproved_candidate_versions_fail_before_output(self):
         from test_omega import MemorySource
-        for version in ("2.1.1", "2.2.0", "2.1.89", "2.1.91"):
+        for version in ("2.1.1", "2.1.90", "2.1.89", "2.1.91", "2.2.1"):
             with self.subTest(version=version), tempfile.TemporaryDirectory(dir="/tmp") as temporary:
                 data = {"addon.xml": ('<addon id="skin.aura" name="Aura" provider-name="kcook98765" '
                                       'version="%s"/>' % version).encode()}

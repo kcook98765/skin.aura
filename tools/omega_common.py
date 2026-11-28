@@ -10,7 +10,7 @@ import subprocess
 import tarfile
 
 START = "203aba5"
-VERSION = "2.1.90"
+VERSION = "2.2.0"
 BASELINE_VERSION = "2.0.23"
 RUNTIME_MANIFEST = "tools/runtime-files.txt"
 RUNTIME_REVIEW_COMMIT = "2402785e7f5e16184955a5bc1f1e92ef666fb7da"

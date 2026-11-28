@@ -1,10 +1,11 @@
 # Bounded Omega source-publication proposal
 
 **Historical proposal below, not a current publication instruction.** The public
-release is now 2.1.1 ALPHA as pinned in [README.md](../README.md). Stage 14 proposes
-`2.1.90` for private qualification only; the public version is undecided.
-The owner must separately approve the proposed manifest, Python adapter
-distribution, rights/policy and any public publication. No steps below are
+release is now 2.1.1 ALPHA as pinned in [README.md](../README.md). Stage 14 freezes
+the forthcoming **2.2.0 BETA** at numeric version `2.2.0`; its build remains private.
+**`2.1.90` remains the already qualified historical private version**, not
+qualification of 2.2.0. The owner must separately approve the exact manifest,
+Python adapter distribution, rights, unofficial admission and publication. No steps below are
 executed or authorized by Stage 14 package preparation. Counts and checker
 statements below belong to the earlier proposal, not fresh Stage 14 validation.
 

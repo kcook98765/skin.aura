@@ -270,10 +270,12 @@ the final checkpoint test are still running, with no results claimed.
   large-library cost remain pending.
 - **Stage 14 private package proposal:** [Packaging](PACKAGING.md) records the
   inherited digest discrepancy, four retained notices, four exact campaign
-  paths and current README.md rename. The proposed pin and manifest version
-  `2.1.90` support private qualification only. The exact adapter is the
-  sole permitted runtime Python path; owner approval of the manifest, adapter
-  distribution, rights/policy and public publication remains separate. Tests
+  paths and current README.md rename. The pin is unchanged for the forthcoming
+  **2.2.0 BETA** freeze (numeric manifest version `2.2.0`), whose build stays private.
+  `2.1.90` remains the already qualified historical private version; its
+  qualification does not transfer to 2.2.0. The exact adapter is the
+  sole permitted runtime Python path; owner approval of the exact manifest, adapter
+  distribution, rights, unofficial admission and publication remains separate. Tests
   and this document remain outside the payload. No adapter code changes or
   new native acceptance are supplied by the packaging repair.
 - **Private-distribution review required:** one kdk unofficial Python policy
