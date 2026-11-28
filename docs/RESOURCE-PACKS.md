@@ -68,11 +68,12 @@ name, `resources/`, or a URL-encoded/sluggified label to a selector root.
 | Same file, both existing multiimages | `.multi` uses code-named folders. An old path containing `animated` with absent `.ext` also retains this route. Explicit flat metadata overrides the legacy marker. Timing, 256×256 geometry and alignment remain unchanged. |
 | `Includes_Widgets.xml`, `Widget_Items_Genres` | Optional movie pack only on native movie-genre rows. Otherwise original `Image_GenreIcons`, with original `DefaultGenres.png`. |
 | `Includes_View_Posters.xml`, item and focused genre-row images | Same native scope. Original `DefaultGenre.png` before selection. Poster art controls are untouched. |
-| `Includes_Object.xml`, `Object_BigPoster` genre-row image | Same native scope and explicit `$PARAM[container]ListItem.Label`. Default branch retains original `DefaultFolder.png`. Only the genre-row icon branch changes, not general poster/portrait artwork. |
+| `Includes_Object.xml`, `Object_BigPoster` live non-parent/no-art group (List view), selected genre image | Same native movie-genre scope and explicit `$PARAM[container]ListItem.Label`, selected root + label + `.ext`. Dynamic fallback is the transparent genre key. Without a supported selection the existing `$PARAM[variable]` / `DefaultAddonImages.png` image is unchanged; explicit poster/tvshow.poster/season.poster art keeps priority. |
 | `Includes_Images.xml`, `Image_GenreIcons_Path`, `Image_GenreIcons`, `Image_Poster` | Legacy path and broad genre behavior are deliberately unchanged. `Image_Poster` does not consume the selected pack. |
 | `Includes_Widgets.xml`, `Widget_Items_Studios` | Native movie/TV studio folder rows use the entire `ListItem.Label`. Other widget labels keep their legacy artwork. Original `DefaultStudios.png` before selection. |
 | `Includes_View_Posters.xml`, item and focused studio-row images | Same studio scope and generic default. |
-| `Includes_Object.xml`, studio-row image | Same native studio scope with explicit `$PARAM[container]ListItem.Label`. Original `DefaultFolder.png` on default branch. Mutually exclusive image branches retain the explicit container and identical geometry. |
+| `Includes_Object.xml`, same live non-parent/no-art group, selected studio image | Same native studio scope with explicit `$PARAM[container]ListItem.Label`, selected root + label + `.ext`. Dynamic fallback is the white studio key. Mutually exclusive selected images use the existing 80px icon border, aspect parameter, tint and diffuse mask; general/default image and explicit poster priority are preserved. |
+| `Includes_Object.xml`, later parent-folder-only group | Stage 11 selection changes reverted here only. Legacy genre/studio images and `DefaultFolder.png` remain unchanged; their non-parent child conditions cannot pass this parent gate and are not selected-pack consumers. |
 | `DialogVideoInfo.xml`, existing 161×109 studio image | Entire existing `ListItem.Studio`, not a helper/provider lookup or the first token of a combined name. Default and dynamic fallback use the original white resource path. Native actor controls are unchanged. |
 
 Native genre qualification uses `videodb://movies/genres/` on the row's
@@ -159,8 +160,24 @@ manifest asset list, provider boundary or release scope is broadened.
 
 Source contracts cover arguments, navigation, slash/format expressions, all
 consumers, fallback limitations, preserved geometry/artwork and native scope.
+List-view regression tests evaluate all `Object_BigPoster` ancestor visibility
+conditions for the supplied Action genre/folder/non-parent case, selected JPG
+and transparent fallback, plus studio selection/white fallback. They check
+exclusive rendering branches, explicit local poster priority, default and
+unsupported-selection behavior, and TV/music/plugin genre exclusions. The old
+tests only located texture nodes and did not detect the impossible parent gate.
 XML parse is syntax evidence only. Omega Toolkit validation is permission-blocked
 in this session, and no Kodi launch/deploy/recording is authorized.
+The owner-supplied native focus receipt at
+`/home/kyle/kodi-development/reports/aura-resources-stage11.9y5zPdTp/native-b-genre-probe.json`
+is the defect report basis, not new runtime acceptance of this correction.
+
+Correction checks: `test_resource_packs.py` passes 16 tests (including all XML
+parsing), `test_actor_art.py` passes 5, and `test_media_information.py` passes 35.
+The new live-branch regression failed before the correction. Supplementary
+`test_documentation.py` has 4 passes and 2 unrelated baseline failures: it expects
+manifest version `2.1.0` instead of existing `2.1.1` and older README candidate
+wording. Those files and historical assertions are outside this fix.
 
 Codex native results (append independently):
 

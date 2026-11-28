@@ -282,7 +282,8 @@ class ResourcePackContracts(unittest.TestCase):
             texture = optional.find("texture")
             self.assertIn("$PARAM[container]ListItem.Label", texture.text)
             self.assertIn("$PARAM[container]ListItem.Label", texture.get("fallback"))
-            self.assertEqual(optional.findtext("bordersize"), "80")
+            self.assertIsNone(optional.find("bordersize"))
+            self.assertNotIn("colordiffuse", texture.attrib)
             self.assertEqual(optional.findtext("aspectratio"), "$PARAM[aspect]")
             self.assertEqual(texture.get("diffuse"), "diffuse/bigposter.png")
             self.assertIn("$EXP[Aura." + family + "Selected]", optional.findtext("visible"))
@@ -291,6 +292,99 @@ class ResourcePackContracts(unittest.TestCase):
             source = ET.tostring(xml, encoding="unicode")
             for forbidden in ("RunScript(", "RunPlugin(", "Library.HasContent", "System.FileExists", "Files.GetDirectory"):
                 self.assertNotIn(forbidden, source)
+
+    def bigposter_images(self, data):
+        """Evaluate source visibility through every ancestor, not Kodi rendering."""
+        definition = ET.parse(ROOT / "1080i/Includes_Object.xml").find(
+            "include[@name='Object_BigPoster']/definition")
+        result = []
+
+        def visit(node):
+            for visible in node.findall("visible"):
+                text = visible.text.replace("$PARAM[container]", "").replace(
+                    "$PARAM[visible]", "!Container.IsUpdating")
+                if not self.condition(text, data):
+                    return
+            if node.find("texture") is not None:
+                result.append(node)
+            for child in node.findall("control"):
+                visit(child)
+
+        visit(definition)
+        return result
+
+    def test_list_bigposter_selected_texture_is_live_and_exclusive(self):
+        for family, category, prefix, label, extension, default in (
+                ("Genre", "genres", "moviegenres", "Action", ".jpg",
+                 "resource://resource.images.moviegenreicons.transparent/Action.png"),
+                ("Studio", "studios", "studios", "20th Century Fox", ".png",
+                 "resource://resource.images.studios.white/20th Century Fox.png")):
+            with self.subTest(family=family):
+                sample = {"ListItem.FolderPath": "videodb://movies/" + category + "/2/",
+                          "Container.FolderPath": "videodb://movies/" + category + "/",
+                          "Container.Content(" + category + ")": True,
+                          "ListItem.Label": label, "ListItem.DBType": family.lower(),
+                          "ListItem.IsFolder": True,
+                          "System.HasAddon(resource.images.moviegenreicons.transparent)": True,
+                          "Skin.String(aura.resource." + prefix + ".path)": "resource://selected.pack/",
+                          "Skin.String(aura.resource." + prefix + ".ext)": extension}
+                active = self.bigposter_images(sample)
+                self.assertEqual(len(active), 1)
+                texture = active[0].find("texture")
+                text = texture.text.replace("$PARAM[container]", "")
+                fallback = texture.get("fallback").replace("$PARAM[container]", "")
+                self.assertEqual(self.render(text, sample), "resource://selected.pack/" + label + extension)
+                self.assertEqual(self.render(fallback, sample), default)
+                self.assertIsNone(active[0].find("bordersize"))
+                self.assertNotIn("colordiffuse", texture.attrib)
+                self.assertEqual(active[0].findtext("aspectratio"), "$PARAM[aspect]")
+                self.assertEqual(active[0].find("aspectratio").attrib,
+                                 {"aligny": "center", "scalediffuse": "false"})
+                self.assertEqual(texture.get("diffuse"), "diffuse/bigposter.png")
+                generic = self.bigposter_images(dict(sample, **{
+                    "Skin.String(aura.resource." + prefix + ".path)": ""}))[0]
+                self.assertEqual(
+                    [(c.tag, c.text, c.attrib) for c in active[0]
+                     if c.tag not in ("texture", "visible")],
+                    [(c.tag, c.text, c.attrib) for c in generic
+                     if c.tag not in ("texture", "visible")])
+                self.assertEqual(
+                    {k: v for k, v in texture.attrib.items() if k != "fallback"},
+                    {k: v for k, v in generic.find("texture").attrib.items() if k != "fallback"})
+                # Default/unsupported selection and non-library rows retain the
+                # existing general image, not a newly layered default icon.
+                for extra in (
+                        {"Skin.String(aura.resource." + prefix + ".path)": ""},
+                        {"Skin.String(aura.resource." + prefix + ".ext)": ".gif"},
+                        {"Skin.HasSetting(aura.resource." + prefix + ".multi)": True},
+                        {"ListItem.DBType": "movie"}, {"ListItem.DBType": "actor"},
+                        {"ListItem.IsFolder": False},
+                        {"ListItem.FolderPath": "plugin://other/Genres/2/",
+                         "Container.FolderPath": "plugin://other/Genres/"}):
+                    unchanged = self.bigposter_images(dict(sample, **extra))
+                    self.assertEqual([c.findtext("texture") for c in unchanged], ["$PARAM[variable]"])
+                    self.assertEqual(unchanged[0].find("texture").get("fallback"), "DefaultAddonImages.png")
+                for art in ("poster", "tvshow.poster", "season.poster"):
+                    explicit = self.bigposter_images(dict(sample, **{"ListItem.Art(" + art + ")": "local.jpg"}))
+                    self.assertEqual([c.findtext("texture") for c in explicit], ["$PARAM[variable]"])
+                    self.assertEqual(explicit[0].findtext("aspectratio"), "scale")
+                parent = self.bigposter_images(dict(sample, **{"ListItem.IsParentFolder": True}))
+                self.assertFalse(any("Aura_" in c.findtext("texture") for c in parent))
+                if family == "Genre":
+                    for root in ("videodb://tvshows/genres/", "musicdb://genres/"):
+                        excluded = self.bigposter_images(dict(sample, **{
+                            "ListItem.FolderPath": root + "2/", "Container.FolderPath": root}))
+                        self.assertEqual([c.findtext("texture") for c in excluded], ["$PARAM[variable]"])
+
+    def test_dormant_parent_branch_has_no_stage11_selection_logic(self):
+        obj = ET.parse(ROOT / "1080i/Includes_Object.xml").find("include[@name='Object_BigPoster']")
+        parent = next(c for c in obj.findall(".//control[@type='group']")
+                      if c.findtext("visible") == "$PARAM[container]ListItem.IsParentFolder")
+        source = ET.tostring(parent, encoding="unicode")
+        self.assertNotIn("Aura.", source)
+        self.assertNotIn("Aura_", source)
+        self.assertNotIn("aura.resource.", source)
+        self.assertEqual(len(parent.findall("control[@type='image']")), 4)
 
     def symbol(self, tag, name):
         return next((n for tree in (self.images, self.weather) for n in tree.findall(tag)

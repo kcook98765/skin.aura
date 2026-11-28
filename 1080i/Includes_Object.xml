@@ -893,6 +893,17 @@
                             <control type="image">
                                 <aspectratio aligny="center" scalediffuse="false">$PARAM[aspect]</aspectratio>
                                 <texture background="true"  fallback="DefaultAddonImages.png" diffuse="diffuse/bigposter.png">$PARAM[variable]</texture>
+                                <visible>![$EXP[Aura.GenreSelected] | $EXP[Aura.StudioSelected]]</visible>
+                            </control>
+                            <control type="image">
+                                <aspectratio aligny="center" scalediffuse="false">$PARAM[aspect]</aspectratio>
+                                <texture background="true" fallback="$VAR[Image_GenreIcons_Path]$INFO[$PARAM[container]ListItem.Label,,.png]" diffuse="diffuse/bigposter.png">$VAR[Aura_GenrePath]$INFO[$PARAM[container]ListItem.Label]$INFO[Skin.String(aura.resource.moviegenres.ext)]</texture>
+                                <visible>$EXP[Aura.GenreSelected]</visible>
+                            </control>
+                            <control type="image">
+                                <aspectratio aligny="center" scalediffuse="false">$PARAM[aspect]</aspectratio>
+                                <texture background="true" fallback="$INFO[$PARAM[container]ListItem.Label,resource://resource.images.studios.white/,.png]" diffuse="diffuse/bigposter.png">$VAR[Aura_StudioPath]$INFO[$PARAM[container]ListItem.Label]$INFO[Skin.String(aura.resource.studios.ext)]</texture>
+                                <visible>$EXP[Aura.StudioSelected]</visible>
                             </control>
                         </control>
                     </control>
@@ -928,25 +939,13 @@
                             <bordersize>80</bordersize>
                             <aspectratio aligny="center" scalediffuse="false">$PARAM[aspect]</aspectratio>
                             <texture background="true" colordiffuse="PosterFront" fallback="DefaultFolder.png" diffuse="diffuse/bigposter.png">$VAR[Image_GenreIcons_Path]$INFO[$PARAM[container]ListItem.Label,,.png]</texture>
-                            <visible>Container.Content(genres) + !ListItem.IsParentFolder + !$EXP[Aura.GenreSelected]</visible>
-                        </control>
-                        <control type="image">
-                            <bordersize>80</bordersize>
-                            <aspectratio aligny="center" scalediffuse="false">$PARAM[aspect]</aspectratio>
-                            <texture background="true" colordiffuse="PosterFront" fallback="$VAR[Image_GenreIcons_Path]$INFO[$PARAM[container]ListItem.Label,,.png]" diffuse="diffuse/bigposter.png">$VAR[Aura_GenrePath]$INFO[$PARAM[container]ListItem.Label]$INFO[Skin.String(aura.resource.moviegenres.ext)]</texture>
-                            <visible>Container.Content(genres) + !ListItem.IsParentFolder + $EXP[Aura.GenreSelected]</visible>
+                            <visible>Container.Content(genres) + !ListItem.IsParentFolder</visible>
                         </control>
                         <control type="image">
                             <bordersize>80</bordersize>
                             <aspectratio aligny="center" scalediffuse="false">$PARAM[aspect]</aspectratio>
                             <texture background="true" colordiffuse="PosterFront" fallback="DefaultFolder.png" diffuse="diffuse/bigposter.png">$INFO[$PARAM[container]ListItem.Label,resource://resource.images.studios.white/,.png]</texture>
-                            <visible>Container.Content(studios) + !ListItem.IsParentFolder + !$EXP[Aura.StudioSelected]</visible>
-                        </control>
-                        <control type="image">
-                            <bordersize>80</bordersize>
-                            <aspectratio aligny="center" scalediffuse="false">$PARAM[aspect]</aspectratio>
-                            <texture background="true" colordiffuse="PosterFront" fallback="$INFO[$PARAM[container]ListItem.Label,resource://resource.images.studios.white/,.png]" diffuse="diffuse/bigposter.png">$VAR[Aura_StudioPath]$INFO[$PARAM[container]ListItem.Label]$INFO[Skin.String(aura.resource.studios.ext)]</texture>
-                            <visible>Container.Content(studios) + !ListItem.IsParentFolder + $EXP[Aura.StudioSelected]</visible>
+                            <visible>Container.Content(studios) + !ListItem.IsParentFolder</visible>
                         </control>
                     </control>
                 </control>
