@@ -23,6 +23,10 @@ LIBRARY = "Library.HasContent(tvshows)"
 UPDATING = "Container(50).IsUpdating"
 ROWS = "Integer.IsGreater(Container(50).NumItems,0)"
 DAY = "$INFO[Window.Property(Aura.Calendar.Day)]"
+PENDING = "Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0)"
+RESTORE = "SetFocus(50,$INFO[Window.Property(Aura.Calendar.ReturnRow)],absolute)"
+CLEAR = "ClearProperty(Aura.Calendar.ReturnRow)"
+VALID = ENABLED + " + !Container(50).IsUpdating + Integer.IsGreater(Container(50).ListItem.Property(tvshowdbid),0)"
 
 
 def condition(value, state):
@@ -30,7 +34,8 @@ def condition(value, state):
     if not value:
         return True
     atoms = {ENABLED: state.get("enabled", True), LIBRARY: state.get("library", True),
-             UPDATING: state.get("updating", False), ROWS: state.get("rows", False)}
+             UPDATING: state.get("updating", False), ROWS: state.get("rows", False),
+             PENDING: state.get("pending", False)}
     for name, choices in (("Day", ("week", "today", "tomorrow")),
                           ("Retry", ("alternate",))):
         for choice in choices:
@@ -94,9 +99,9 @@ class AiringCalendar(unittest.TestCase):
             self.assertEqual(bool(self.variable("AiringCalendar_Content", state)), enabled and library)
 
     def test_retry_one_atomic_action_retains_date_and_alternates_urls(self):
-        button = self.control(70)
-        self.assertEqual([n.text for n in button.findall("onclick")],
-                         ["SetProperty(Aura.Calendar.Retry,$VAR[AiringCalendar_RetryNext])"])
+        for number in (70, 71):
+            self.assertEqual([n.text for n in self.control(number).findall("onclick")],
+                             ["SetProperty(Aura.Calendar.Retry,$VAR[AiringCalendar_RetryNext])"])
         for day in ("week", "today", "tomorrow", *map(str, range(7))):
             state = {"Day": day}
             initial = self.variable("AiringCalendar_Content", state)
@@ -119,10 +124,11 @@ class AiringCalendar(unittest.TestCase):
         self.assertEqual([n.findtext("label") for n in items],
                          ["$LOCALIZE[31921]", "$LOCALIZE[33006]", "$LOCALIZE[33007]",
                           *["$LOCALIZE[%s]" % n for n in range(11, 18)]])
-        self.assertEqual(tabs.findall(".//onfocus"), [])
+        # Focus may complete a pending return, but must never change the date/query.
+        self.assertEqual([n.text for n in tabs.findall("onfocus")], [CLEAR, RESTORE, CLEAR])
         for item in items:
             self.assertEqual([n.text for n in item.findall("onclick")],
-                             ["SetProperty(Aura.Calendar.Day,%s)" % item.findtext("property")])
+                             ["SetProperty(Aura.Calendar.Day,%s)" % item.findtext("property"), CLEAR])
         self.assertEqual(self.window.get("id"), "1140")
         self.assertEqual(self.window.findtext("defaultcontrol"), "9000")
         self.assertEqual(self.control(50).find("content").attrib, {"browse": "never"})
@@ -130,10 +136,12 @@ class AiringCalendar(unittest.TestCase):
 
     def test_selection_native_series_exact_id_return_and_never_playback(self):
         clicks = self.control(50).findall("onclick")
-        self.assertEqual(len(clicks), 2)
-        self.assertEqual(clicks[0].text, "ActivateWindow(videos,videodb://tvshows/titles/$INFO[Container(50).ListItem.Property(tvshowdbid)]/,return)")
-        self.assertEqual(clicks[0].get("condition"), ENABLED + " + !Container(50).IsUpdating + Integer.IsGreater(Container(50).ListItem.Property(tvshowdbid),0)")
-        self.assertEqual((clicks[1].text, clicks[1].attrib), ("noop", {}))
+        self.assertEqual(len(clicks), 3)
+        self.assertEqual(clicks[0].text, "SetProperty(Aura.Calendar.ReturnRow,$INFO[Container(50).CurrentItem])")
+        self.assertEqual(clicks[0].get("condition"), VALID + " + Integer.IsGreater(Container(50).CurrentItem,0)")
+        self.assertEqual(clicks[1].text, "ActivateWindow(videos,videodb://tvshows/titles/$INFO[Container(50).ListItem.Property(tvshowdbid)]/,return)")
+        self.assertEqual(clicks[1].get("condition"), VALID)
+        self.assertEqual((clicks[2].text, clicks[2].attrib), ("noop", {}))
         # The ID is provider-owned: 2.0.2 assigns VideoLibrary's numeric tvshowid,
         # not external IDs/names. No independent arbitrary-string parser in XML.
         self.assertEqual(self.window.find("onload").get("condition"), "String.IsEmpty(Window.Property(Aura.Calendar.Day))")
@@ -251,12 +259,14 @@ class AiringCalendar(unittest.TestCase):
             self.assertFalse(set(range(31972, 31979)) & translated.keys())
 
     def test_focus_edges_all_states_and_retry_mouse_target(self):
-        for enabled, library, updating, rows in itertools.product((False, True), repeat=4):
-            state = dict(enabled=enabled, library=library, updating=updating, rows=rows)
+        for enabled, library, updating, rows, pending in itertools.product((False, True), repeat=5):
+            state = dict(enabled=enabled, library=library, updating=updating, rows=rows, pending=pending)
             targets = [n.text for n in self.control(9000).findall("ondown") if condition(n.get("condition"), state)]
-            expected = "9000" if not enabled or not library else "50" if rows and not updating else "70"
+            expected = "9000" if not enabled or not library else "50" if rows and not updating else "71" if pending else "70"
             self.assertEqual(targets, [expected], state)
-            self.assertEqual(condition(self.control(70).findtext("visible"), state), enabled and library)
+            holding = enabled and library and pending and (updating or not rows)
+            self.assertEqual(condition(self.control(71).findtext("visible"), state), holding)
+            self.assertEqual(condition(self.control(70).findtext("visible"), state), enabled and library and not holding)
         ids = {n.get("id") for n in self.window.iter("control") if n.get("id")} | {"300"}
         for node in self.window.iter():
             if node.tag in ("onup", "ondown", "onleft", "onright", "onback", "pagecontrol") and (node.text or "").isdigit():
@@ -265,6 +275,36 @@ class AiringCalendar(unittest.TestCase):
         self.assertEqual(self.control(60).findtext("onright"), "70")
         self.assertEqual(self.control(70).get("type"), "button")
         self.assertTrue(self.control(70).findtext("label"))
+
+    def test_return_handoff_events_are_bounded_and_empty_result_remains_usable(self):
+        loads = self.window.findall("onload")
+        self.assertEqual([n.text for n in loads],
+                         ["SetProperty(Aura.Calendar.Day,week)", CLEAR, "SetFocus(71)", RESTORE, CLEAR])
+        for number in (70, 71):
+            self.assertEqual(self.control(number).get("type"), "button")
+        for tag in ("left", "top", "width", "height", "label", "font", "texturefocus", "texturenofocus"):
+            normal, holding = self.control(70).find(tag), self.control(71).find(tag)
+            self.assertEqual((normal.text, normal.attrib), (holding.text, holding.attrib))
+        for edge in ("onup", "ondown", "onleft", "onright", "onback"):
+            self.assertEqual([(n.text, n.attrib) for n in self.control(71).findall(edge)],
+                             [(CLEAR, {}), ("SetFocus(9000)", {})])
+        # Source predicate truth table, not a native event/rendering emulator.
+        for enabled, library, updating, rows, pending in itertools.product((False, True), repeat=5):
+            state = dict(enabled=enabled, library=library, updating=updating, rows=rows, pending=pending)
+            ready = enabled and library and rows and not updating and pending
+            unsupported = not enabled or not library
+            held = enabled and library and pending and (updating or not rows)
+            selected = lambda nodes: [n.text for n in nodes if condition(n.get("condition"), state)]
+            self.assertEqual(selected(loads[1:]),
+                             ([CLEAR] if unsupported else [RESTORE, CLEAR] if ready else ["SetFocus(71)"] if held else []), state)
+            self.assertEqual(selected(self.control(9000).findall("onfocus")),
+                             [CLEAR] if unsupported else [RESTORE, CLEAR] if ready else [], state)
+        # ReturnRow has one writer, local scope, and no persisting skin setting.
+        writers = [n for n in self.window.iter() if (n.text or "").startswith("SetProperty(Aura.Calendar.ReturnRow,")]
+        self.assertEqual(writers, [self.control(50).find("onclick")])
+        for node in self.window.iter():
+            if "ReturnRow" in (node.text or ""):
+                self.assertNotIn("Skin.", node.text)
 
     def test_authored_provider_boundaries_remain_enabled(self):
         checks = Checks()

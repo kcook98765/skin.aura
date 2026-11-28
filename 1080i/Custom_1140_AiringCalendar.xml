@@ -2,14 +2,24 @@
 <window id="1140">
     <defaultcontrol>9000</defaultcontrol>
     <menucontrol>300</menucontrol>
-    <!-- Keep date and list selection when returning from native series browsing. -->
+    <!-- ReturnRow is a one-shot, 1-based ordinal, not a shared series URL.
+         If the directory changes while away, restore that ordinal in the new results. -->
     <onload condition="String.IsEmpty(Window.Property(Aura.Calendar.Day))">SetProperty(Aura.Calendar.Day,week)</onload>
+    <onload condition="!System.AddonIsEnabled(script.skin.info.service) | !Library.HasContent(tvshows)">ClearProperty(Aura.Calendar.ReturnRow)</onload>
+    <onload condition="Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0) + System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows) + [Container(50).IsUpdating | !Integer.IsGreater(Container(50).NumItems,0)]">SetFocus(71)</onload>
+    <onload condition="Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0) + System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows) + Integer.IsGreater(Container(50).NumItems,0) + !Container(50).IsUpdating">SetFocus(50,$INFO[Window.Property(Aura.Calendar.ReturnRow)],absolute)</onload>
+    <onload condition="Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0) + System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows) + Integer.IsGreater(Container(50).NumItems,0) + !Container(50).IsUpdating">ClearProperty(Aura.Calendar.ReturnRow)</onload>
     <controls>
         <include>Global_Background</include>
 
         <!-- Skin Info Service 2.0.2: relative Today/Tomorrow and next weekday.
              Focus alone never changes the selected request. -->
         <control type="list" id="9000">
+            <!-- When #71 becomes nonfocusable Kodi falls back here. No polling:
+                 consume the handoff only after the rebound directory has settled. -->
+            <onfocus condition="!System.AddonIsEnabled(script.skin.info.service) | !Library.HasContent(tvshows)">ClearProperty(Aura.Calendar.ReturnRow)</onfocus>
+            <onfocus condition="Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0) + System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows) + Integer.IsGreater(Container(50).NumItems,0) + !Container(50).IsUpdating">SetFocus(50,$INFO[Window.Property(Aura.Calendar.ReturnRow)],absolute)</onfocus>
+            <onfocus condition="Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0) + System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows) + Integer.IsGreater(Container(50).NumItems,0) + !Container(50).IsUpdating">ClearProperty(Aura.Calendar.ReturnRow)</onfocus>
             <left>70</left>
             <top>145</top>
             <width>1780</width>
@@ -19,7 +29,8 @@
             <onright>9000</onright>
             <onup>300</onup>
             <ondown condition="System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows) + Integer.IsGreater(Container(50).NumItems,0) + !Container(50).IsUpdating">50</ondown>
-            <ondown condition="System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows) + [!Integer.IsGreater(Container(50).NumItems,0) | Container(50).IsUpdating]">70</ondown>
+            <ondown condition="System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows) + [!Integer.IsGreater(Container(50).NumItems,0) | Container(50).IsUpdating] + !Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0)">70</ondown>
+            <ondown condition="System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows) + [!Integer.IsGreater(Container(50).NumItems,0) | Container(50).IsUpdating] + Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0)">71</ondown>
             <ondown condition="!System.AddonIsEnabled(script.skin.info.service) | !Library.HasContent(tvshows)">9000</ondown>
             <itemlayout width="178" height="66">
                 <control type="image">
@@ -68,16 +79,16 @@
                 </control>
             </focusedlayout>
             <content>
-                <item><label>$LOCALIZE[31921]</label><property name="day">week</property><onclick>SetProperty(Aura.Calendar.Day,week)</onclick></item>
-                <item><label>$LOCALIZE[33006]</label><property name="day">today</property><onclick>SetProperty(Aura.Calendar.Day,today)</onclick></item>
-                <item><label>$LOCALIZE[33007]</label><property name="day">tomorrow</property><onclick>SetProperty(Aura.Calendar.Day,tomorrow)</onclick></item>
-                <item><label>$LOCALIZE[11]</label><property name="day">0</property><onclick>SetProperty(Aura.Calendar.Day,0)</onclick></item>
-                <item><label>$LOCALIZE[12]</label><property name="day">1</property><onclick>SetProperty(Aura.Calendar.Day,1)</onclick></item>
-                <item><label>$LOCALIZE[13]</label><property name="day">2</property><onclick>SetProperty(Aura.Calendar.Day,2)</onclick></item>
-                <item><label>$LOCALIZE[14]</label><property name="day">3</property><onclick>SetProperty(Aura.Calendar.Day,3)</onclick></item>
-                <item><label>$LOCALIZE[15]</label><property name="day">4</property><onclick>SetProperty(Aura.Calendar.Day,4)</onclick></item>
-                <item><label>$LOCALIZE[16]</label><property name="day">5</property><onclick>SetProperty(Aura.Calendar.Day,5)</onclick></item>
-                <item><label>$LOCALIZE[17]</label><property name="day">6</property><onclick>SetProperty(Aura.Calendar.Day,6)</onclick></item>
+                <item><label>$LOCALIZE[31921]</label><property name="day">week</property><onclick>SetProperty(Aura.Calendar.Day,week)</onclick><onclick>ClearProperty(Aura.Calendar.ReturnRow)</onclick></item>
+                <item><label>$LOCALIZE[33006]</label><property name="day">today</property><onclick>SetProperty(Aura.Calendar.Day,today)</onclick><onclick>ClearProperty(Aura.Calendar.ReturnRow)</onclick></item>
+                <item><label>$LOCALIZE[33007]</label><property name="day">tomorrow</property><onclick>SetProperty(Aura.Calendar.Day,tomorrow)</onclick><onclick>ClearProperty(Aura.Calendar.ReturnRow)</onclick></item>
+                <item><label>$LOCALIZE[11]</label><property name="day">0</property><onclick>SetProperty(Aura.Calendar.Day,0)</onclick><onclick>ClearProperty(Aura.Calendar.ReturnRow)</onclick></item>
+                <item><label>$LOCALIZE[12]</label><property name="day">1</property><onclick>SetProperty(Aura.Calendar.Day,1)</onclick><onclick>ClearProperty(Aura.Calendar.ReturnRow)</onclick></item>
+                <item><label>$LOCALIZE[13]</label><property name="day">2</property><onclick>SetProperty(Aura.Calendar.Day,2)</onclick><onclick>ClearProperty(Aura.Calendar.ReturnRow)</onclick></item>
+                <item><label>$LOCALIZE[14]</label><property name="day">3</property><onclick>SetProperty(Aura.Calendar.Day,3)</onclick><onclick>ClearProperty(Aura.Calendar.ReturnRow)</onclick></item>
+                <item><label>$LOCALIZE[15]</label><property name="day">4</property><onclick>SetProperty(Aura.Calendar.Day,4)</onclick><onclick>ClearProperty(Aura.Calendar.ReturnRow)</onclick></item>
+                <item><label>$LOCALIZE[16]</label><property name="day">5</property><onclick>SetProperty(Aura.Calendar.Day,5)</onclick><onclick>ClearProperty(Aura.Calendar.ReturnRow)</onclick></item>
+                <item><label>$LOCALIZE[17]</label><property name="day">6</property><onclick>SetProperty(Aura.Calendar.Day,6)</onclick><onclick>ClearProperty(Aura.Calendar.ReturnRow)</onclick></item>
             </content>
         </control>
 
@@ -107,6 +118,7 @@
             <!-- Provider tvshowdbid comes from VideoLibrary's numeric tvshowid,
                  never a title search. Construct the exact native videodb folder from the positive numeric ID.
                  Schedule metadata is not playable availability. -->
+            <onclick condition="System.AddonIsEnabled(script.skin.info.service) + !Container(50).IsUpdating + Integer.IsGreater(Container(50).ListItem.Property(tvshowdbid),0) + Integer.IsGreater(Container(50).CurrentItem,0)">SetProperty(Aura.Calendar.ReturnRow,$INFO[Container(50).CurrentItem])</onclick>
             <onclick condition="System.AddonIsEnabled(script.skin.info.service) + !Container(50).IsUpdating + Integer.IsGreater(Container(50).ListItem.Property(tvshowdbid),0)">ActivateWindow(videos,videodb://tvshows/titles/$INFO[Container(50).ListItem.Property(tvshowdbid)]/,return)</onclick>
             <!-- Reject missing IDs without the directory's default action. -->
             <onclick>noop</onclick>
@@ -216,6 +228,31 @@
             <content browse="never">$VAR[AiringCalendar_Content]</content>
             <visible>System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows)</visible>
         </control>
+        <!-- Visible, usable holding control: an empty result never auto-retries.
+             Disappearing after rebind hands focus to default #9000 above. -->
+        <control type="button" id="71">
+            <left>70</left>
+            <top>880</top>
+            <width>360</width>
+            <height>44</height>
+            <font>font_statusbar</font>
+            <textcolor>main_fg_100</textcolor>
+            <texturefocus colordiffuse="$VAR[ColorHighlight]" border="5">common/box.png</texturefocus>
+            <texturenofocus colordiffuse="main_fg_12" border="5">common/box.png</texturenofocus>
+            <label>$LOCALIZE[31974]</label>
+            <onclick>SetProperty(Aura.Calendar.Retry,$VAR[AiringCalendar_RetryNext])</onclick>
+            <onup>ClearProperty(Aura.Calendar.ReturnRow)</onup>
+            <onup>SetFocus(9000)</onup>
+            <ondown>ClearProperty(Aura.Calendar.ReturnRow)</ondown>
+            <ondown>SetFocus(9000)</ondown>
+            <onleft>ClearProperty(Aura.Calendar.ReturnRow)</onleft>
+            <onleft>SetFocus(9000)</onleft>
+            <onright>ClearProperty(Aura.Calendar.ReturnRow)</onright>
+            <onright>SetFocus(9000)</onright>
+            <onback>ClearProperty(Aura.Calendar.ReturnRow)</onback>
+            <onback>SetFocus(9000)</onback>
+            <visible>System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows) + Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0) + [Container(50).IsUpdating | !Integer.IsGreater(Container(50).NumItems,0)]</visible>
+        </control>
 
         <control type="scrollbar" id="60">
             <left>1180</left>
@@ -322,7 +359,7 @@
             <onleft>9000</onleft>
             <onright>9000</onright>
             <onback>9000</onback>
-            <visible>System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows)</visible>
+            <visible>System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows) + ![Integer.IsGreater(Window.Property(Aura.Calendar.ReturnRow),0) + [Container(50).IsUpdating | !Integer.IsGreater(Container(50).NumItems,0)]]</visible>
         </control>
         <control type="label">
             <left>70</left>

@@ -399,13 +399,31 @@ class StaticRegressions(unittest.TestCase):
         path = "1080i/Custom_1140_AiringCalendar.xml"
         for xpath, attribute, value, remove, check in (
             (".//control[@id='50']/onclick[1]", "condition", "System.AddonIsEnabled(script.skin.info.service)", False, "non-playable-info"),
-            (".//control[@id='50']/onclick[2]", None, None, True, "non-playable-info"),
+            (".//control[@id='50']/onclick[3]", None, None, True, "non-playable-info"),
             (".//control[@id='50']/onclick[1]", "condition", "System.AddonIsEnabled(script.skin.info.service) + Integer.IsGreater(Container(50).ListItem.Property(tvshowdbid),-1)", False, "non-playable-info"),
             (".//control[label='$LOCALIZE[31929]']/visible", None, "Container(50).IsUpdating", False, "loading-state"),
             (".//control[label='$LOCALIZE[31978]']/visible", None, "false", False, "disabled-state"),
         ):
             with self.subTest(check=check, xpath=xpath):
                 self.assertFails(self.report(lambda data: self.edit(data, path, xpath, attribute, value, remove)), "calendar:" + check)
+        for xpath, attribute, value in (
+            (".//control[@id='50']/onclick[1]", None, "SetProperty(Aura.Calendar.ReturnRow,$INFO[Container(50).Position])"),
+            (".//control[@id='50']/onclick[2]", "condition", "System.AddonIsEnabled(script.skin.info.service)"),
+        ):
+            with self.subTest(xpath=xpath):
+                self.assertFails(self.report(lambda data: self.edit(data, path, xpath, attribute, value)), "calendar:non-playable-info")
+        self.assertPasses(self.report(), "calendar:return-focus")
+        for xpath, attribute, value in (
+            ("onload[4]", None, "SetFocus(50,2)"),
+            (".//control[@id='9000']/onfocus[2]", "condition", "Integer.IsGreater(Container(50).NumItems,0)"),
+            (".//control[@id='9000']/onfocus[3]", None, "noop"),
+            (".//control[@id='70']/visible", None, "System.AddonIsEnabled(script.skin.info.service) + Library.HasContent(tvshows)"),
+            (".//control[@id='71']/visible", None, "true"),
+            (".//control[@id='71']/onclick", None, "Container.Refresh"),
+            (".//control[@id='71']/onback[1]", None, "noop"),
+        ):
+            with self.subTest(xpath=xpath):
+                self.assertFails(self.report(lambda data: self.edit(data, path, xpath, attribute, value)), "calendar:return-focus")
         for xpath, attribute, value, remove in (
             ("variable[@name='AiringCalendar_Content']", None, None, True),
             ("variable[@name='AiringCalendar_Content']/value[1]", "condition", "System.HasAddon(script.embuary.info)", False),

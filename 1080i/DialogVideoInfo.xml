@@ -51,6 +51,11 @@
     <onload>ClearProperty(TrailerPlaying,Home)</onload>
     <onunload>ClearProperty(TrailerPlaying,Home)</onunload>
     <controls>
+        <control type="image">
+            <include>Dimensions_Fullscreen</include>
+            <texture colordiffuse="main_bg_100">common/white.png</texture>
+            <visible>Window.IsVisible(Custom_1140_AiringCalendar.xml)</visible>
+        </control>
         <include>Object_Aura_BlurSource</include>
 
         <!-- Episode-only SIS 2.0.2 FirstAired is a local library query, not online enrichment.
