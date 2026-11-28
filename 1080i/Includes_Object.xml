@@ -893,6 +893,17 @@
                             <control type="image">
                                 <aspectratio aligny="center" scalediffuse="false">$PARAM[aspect]</aspectratio>
                                 <texture background="true"  fallback="DefaultAddonImages.png" diffuse="diffuse/bigposter.png">$PARAM[variable]</texture>
+                                <visible>![$EXP[Aura.GenreSelected] | $EXP[Aura.StudioSelected]]</visible>
+                            </control>
+                            <control type="image">
+                                <aspectratio aligny="center" scalediffuse="false">$PARAM[aspect]</aspectratio>
+                                <texture background="false" fallback="$VAR[Image_GenreIcons_Path]$INFO[$PARAM[container]ListItem.Label,,.png]" diffuse="diffuse/bigposter.png">$VAR[Aura_GenrePath]$INFO[$PARAM[container]ListItem.Label]$INFO[Skin.String(aura.resource.moviegenres.ext)]</texture>
+                                <visible>$EXP[Aura.GenreSelected]</visible>
+                            </control>
+                            <control type="image">
+                                <aspectratio aligny="center" scalediffuse="false">$PARAM[aspect]</aspectratio>
+                                <texture background="false" fallback="$INFO[$PARAM[container]ListItem.Label,resource://resource.images.studios.white/,.png]" diffuse="diffuse/bigposter.png">$VAR[Aura_StudioPath]$INFO[$PARAM[container]ListItem.Label]$INFO[Skin.String(aura.resource.studios.ext)]</texture>
+                                <visible>$EXP[Aura.StudioSelected]</visible>
                             </control>
                         </control>
                     </control>

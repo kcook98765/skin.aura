@@ -68,7 +68,7 @@
                         <description>Button Area</description>
                         <width>450</width>
                         <top>0</top>
-                        <bottom>0</bottom>
+                        <bottom>80</bottom>
                         <itemgap>0</itemgap>
                         <include>Defs_Settings_OnLeft</include>
                         <onright>9999</onright>
@@ -152,6 +152,15 @@
                             <include>Defs_Settings_Button</include>
                             <label>$LOCALIZE[31030]</label>
                         </control>
+                        <control type="togglebutton" id="9010" description="Resource packs">
+                            <onfocus>SetProperty(CurrentFocus,$NUMBER[9010])</onfocus>
+                            <onright>9051</onright>
+                            <usealttexture>[Control.HasFocus(9010) | ControlGroup(9999).HasFocus()] + Integer.IsEqual(Window.Property(CurrentFocus),9010)</usealttexture>
+                            <alttexturenofocus colordiffuse="$VAR[Defs_Settings_ColorHighlight]">common/gradient-diffuse-horizontal.png</alttexturenofocus>
+                            <width>450</width>
+                            <include>Defs_Settings_Button</include>
+                            <label>$LOCALIZE[31500]</label>
+                        </control>
                     </control>
 
                     <!-- Right Group -->
@@ -166,6 +175,48 @@
                         <include>Defs_Settings_OnRight</include>
                         <orientation>vertical</orientation>
                         <scrolltime>0</scrolltime>
+                        <!-- Native modal selection keeps row focus. -->
+                        <control type="button" id="9051" description="Weather icon resource pack">
+                            <visible>Integer.IsEqual(Window.Property(CurrentFocus),9010)</visible>
+                            <include>Defs_Settings_Button</include>
+                            <label>$LOCALIZE[31501]</label>
+                            <label2>$VAR[Aura_Resource_WeatherName]</label2>
+                            <enable>System.AddonIsEnabled(script.image.resource.select)</enable>
+                            <onleft>9010</onleft>
+                            <onup>9053</onup>
+                            <ondown>9052</ondown>
+                            <onclick>RunScript(script.image.resource.select,property=weather.icons&amp;type=resource.images.weathericons)</onclick>
+                        </control>
+                        <control type="button" id="9052" description="Movie genre icon resource pack">
+                            <visible>Integer.IsEqual(Window.Property(CurrentFocus),9010)</visible>
+                            <include>Defs_Settings_Button</include>
+                            <label>$LOCALIZE[31502]</label>
+                            <label2>$VAR[Aura_Resource_GenreName]</label2>
+                            <enable>System.AddonIsEnabled(script.image.resource.select)</enable>
+                            <onleft>9010</onleft>
+                            <onup>9051</onup>
+                            <ondown>9053</ondown>
+                            <onclick>RunScript(script.image.resource.select,property=aura.resource.moviegenres&amp;type=resource.images.moviegenreicons)</onclick>
+                        </control>
+                        <control type="button" id="9053" description="Studio icon resource pack">
+                            <visible>Integer.IsEqual(Window.Property(CurrentFocus),9010)</visible>
+                            <include>Defs_Settings_Button</include>
+                            <label>$LOCALIZE[31503]</label>
+                            <label2>$VAR[Aura_Resource_StudioName]</label2>
+                            <enable>System.AddonIsEnabled(script.image.resource.select)</enable>
+                            <onleft>9010</onleft>
+                            <onup>9052</onup>
+                            <ondown>9051</ondown>
+                            <onclick>RunScript(script.image.resource.select,property=aura.resource.studios&amp;type=resource.images.studios)</onclick>
+                        </control>
+                        <control type="textbox" description="Resource selection help">
+                            <visible>Integer.IsEqual(Window.Property(CurrentFocus),9010)</visible>
+                            <height>280</height>
+                            <left>view_pad</left>
+                            <right>view_pad</right>
+                            <textcolor>main_fg_70</textcolor>
+                            <label>$LOCALIZE[31507]</label>
+                        </control>
                         <!-- ==== -->
                         <!-- Home -->
                         <!-- ==== -->

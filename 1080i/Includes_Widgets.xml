@@ -955,7 +955,7 @@
                     <left>50</left>
                     <right>50</right>
                     <bottom>50</bottom>
-                    <texture background="true" colordiffuse="$PARAM[color]" fallback="DefaultGenres.png">$VAR[Image_GenreIcons]</texture>
+                    <texture background="false" colordiffuse="$PARAM[color]" fallback="$VAR[Aura_GenreWidgetFallback]">$VAR[Aura_GenreIcon]</texture>
                     <aspectratio scalediffuse="false">keep</aspectratio>
                 </control>
             </control>
@@ -972,7 +972,7 @@
                     <left>20</left>
                     <right>20</right>
                     <bottom>20</bottom>
-                    <texture background="true" colordiffuse="$PARAM[color]" fallback="DefaultStudios.png">$INFO[ListItem.Label,resource://resource.images.studios.white/,.png]</texture>
+                    <texture background="false" colordiffuse="$PARAM[color]" fallback="$VAR[Aura_StudioFallback]">$VAR[Aura_StudioIcon]</texture>
                     <aspectratio scalediffuse="false">keep</aspectratio>
                 </control>
             </control>

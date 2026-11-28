@@ -28,8 +28,8 @@
                     <width>256</width>
                     <height>256</height>
                     <aspectratio align="center" aligny="center">keep</aspectratio>
-                    <texture>$INFO[Skin.String(weather.icons.path),,/]$INFO[Window(weather).Property(Current.FanartCode),,.png]</texture>
-                    <visible>!String.IsEmpty(Skin.String(weather.icons.path)) + !String.Contains(Skin.String(weather.icons.path),animated)</visible>
+                    <texture fallback="$INFO[Window(weather).Property(Current.ConditionIcon)]">$VAR[Aura_WeatherPath]$INFO[Window(weather).Property(Current.FanartCode)]$VAR[Aura_WeatherExt]</texture>
+                    <visible>!String.IsEmpty(Skin.String(weather.icons.path)) + !$EXP[Aura.WeatherMulti]</visible>
                 </control>
                 <control type="multiimage">
                     <top>0</top>
@@ -39,8 +39,8 @@
                     <timeperimage>50</timeperimage>
                     <aspectratio align="center" aligny="center">keep</aspectratio>
                     <fadetime>10</fadetime>
-                    <imagepath>$INFO[Skin.String(weather.icons.path),,/]$INFO[Window(weather).Property(Current.FanartCode)]</imagepath>
-                    <visible>!String.IsEmpty(Skin.String(weather.icons.path)) + String.Contains(Skin.String(weather.icons.path),animated)</visible>
+                    <imagepath>$VAR[Aura_WeatherPath]$INFO[Window(weather).Property(Current.FanartCode)]</imagepath>
+                    <visible>!String.IsEmpty(Skin.String(weather.icons.path)) + $EXP[Aura.WeatherMulti]</visible>
                 </control>
             </control>
             <control type="group">
@@ -250,8 +250,8 @@
                 <height>256</height>
                 <width>256</width>
                 <aspectratio align="center" aligny="center">keep</aspectratio>
-                <texture>$INFO[Skin.String(weather.icons.path),,/]$INFO[Window(weather).Property($PARAM[day].FanartCode),,.png]</texture>
-                <visible>!String.IsEmpty(Skin.String(weather.icons.path)) + !String.Contains(Skin.String(weather.icons.path),animated)</visible>
+                <texture fallback="$INFO[Window(weather).Property($PARAM[day].OutlookIcon)]">$VAR[Aura_WeatherPath]$INFO[Window(weather).Property($PARAM[day].FanartCode)]$VAR[Aura_WeatherExt]</texture>
+                <visible>!String.IsEmpty(Skin.String(weather.icons.path)) + !$EXP[Aura.WeatherMulti]</visible>
             </control>
             <control type="multiimage">
                 <centerleft>50%</centerleft>
@@ -261,8 +261,8 @@
                 <timeperimage>50</timeperimage>
                 <aspectratio align="center" aligny="center">keep</aspectratio>
                 <fadetime>10</fadetime>
-                <imagepath>$INFO[Skin.String(weather.icons.path),,/]$INFO[Window(weather).Property($PARAM[day].FanartCode)]</imagepath>
-                <visible>!String.IsEmpty(Skin.String(weather.icons.path)) + String.Contains(Skin.String(weather.icons.path),animated)</visible>
+                <imagepath>$VAR[Aura_WeatherPath]$INFO[Window(weather).Property($PARAM[day].FanartCode)]</imagepath>
+                <visible>!String.IsEmpty(Skin.String(weather.icons.path)) + $EXP[Aura.WeatherMulti]</visible>
             </control>
             <control type="label">
                 <top>300</top>
@@ -297,6 +297,17 @@
         </control>
         <visible>Weather.IsFetched</visible>
     </include>
+
+    <!-- Old path-only animated choices have neither selector metadata field. -->
+    <expression name="Aura.WeatherMulti">Skin.HasSetting(weather.icons.multi) | [String.IsEmpty(Skin.String(weather.icons.ext)) + String.Contains(Skin.String(weather.icons.path),animated)]</expression>
+    <variable name="Aura_WeatherPath">
+        <value condition="String.EndsWith(Skin.String(weather.icons.path),/)">$INFO[Skin.String(weather.icons.path)]</value>
+        <value>$INFO[Skin.String(weather.icons.path),,/]</value>
+    </variable>
+    <variable name="Aura_WeatherExt">
+        <value condition="!String.IsEmpty(Skin.String(weather.icons.ext))">$INFO[Skin.String(weather.icons.ext)]</value>
+        <value>.png</value>
+    </variable>
 
     <variable name="Weather_Sunrise">
         <value condition="!String.IsEmpty(Window(Weather).Property(Current.Sunrise))">$INFO[Window(Weather).Property(Current.Sunrise),$LOCALIZE[31005] ,]</value>

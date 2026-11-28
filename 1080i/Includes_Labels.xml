@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
+    <!-- Selection labels only. An absent path means the actual existing default. -->
+    <variable name="Aura_Resource_WeatherName">
+        <value condition="String.IsEmpty(Skin.String(weather.icons.path))">$LOCALIZE[31504]</value>
+        <value condition="!String.IsEmpty(Skin.String(weather.icons.name))">$INFO[Skin.String(weather.icons.name)]</value>
+        <value>$INFO[Skin.String(weather.icons.path)]</value>
+    </variable>
+    <variable name="Aura_Resource_GenreName">
+        <value condition="String.IsEmpty(Skin.String(aura.resource.moviegenres.path))">$LOCALIZE[31505]</value>
+        <value condition="!String.IsEmpty(Skin.String(aura.resource.moviegenres.name))">$INFO[Skin.String(aura.resource.moviegenres.name)]</value>
+        <value>$INFO[Skin.String(aura.resource.moviegenres.path)]</value>
+    </variable>
+    <variable name="Aura_Resource_StudioName">
+        <value condition="String.IsEmpty(Skin.String(aura.resource.studios.path))">$LOCALIZE[31506]</value>
+        <value condition="!String.IsEmpty(Skin.String(aura.resource.studios.name))">$INFO[Skin.String(aura.resource.studios.name)]</value>
+        <value>$INFO[Skin.String(aura.resource.studios.path)]</value>
+    </variable>
     <!-- Stage 8C: both native dialogs use DialogMusicInfo.xml and return their
          subject from GetCurrentListItem(), independently of control 50's rows. -->
     <expression name="Aura.MusicInfo">[Window.IsVisible(musicinformation) | Window.IsVisible(songinformation)] + [String.IsEqual(ListItem.DBType,artist) | String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)]</expression>
