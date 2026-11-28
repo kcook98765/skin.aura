@@ -3,7 +3,7 @@
 ## Candidate scope
 
 The public release remains **2.1.1 ALPHA**, frozen as identified in the sole
-primary [README.md](../README.md). Stage 14 proposes **`2.2.0~stage14.1`** for
+primary [README.md](../README.md). Stage 14 proposes **`2.1.90`** for
 **private qualification only**, targeting Kodi 21.3 / GUI 5.17.0 and directly
 declaring Python API 3.0.1 for the local overview adapter. The eventual public
 version is undecided. The add-on ID remains `skin.aura`; manifest and tooling

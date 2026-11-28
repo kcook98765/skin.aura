@@ -17,7 +17,7 @@ including the
 Moving development documentation is not a substitute for release-pinned source.
 
 The current public release remains **2.1.1 ALPHA**. Stage 14 proposes manifest
-and tooling version **`2.2.0~stage14.1`** for private qualification only; no
+and tooling version **`2.1.90`** for private qualification only; no
 public candidate/version is approved. A direct Python API **3.0.1** floor now
 declares the exact local overview script requirement, not a new platform claim.
 Verify agreement before packaging; the historical **2.0.23** baseline remains

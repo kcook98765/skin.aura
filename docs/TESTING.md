@@ -4,7 +4,7 @@
 
 Current policy is documented in [Packaging](PACKAGING.md) and the sole primary
 [README.md](../README.md). The public release remains 2.1.1 ALPHA; proposed
-`2.2.0~stage14.1` is private qualification only, with a 1,810-file pinned list.
+`2.1.90` is private qualification only, with a 1,810-file pinned list.
 Historical sections below retain their original versions/counts and results;
 they must not be interpreted as validation of the Stage 14 manifest or adapter.
 
@@ -166,7 +166,7 @@ checked; that run is incomplete dependency evidence.
 The `preservation:baseline-runtime` assertion compares changes against the
 historical baseline and an explicit reviewed scope. Preserve unexpected-delta
 failures and review them rather than expanding the scope simply to force a pass.
-Verify candidate manifest and builder expectations agree on `2.2.0~stage14.1`; baseline
+Verify candidate manifest and builder expectations agree on `2.1.90`; baseline
 comparisons retain their historical `2.0.23` identity. The current-source exact
 payload list, `tools/runtime-files.txt`, must be present and match the runtime
 tree; an incomplete tooling checkout is not a successful validation environment.

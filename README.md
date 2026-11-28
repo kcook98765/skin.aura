@@ -11,7 +11,7 @@ It is in regular use, but is not finished or comprehensively tested.
 
 **The current public release is still 2.1.1 ALPHA.** The upcoming functionality
 below is later development, not a description of that frozen download. Current
-source proposes **`2.2.0~stage14.1` for PRIVATE Stage 14 qualification only**;
+source proposes **`2.1.90` for PRIVATE Stage 14 qualification only**;
 the eventual public version is undecided. This is not an officially validated release.
 
 - [Source and issues](https://github.com/kcook98765/skin.aura)

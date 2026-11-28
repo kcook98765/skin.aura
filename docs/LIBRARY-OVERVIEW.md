@@ -271,7 +271,7 @@ the final checkpoint test are still running, with no results claimed.
 - **Stage 14 private package proposal:** [Packaging](PACKAGING.md) records the
   inherited digest discrepancy, four retained notices, four exact campaign
   paths and current README.md rename. The proposed pin and manifest version
-  `2.2.0~stage14.1` support private qualification only. The exact adapter is the
+  `2.1.90` support private qualification only. The exact adapter is the
   sole permitted runtime Python path; owner approval of the manifest, adapter
   distribution, rights/policy and public publication remains separate. Tests
   and this document remain outside the payload. No adapter code changes or

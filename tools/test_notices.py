@@ -49,14 +49,14 @@ class NoticeRegressions(unittest.TestCase):
             output = Path(temporary) / "candidate"
             receipt = build(source, output)
             self.assertEqual(receipt["file_count"], 1810)
-            self.assertEqual(receipt["addon"]["version"], "2.2.0~stage14.1")
+            self.assertEqual(receipt["addon"]["version"], "2.1.90")
             with zipfile.ZipFile(output / receipt["zip"]["name"]) as archive:
                 notice = (ROOT / NOTICE).read_bytes()
                 self.assertEqual(archive.read("skin.aura/" + NOTICE), notice)
                 self.assertEqual((output / "skin.aura" / NOTICE).read_bytes(), notice)
                 self.assertEqual(receipt["files"][NOTICE]["sha256"], hashlib.sha256(notice).hexdigest())
                 addon = ET.fromstring(archive.read("skin.aura/addon.xml"))
-                self.assertEqual(addon.get("version"), "2.2.0~stage14.1")
+                self.assertEqual(addon.get("version"), "2.1.90")
                 self.assertIn(b"development candidate", notice)
                 for name in sorted(supplied | {"LICENSE.txt"} | RETAINED_NOTICES):
                     with self.subTest(preserved=name):
@@ -70,7 +70,7 @@ class NoticeRegressions(unittest.TestCase):
                                   if not name.endswith("/")}, set(source.files))
                 self.assertFalse(any(name.startswith(("docs/", "tools/", ".local/", "private/"))
                                      for name in receipt["files"]))
-            print("Candidate notices: 1810 files; version=2.2.0~stage14.1; notice verbatim; "
+            print("Candidate notices: 1810 files; version=2.1.90; notice verbatim; "
                   "10 supplied font notices + LICENSE.txt byte-identical to 203aba5; "
                   "four retained notices byte-identical to " + PRE_CAMPAIGN)
 

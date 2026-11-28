@@ -9,10 +9,15 @@ permission, runtime acceptance or official Kodi repository approval. See the
 ## Identity and dependencies
 
 Current source and tooling must agree on `skin.aura`, `Aura`, provider
-`kcook98765`, and **`2.2.0~stage14.1`**. Lowercase ASCII is deliberate: Kodi's
-numeric base orders it after published 2.1.1, while `~stage14.1` sorts before
-the possible final 2.2.0. Do not use a Python/PEP 440 comparator to infer Kodi
-ordering. This is a **PRIVATE proposed version**, not a release decision. Any
+`kcook98765`, and **`2.1.90`**. This numeric private candidate orders after
+published 2.1.1 and before proposed 2.2.0. Tests use strict numeric split/tuple
+comparison only for these three versions, not a general Kodi version comparator.
+Official Omega add-on checker **0.0.36** rejects the former tilde-suffixed
+candidate with `InvalidVersion` before scanning: its Python/PEP 440 version
+parser does not accept that spelling, although Kodi natively installs it.
+Native installability therefore does not establish checker compatibility;
+numeric identity alone does not establish a successful checker scan.
+This is a **PRIVATE proposed version**, not a release decision. Any
 eventual public version remains undecided. The public **2.1.1 ALPHA** artifact,
 source pin, URL and checksum in README.md remain frozen.
 
@@ -84,7 +89,7 @@ python3 -B -m unittest discover -s tools -p 'test_*.py' -v
 ```
 
 The output contains `skin.aura/`,
-`skin.aura-2.2.0~stage14.1-omega-stage14-private.zip` and private `receipt.json`.
+`skin.aura-2.1.90-omega-stage14-private.zip` and private `receipt.json`.
 The builder snapshots bytes before output, sorts entries, fixes timestamps and
 normalizes modes (files 0644, directories 0755), then verifies CRC and source/
 stage/ZIP readback. It does **not** validate the add-on or authorize deployment.
