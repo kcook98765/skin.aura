@@ -152,8 +152,8 @@ msgstr "Customise power menu"
 
 #: /1080i/SkinSettings.xml
 msgctxt "#31028"
-msgid "Reset skin settings to defaults (WARNING: This will reset your home menu to skin defaults)"
-msgstr "Reset skin settings to defaults (WARNING: This will reset your home menu to skin defaults)"
+msgid "Factory reset Aura and home menu (destructive)"
+msgstr "Factory reset Aura and home menu (destructive)"
 
 #: /1080i/script-nextup-notification-PostPlayInfo.xml
 msgctxt "#31029"
@@ -167,13 +167,13 @@ msgstr "Backup / Restore"
 
 #: /1080i/SkinSettings.xml
 msgctxt "#31031"
-msgid "Backup skin settings"
-msgstr "Backup skin settings"
+msgid "Run manual backup now"
+msgstr "Run manual backup now"
 
 #: /1080i/SkinSettings.xml
 msgctxt "#31032"
-msgid "Restore skin settings"
-msgstr "Restore skin settings"
+msgid "Prepare restore"
+msgstr "Prepare restore"
 
 #: /1080i/Includes_Items.xml
 msgctxt "#31033"
@@ -182,8 +182,8 @@ msgstr "Audio Settings"
 
 #: /1080i/SkinSettings.xml
 msgctxt "#31034"
-msgid "Change backup and restore path"
-msgstr "Change backup and restore path"
+msgid "Configure Backup destination and contents"
+msgstr "Configure Backup destination and contents"
 
 #: /1080i/Includes_Labels.xml
 msgctxt "#31035"
@@ -332,18 +332,18 @@ msgstr "Change the items displayed in the power menu."
 
 #: /1080i/Includes_Labels.xml
 msgctxt "#31064"
-msgid "Backup your skin settings and home menu shortcuts to a zip file. Useful to migrate settings to a new setup."
-msgstr "Backup your skin settings and home menu shortcuts to a zip file. Useful to migrate settings to a new setup."
+msgid "Run Backup now using its saved destination and selected contents. Configure Backup first. Folder or ZIP output follows Backup settings."
+msgstr "Run Backup now using its saved destination and selected contents. Configure Backup first. Folder or ZIP output follows Backup settings."
 
 #: /1080i/Includes_Labels.xml
 msgctxt "#31065"
-msgid "Restore your skin settings$COMMA shortcuts$COMMA and widgets from a backup file."
-msgstr "Restore your skin settings$COMMA shortcuts$COMMA and widgets from a backup file."
+msgid "Review the restore steps first. Open Kodi Interface settings and switch to Estuary before opening Backup from Program add-ons. Never restore while Aura is active."
+msgstr "Review the restore steps first. Open Kodi Interface settings and switch to Estuary before opening Backup from Program add-ons. Never restore while Aura is active."
 
 #: /1080i/Includes_Labels.xml
 msgctxt "#31066"
-msgid "Change the location where skin backup files are saved."
-msgstr "Change the location where skin backup files are saved."
+msgid "Open Backup settings to choose a private destination and file selection. Existing preferences and scheduling are not changed by Aura."
+msgstr "Open Backup settings to choose a private destination and file selection. Existing preferences and scheduling are not changed by Aura."
 
 #: /1080i/Includes_Labels.xml
 msgctxt "#31067"
@@ -1986,8 +1986,8 @@ msgid "Scores use stored library ratings first. Optional online scores depend on
 msgstr "Scores use stored library ratings first. Optional online scores depend on provider coverage. Rotten Tomatoes displays Tomatometer and audience percentages, not the former critic-average metric."
 
 msgctxt "#31910"
-msgid "Configure Backup destination and enable Add-on Data before backing up; include custom asset folders. Old Skin Helper archives are not supported."
-msgstr "Configure Backup destination and enable Add-on Data before backing up; include custom asset folders. Old Skin Helper archives are not supported."
+msgid "Configure a private destination first; a blank local destination opens Configure instead of backing up.[CR]Choose Advanced sets for Aura and Skin Shortcuts, or broad Add-on Data in Simple mode. Retain custom assets separately.[CR]Archives always include sensitive Kodi settings metadata and install inventory/paths. Keep backups private.[CR]Old Skin Helper archives are not supported."
+msgstr "Configure a private destination first; a blank local destination opens Configure instead of backing up.[CR]Choose Advanced sets for Aura and Skin Shortcuts, or broad Add-on Data in Simple mode. Retain custom assets separately.[CR]Archives always include sensitive Kodi settings metadata and install inventory/paths. Keep backups private.[CR]Old Skin Helper archives are not supported."
 
 msgctxt "#31905"
 msgid "Rotten Tomatoes (Tomatometer / audience)"
@@ -2008,6 +2008,18 @@ msgstr "Blur radius"
 msgctxt "#31912"
 msgid "Predefined palette only. Saved custom colours remain until changed. Automatic poster-derived colours are unavailable in official-only mode."
 msgstr "Predefined palette only. Saved custom colours remain until changed. Automatic poster-derived colours are unavailable in official-only mode."
+
+msgctxt "#31913"
+msgid "Open Kodi Interface settings"
+msgstr "Open Kodi Interface settings"
+
+msgctxt "#31914"
+msgid "Cancel / return to Prepare restore"
+msgstr "Cancel / return to Prepare restore"
+
+msgctxt "#31916"
+msgid "Never restore while Aura is active: Kodi saves active skin settings on unload.[CR]1. Set a private destination. In Backup General, enable Ask before restoring Kodi UI settings. If hidden, raise Kodi's Settings level to Advanced or Expert from a standard Kodi settings screen.[CR]2. Open Kodi Interface settings; deliberately switch to Estuary first.[CR]3. Open Backup from Program add-ons; choose Restore and a trusted archive. At Restore Kodi UI Settings, select No. Select only Aura and Skin Shortcuts; check scopes. Cancel is not an undo.[CR]4. Restart Kodi while Estuary is active, then switch back to Aura. Master profile, same versions only."
+msgstr "Never restore while Aura is active: Kodi saves active skin settings on unload.[CR]1. Set a private destination. In Backup General, enable Ask before restoring Kodi UI settings. If hidden, raise Kodi's Settings level to Advanced or Expert from a standard Kodi settings screen.[CR]2. Open Kodi Interface settings; deliberately switch to Estuary first.[CR]3. Open Backup from Program add-ons; choose Restore and a trusted archive. At Restore Kodi UI Settings, select No. Select only Aura and Skin Shortcuts; check scopes. Cancel is not an undo.[CR]4. Restart Kodi while Estuary is active, then switch back to Aura. Master profile, same versions only."
 
 msgctxt "#31915"
 msgid "Unavailable in official-only mode"
@@ -2402,3 +2414,8 @@ msgstr "Default: Studio Icons - White"
 msgctxt "#31507"
 msgid "Choose an installed icon pack. Skin default restores the default. Cancel keeps your choice. Get more opens the official repository for optional installation.[CR]Movie genre packs apply to native movie-genre rows only. Genre and studio packs must contain flat PNG or JPG images."
 msgstr "Choose an installed icon pack. Skin default restores the default. Cancel keeps your choice. Get more opens the official repository for optional installation.[CR]Movie genre packs apply to native movie-genre rows only. Genre and studio packs must contain flat PNG or JPG images."
+
+#: /1080i/SkinSettings.xml
+msgctxt "#31508"
+msgid "Destructive action - not a backup or restore"
+msgstr "Destructive action - not a backup or restore"
