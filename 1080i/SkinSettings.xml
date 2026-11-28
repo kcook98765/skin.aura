@@ -68,7 +68,7 @@
                         <description>Button Area</description>
                         <width>450</width>
                         <top>0</top>
-                        <bottom>0</bottom>
+                        <bottom>80</bottom>
                         <itemgap>0</itemgap>
                         <include>Defs_Settings_OnLeft</include>
                         <onright>9999</onright>
@@ -175,7 +175,7 @@
                         <include>Defs_Settings_OnRight</include>
                         <orientation>vertical</orientation>
                         <scrolltime>0</scrolltime>
-                        <!-- Stage 11A stores choices only. Native modal selection keeps row focus. -->
+                        <!-- Native modal selection keeps row focus. -->
                         <control type="button" id="9051" description="Weather icon resource pack">
                             <visible>Integer.IsEqual(Window.Property(CurrentFocus),9010)</visible>
                             <include>Defs_Settings_Button</include>

@@ -1,100 +1,171 @@
-# Resource packs • Stage 11A
+# Resource packs
 
-## Driver routes and saved settings
+## Settings
 
-`ActivateWindow(SkinSettings)` opens the existing Aura Skin Settings window.
-The unchanged topbar route is `ReplaceWindow(SkinSettings)`.
-Focus category **Resource packs** `9010`, then Right to weather row `9051`.
-Rows `9051` → `9052` → `9053` wrap with Up/Down. Left returns to `9010`.
-All three rows are ordinary mouse-clickable Aura settings buttons.
+Open **Settings → Skin settings → Resource packs**. Select **Weather icons**,
+**Movie genre icons**, or **Studio icons**, then choose an installed pack.
+Keyboard: category `9010`, Right to `9051`, Up/Down wrap through `9051`–`9053`,
+Left returns to the category. Mouse uses the same buttons. The category order,
+IDs and existing left-menu navigation are unchanged. The left list now reserves
+80px for the footer, like the right list, instead of drawing the last category
+under the status label. The nine-position highlight covers the nine visible
+80px rows in the 720px viewport. No extra settings controls were introduced.
+Native scrolling/highlight acceptance remains for Codex to record below.
 
-| Row | Setting prefix | Native type prefix |
+| Row | Saved prefix | Selector type |
 | --- | --- | --- |
 | `9051` Weather icons | `weather.icons` | `resource.images.weathericons` |
 | `9052` Movie genre icons | `aura.resource.moviegenres` | `resource.images.moviegenreicons` |
 | `9053` Studio icons | `aura.resource.studios` | `resource.images.studios` |
 
-Exact action template:
-`RunScript(script.image.resource.select,property=PREFIX&type=TYPE)`.
-XML escapes the ampersand as `&amp;`. This is one argument after the script ID,
-not two comma-separated arguments. The script splits `sys.argv[1]` on `&`.
-Existing MyWeather button `9006` and weather menu icon action keep their exact
-`weather.icons` route and saved values. No migration or startup writes occur.
+Actions are `RunScript(script.image.resource.select,property=PREFIX&type=TYPE)`.
+XML uses `&amp;`: property and type are one ampersand-separated script argument.
+Selector 3.0.2 filters resource IDs with `startswith(type)`. It saves `.name`,
+`.path=resource://ADDON_ID/`, and either `.ext` (including its leading dot) or
+`.multi`. Root-level `info.xml` supplies format/subfolders, defaulting to
+`png`/`false` if unreadable. **Skin default** (entry 0, Kodi string `15109`)
+resets `.name`, `.path`, `.ext` and `.multi`. Cancel keeps all four values.
+**Get more** opens the official image-resource repository and keeps the choice.
+Installing an optional pack requires a separate deliberate user action. Aura
+does not download/install packs automatically or add mandatory dependencies.
+An absent/disabled selector disables these rows, not existing artwork.
+The old MyWeather `9006` and weather menu actions still use `weather.icons`.
+Empty path displays the true default even with a stale name, otherwise the
+saved name is displayed, falling back to the path for old nameless choices.
 
-## Audited selector and dependencies
+## Target and versions
 
-Read-only audit used retained Stage 1 `official/source/` manifests,
-`script.image.resource.select/default.py`, `lib/select.py` and resource
-`info.xml` files. These are exact versioned source receipts, not a fresh device
-inspection. The installed-baseline receipt was permission-blocked this session,
-so reconciliation with installed versions remains pending.
+Target: **Kodi Omega 21.3 / xbmc.gui 5.17.0**. Owner-supplied installed baseline
+and retained versioned sources identify:
 
-| Dependency | Retained source version | Manifest minimum, unchanged |
+| Component | Exact baseline version | Unchanged manifest minimum |
 | --- | --- | --- |
-| Image Resource Select | `3.0.2` | `0.0.5` |
-| Weather Icons - White | `0.0.6` | `0.0.6` |
-| Movie Genre Icons - Transparent | `0.0.6` | `0.0.6` |
-| Studio Icons - White | `0.0.34` | `0.0.25` |
+| Image Resource Select | 3.0.2 | 0.0.5 |
+| Weather Icons - White | 0.0.6 | 0.0.6 |
+| Movie Genre Icons - Transparent | 0.0.6 | 0.0.6 |
+| Studio Icons - White | 0.0.34 | 0.0.25 |
+| Skin Info Service | 2.0.2 | 2.0.0 |
+| Embuary Helper | 2.0.8 | 2.0.8 |
 
-Selector 3.0.2 enumerates `kodi.resource.images` add-ons and filters IDs with
-`startswith(type)`. A chosen pack registers `PREFIX.name` and
-`PREFIX.path=resource://ADDON_ID/`. Flat packs set `.ext` with its leading dot
-and reset `.multi`. Subfolder packs set `.multi` and reset `.ext`.
-`info.xml` supplies `format` and `subfolders`, with `png` and `false` on failure.
-The three retained default packs declare `png` and `false`.
+This source-only change does not independently inspect an installed Kodi.
+Skin Info Service and Embuary Helper remain independent resource/metadata
+providers. No provider settings, local/online enrichment gates, cast routes,
+startup writes, runtime file, service or script are added or changed.
 
-**Skin default restores default** by resetting `.name`, `.path`, `.ext` and `.multi`.
-Selector entry 0 uses Kodi localized string `15109`, displayed as **Skin default**
-in Kodi 21.3 English, as confirmed by the owner's native screenshot, not **None**.
-Cancel returns a negative index and preserves all four values. Selecting
-**Get more** preserves them and opens
-`ActivateWindow(AddonBrowser, addons://repository.xbmc.org/kodi.resource.images/,return)`.
-Installation requires another deliberate user action in the official repository.
-Aura adds no install action, dependency, downloader, service, runtime Python or asset.
-Existing dependency management routes are unchanged.
+## Paths, formats and consumption inventory
 
-Stage 11 safe official storage also contains coloured candidate ZIP receipts:
-weather `0.0.6`, movie genres `0.0.8`, studios `0.0.24`.
-Their filenames alone are not an installed-version or compatible-rendering audit.
-No ZIP was extracted, installed or repackaged here.
+All defaults remain unchanged before selection. Selected roots already ending
+in `/` are used directly, otherwise exactly one `/` is appended. Known roots
+thus yield `resource://ADDON_ID/Action.jpg`, not `...//Action.jpg`.
+Resources stay local: Kodi maps `resource://` into the enabled add-on's resource
+directory and, when present, `resources/Textures.xbt`. Never append that archive
+name, `resources/`, or a URL-encoded/sluggified label to a selector root.
 
-## Defaults, format and provider boundary
+| Existing consumption site | Lookup and scope |
+| --- | --- |
+| `Includes_Weather.xml`, `Weather` current icon | Provider `Current.ConditionIcon` by default. Flat selection: `Current.FanartCode` + selector `.ext`, `.png` for old path-only settings. Dynamic fallback is `Current.ConditionIcon`. |
+| Same file, `Weather_DailyForecast`, Day0–Day4 | Same construction with `DayN.FanartCode`, default and dynamic fallback `DayN.OutlookIcon`. All five instances share the parameterized include. |
+| Same file, both existing multiimages | `.multi` uses code-named folders. An old path containing `animated` with absent `.ext` also retains this route. Explicit flat metadata overrides the legacy marker. Timing, 256×256 geometry and alignment remain unchanged. |
+| `Includes_Widgets.xml`, `Widget_Items_Genres` | Optional movie pack only on native movie-genre rows. Otherwise original `Image_GenreIcons`, with original `DefaultGenres.png`. |
+| `Includes_View_Posters.xml`, item and focused genre-row images | Same native scope. Original `DefaultGenre.png` before selection. Poster art controls are untouched. |
+| `Includes_Object.xml`, `Object_BigPoster` genre-row image | Same native scope and explicit `$PARAM[container]ListItem.Label`. Default branch retains original `DefaultFolder.png`. Only the genre-row icon branch changes, not general poster/portrait artwork. |
+| `Includes_Images.xml`, `Image_GenreIcons_Path`, `Image_GenreIcons`, `Image_Poster` | Legacy path and broad genre behavior are deliberately unchanged. `Image_Poster` does not consume the selected pack. |
+| `Includes_Widgets.xml`, `Widget_Items_Studios` | Native movie/TV studio folder rows use the entire `ListItem.Label`. Other widget labels keep their legacy artwork. Original `DefaultStudios.png` before selection. |
+| `Includes_View_Posters.xml`, item and focused studio-row images | Same studio scope and generic default. |
+| `Includes_Object.xml`, studio-row image | Same native studio scope with explicit `$PARAM[container]ListItem.Label`. Original `DefaultFolder.png` on default branch. Mutually exclusive image branches retain the explicit container and identical geometry. |
+| `DialogVideoInfo.xml`, existing 161×109 studio image | Entire existing `ListItem.Studio`, not a helper/provider lookup or the first token of a combined name. Default and dynamic fallback use the original white resource path. Native actor controls are unchanged. |
 
-An empty `.path` shows the localized true default even if a stale `.name` exists.
-A saved path shows `.name`, with the path itself as a legacy nameless fallback.
-English fallback labels are `31500`–`31507` in the existing language catalogue.
+Native genre qualification uses `videodb://movies/genres/` on the row's
+`ListItem.FolderPath`, or a matching native genres container. Studio qualification
+uses native `videodb://movies/studios/` or `videodb://tvshows/studios/` rows or
+matching studio containers. Arbitrary plugin labels never opt into these new
+row packs. TV genres, music genres and general library posters/portraits retain
+their existing behavior, even when legacy paths mention `Genres`.
 
-- Weather default is the weather provider's `Current.ConditionIcon` and daily
-  condition icons, not necessarily Weather Icons - White. The existing weather
-  renderer uses `FanartCode.png` for selected flat packs and code-named folders
-  when the saved path contains `animated`. Stage 11A preserves that behavior,
-  including its existing limitations. It does not replace it with `.ext/.multi`.
-- Movie genres retain `resource://resource.images.moviegenreicons.transparent/`
-  plus `ListItem.Label` and `.png`, conditional on the existing dependency.
-- Studios retain `resource://resource.images.studios.white/` plus the existing
-  studio/label value and `.png`, with existing view-specific fallback artwork.
+Movie genres and studios support **flat PNG/JPG** packs, qualified by selector
+`.ext` and absent `.multi`. Unsupported metadata/subfolders keep the default.
+Lookups use complete existing labels, including spaces and punctuation, not
+split names or speculative normalization. Combined/unmatched studio names
+remain text in the existing UI rather than showing an unrelated logo. Existing
+borders, sizes, alignments, diffuse masks, tint and alpha handling are retained.
+There is no layered default under transparent logos, and no new opaque backing.
+Theme tint also applies to colored packs, as in the original icon controls.
 
-Selecting genres or studios only saves settings in A. It does not change any
-rendered view. Stage 11B must verify exact names, missing-icon fallbacks,
-format/subfolder compatibility and rendering independently after A passes natively.
-Resource selection is not metadata scraping or provider configuration. Weather
-provider settings, TMDb, artwork downloads and other enrichment remain untouched.
-Country flags, music genres, weather fanart, ratings and other categories are
-deferred pending an exact compatible resource-to-consumer mapping.
+## Offline, missing and disabled behavior
 
-## Qualification pending
+Enabled installed resources work offline, independently of metadata enrichment.
+Kodi's `ResourceFile.cpp` rejects disabled or missing add-ons and disallowed
+resource paths. Static selected textures fall back to the same original provider
+icon (weather), transparent genre key, or white studio key when allocation fails.
+Missing entries, wrong extensions, inaccessible files and disabled packs use
+that native allocation-failure route, not asynchronous availability probes,
+per-frame directory/library work, extra metadata providers or network requests.
 
-Source contracts cover arguments, labels, defaults, saved values and navigation.
-They do not emulate Kodi dialogs. Native focus retention relies on the modal
-selector returning to the still-open Skin Settings row, without a second focus
-action racing the asynchronous script. No new window or runtime path is added.
+**Two limits are intentional and must be tested natively:**
 
-The native driver must exercise each row with keyboard and mouse, select a pack,
-reopen with saved values, Cancel, then Skin default and confirm all four settings reset.
-Verify the same row remains focused after each modal close, including a nameless
-legacy weather selection. Separately test Get more and Back from the repository.
-Verify provider-icon defaults and unchanged weather routes, startup/Home,
-preferences and mandatory dependencies. Test absent/disabled selector behavior.
-Omega Toolkit static validation is permission-blocked in this source-only session.
-Native qualification, packaging and independent review remain pending with Codex.
-Stage 11B is not authorized until A passes natively.
+* `CGUIImage` has a resolved XML fallback, not recursive XML fallback chains.
+  With no optional selection, existing default-to-generic folder icons remain.
+  With selection, fallback is the original key in the default resource. If both
+  optional and default entries fail, that image can be blank. A third generic
+  fallback cannot be guaranteed with these native string textures. Stacking an
+  old logo behind a transparent new logo would corrupt rendering, and probes
+  are out of scope. Existing row/studio text is retained. No unrelated pack
+  icon or add-on logo is substituted.
+* Multiimage keeps the supported legacy code-folder route. No image-control
+  fallback is claimed for multiimage: an empty, absent, inaccessible or disabled
+  code folder can leave it blank. Flat provider fallback is not guessed for it.
+
+Pinned local Kodi 21.3 source evidence is in the private Stage 11 report's
+`kodi-21.3/`: `GUIControlFactory.cpp` passes the texture attribute to
+`CGUIInfoLabel`, `GUIInfoLabel.cpp:38–43` parses **both** label and fallback,
+`:144–157` rebuilds them, and `GUIImage.cpp:105–114` applies the resolved
+fallback on `FailedToAlloc()`. This is C++ behavior inspection, not merely XML
+parse success. `ResourceFile.cpp:35–60` checks resource protocol, enabled add-on
+and permissions. `ImageResource.cpp:36–69` permits PNG/JPG case-insensitively
+and resolves `Textures.xbt`. XBTF reader lookup lowercases texture keys, so
+ordinary title case maps to archive keys, but Aura does not rewrite resource
+scheme/add-on IDs or promise case-insensitive loose-file lookup on Linux.
+Keep canonical selector `resource://` IDs and correct loose-file names/permissions.
+
+## Official alternatives and attribution
+
+The private Stage 11 `official/inventory.json` and `texture-index.json` record
+flat root `info.xml` and archive entries, not merely ZIP filenames:
+
+| Team Kodi alternative | Version | Format | Textures in `resources/Textures.xbt` |
+| --- | --- | --- | --- |
+| `resource.images.weathericons.coloured` | 0.0.6 | PNG | 48 |
+| `resource.images.moviegenreicons.coloured` | 0.0.8 | JPG | 56 |
+| `resource.images.studios.coloured` | 0.0.24 | PNG | 7433 |
+
+All three receipts declare **CC BY-SA 3.0 US**, supplied by **Team Kodi**.
+Attribution: Team Kodi, the respective Weather Icons - Coloured, Movie Genre
+Icons - Coloured and Studio Icons - Coloured packages, licensed under
+<https://creativecommons.org/licenses/by-sa/3.0/us/>. These are locally audited
+test candidates, not a claim of completed visual/native qualification. The ZIPs,
+license receipts and texture inventories stay outside Aura in the private
+Stage 11 report. No pack artwork or downloaded ZIP is redistributed by Aura.
+Default resources retain their upstream attribution and licenses.
+
+Separate TV-network packs, TV-genre packs, music-genre packs, country flags,
+weather fanart, ratings and other categories are deferred. No dependency floor,
+manifest asset list, provider boundary or release scope is broadened.
+
+## Verification and native results
+
+Source contracts cover arguments, navigation, slash/format expressions, all
+consumers, fallback limitations, preserved geometry/artwork and native scope.
+XML parse is syntax evidence only. Omega Toolkit validation is permission-blocked
+in this session, and no Kodi launch/deploy/recording is authorized.
+
+Codex native results (append independently):
+
+* Stage 11A settings-gate receipt: owner reports confirmed, receipt reference: ___
+* Runtime identity and installed versions: ___
+* Resource category/footer, wrap, highlight, mouse/keyboard, modal row focus: ___
+* Each pack/default/Cancel/Get more and four-field reset: ___
+* Known matching keys, JPG, colored/transparent rendering, dimensions: ___
+* Missing optional key, disabled pack, both missing, unmatched studio text: ___
+* Weather provider current/Day0–Day4 fallback, legacy path-only and multi: ___
+* TV/music/plugin genre exclusions, library poster/portrait and actor controls: ___
+* Offline/default UI, provider independence and unchanged dependencies: ___

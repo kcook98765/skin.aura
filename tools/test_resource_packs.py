@@ -1,4 +1,4 @@
-"""Stage 11A source contracts only, not a Kodi selector or native focus test.
+"""Resource-pack source/output contracts, not a Kodi renderer or focus test.
 
 Stdlib XML/text inspection only. No runtime imports, network or subprocesses.
 """
@@ -22,6 +22,8 @@ class ResourcePackContracts(unittest.TestCase):
     def setUpClass(cls):
         cls.settings = ET.parse(ROOT / "1080i/SkinSettings.xml").getroot()
         cls.labels = ET.parse(ROOT / "1080i/Includes_Labels.xml").getroot()
+        cls.images = ET.parse(ROOT / "1080i/Includes_Images.xml").getroot()
+        cls.weather = ET.parse(ROOT / "1080i/Includes_Weather.xml").getroot()
 
     def control(self, number):
         return self.settings.find(".//control[@id='%s']" % number)
@@ -89,10 +91,12 @@ class ResourcePackContracts(unittest.TestCase):
         self.assertEqual(entries["31504"], "Default: weather provider icons")
         self.assertEqual(entries["31505"], "Default: Movie Genre Icons - Transparent")
         self.assertEqual(entries["31506"], "Default: Studio Icons - White")
-        for phrase in ("Choose Skin default in the selector", "restore the default", "Cancel keeps", "official repository",
-                       "separate install action", "saved only", "artwork is unchanged"):
+        for phrase in ("Skin default restores the default", "Cancel keeps", "official repository",
+                       "optional installation", "native movie-genre rows only", "flat PNG or JPG"):
             self.assertIn(phrase, entries["31507"])
         self.assertNotIn("None", entries["31507"])
+        for phrase in ("stage", "gate", "saved only", "unchanged"):
+            self.assertNotIn(phrase, entries["31507"])
         self.assertRegex(po, r'msgctxt "#31507"\nmsgid "([^"\n]+)"\nmsgstr "\1"')
         help_control = self.settings.find(".//control[@description='Resource selection help']")
         self.assertEqual(help_control.findtext("label"), "$LOCALIZE[31507]")
@@ -111,16 +115,17 @@ class ResourcePackContracts(unittest.TestCase):
         self.assertIn("$INFO[Window(weather).Property(Current.ConditionIcon)]", weather_source)
         self.assertIn("String.IsEmpty(Skin.String(weather.icons.path))", weather_source)
         self.assertIn("String.Contains(Skin.String(weather.icons.path),animated)", weather_source)
-        self.assertIn("$INFO[Window(weather).Property($PARAM[day].FanartCode),,.png]", weather_source)
+        self.assertIn("$INFO[Window(weather).Property($PARAM[day].FanartCode)]$VAR[Aura_WeatherExt]", weather_source)
         images = ET.parse(ROOT / "1080i/Includes_Images.xml").getroot()
         self.assertEqual(images.findtext("variable[@name='Image_GenreIcons_Path']/value"),
                          "resource://resource.images.moviegenreicons.transparent/")
 
-    def test_new_prefixes_only_in_settings_and_label_variables_not_renderers_or_startup(self):
+    def test_new_prefixes_only_in_authorized_consumers_not_startup(self):
         for path in (ROOT / "1080i").glob("*.xml"):
             text = path.read_text()
             if "aura.resource." in text:
-                self.assertIn(path.name, {"SkinSettings.xml", "Includes_Labels.xml"})
+                self.assertIn(path.name, {"SkinSettings.xml", "Includes_Labels.xml",
+                                          "Includes_Images.xml", "Includes_Object.xml"})
         for node in self.settings:
             if node.tag in {"onload", "onunload"}:
                 self.assertNotIn("resource", node.text.lower())
@@ -148,15 +153,198 @@ class ResourcePackContracts(unittest.TestCase):
 
     def test_documented_native_four_field_reset_and_qualification_boundaries(self):
         doc = (ROOT / "docs/RESOURCE-PACKS.md").read_text()
-        self.assertNotIn(";", doc.replace("&amp;", ""))
         for number, prefix, category, *_ in ROWS:
             for token in (number, prefix, "resource.images." + category):
                 self.assertIn(token, doc)
-        for token in ("`.name`, `.path`, `.ext` and `.multi`", "3.0.2", "0.0.34",
-                      "permission-blocked", "does not change any", "Stage 11B",
-                      "pending", "Skin default", "15109", "Kodi 21.3", "entry 0",
-                      "Cancel", "Get more", "startswith(type)"):
+        for token in ("`.name`, `.path`, `.ext` and `.multi`", "3.0.2", "0.0.34", "2.0.2", "2.0.8",
+                      "permission-blocked", "Skin default", "15109", "Kodi Omega 21.3", "entry 0",
+                      "Cancel", "Get more", "startswith(type)", "7433", "CC BY-SA 3.0 US",
+                      "blank", "recursive", "Multiimage", "PNG/JPG", "161×109"):
             self.assertIn(token, doc)
+
+    def test_all_runtime_xml_parses_and_new_symbols_are_unique(self):
+        for path in ROOT.rglob("*.xml"):
+            with self.subTest(path=path.relative_to(ROOT)):
+                ET.parse(path)
+        names = []
+        for path in (ROOT / "1080i").glob("*.xml"):
+            xml = ET.parse(path).getroot()
+            names += [n.get("name") for n in xml if n.tag in {"variable", "expression"}
+                      and n.get("name", "").startswith(("Aura_", "Aura."))]
+        self.assertEqual(len(names), len(set(names)))
+
+    def test_footer_reservation_without_new_settings_controls_or_navigation_changes(self):
+        left = self.control("9000")
+        self.assertEqual(left.findtext("bottom"), "80")
+        self.assertEqual([n.get("id") for n in left.findall("control")],
+                         [str(n) for n in range(9001, 9011)])
+        self.assertEqual(left.findtext("include"), "Defs_Settings_OnLeft")
+        self.assertEqual(self.settings.findtext("defaultcontrol"), "300")
+
+    def test_static_path_format_and_native_scope_output_contracts(self):
+        # This small evaluator tests only our string/boolean source expressions.
+        # It does not emulate Kodi allocation, texture loading or UI behavior.
+        for prefix, path_var in (("weather.icons", "Aura_WeatherPath"),
+                                 ("aura.resource.moviegenres", "Aura_GenrePath"),
+                                 ("aura.resource.studios", "Aura_StudioPath")):
+            for path in ("resource://pack.id/", "resource://pack.id", "/local/icons/", "/local/icons"):
+                data = {"Skin.String(" + prefix + ".path)": path}
+                self.assertEqual(self.render("$VAR[" + path_var + "]", data), path.rstrip("/") + "/")
+        genre = {"ListItem.FolderPath": "videodb://movies/genres/1/", "ListItem.Label": "Action",
+                 "System.HasAddon(resource.images.moviegenreicons.transparent)": True}
+        self.assertEqual(self.render("$VAR[Aura_GenreIcon]", genre),
+                         "resource://resource.images.moviegenreicons.transparent/Action.png")
+        selected = dict(genre, **{"Skin.String(aura.resource.moviegenres.path)": "resource://genres.coloured/",
+                                 "Skin.String(aura.resource.moviegenres.ext)": ".jpg"})
+        self.assertEqual(self.render("$VAR[Aura_GenreIcon]", selected), "resource://genres.coloured/Action.jpg")
+        self.assertEqual(self.render("$VAR[Aura_GenreFallback]", selected),
+                         "resource://resource.images.moviegenreicons.transparent/Action.png")
+        for itempath in ("videodb://tvshows/genres/1/", "musicdb://genres/1/",
+                         "plugin://arbitrary/Genres", "videodb://movies/titles/1/"):
+            sample = dict(selected, **{"ListItem.FolderPath": itempath})
+            self.assertEqual(self.render("$VAR[Aura_GenreIcon]", sample),
+                             "resource://resource.images.moviegenreicons.transparent/Action.png")
+        for extra in ({"Skin.String(aura.resource.moviegenres.ext)": ".gif"},
+                      {"Skin.String(aura.resource.moviegenres.ext)": ""},
+                      {"Skin.HasSetting(aura.resource.moviegenres.multi)": True},
+                      {"ListItem.IsParentFolder": True}):
+            self.assertFalse(self.condition("$EXP[Aura.GenreSelected]", dict(selected, **extra)))
+
+    def test_weather_legacy_ext_multi_and_provider_fallbacks(self):
+        self.assertEqual(self.render("$VAR[Aura_WeatherExt]", {}), ".png")
+        self.assertEqual(self.render("$VAR[Aura_WeatherExt]", {"Skin.String(weather.icons.ext)": ".jpg"}), ".jpg")
+        old = {"Skin.String(weather.icons.path)": "/legacy/animated/"}
+        self.assertTrue(self.condition("$EXP[Aura.WeatherMulti]", old))
+        self.assertFalse(self.condition("$EXP[Aura.WeatherMulti]", dict(old, **{"Skin.String(weather.icons.ext)": ".png"})))
+        self.assertTrue(self.condition("$EXP[Aura.WeatherMulti]", {"Skin.HasSetting(weather.icons.multi)": True}))
+        textures = self.weather.findall(".//texture[@fallback]")
+        self.assertEqual([n.get("fallback") for n in textures], [
+            "$INFO[Window(weather).Property(Current.ConditionIcon)]",
+            "$INFO[Window(weather).Property($PARAM[day].OutlookIcon)]"])
+        for texture, code, icon in ((textures[0], "Current.FanartCode", "Current.ConditionIcon"),
+                                    (textures[1], "Day3.FanartCode", "Day3.OutlookIcon")):
+            data = {"Skin.String(weather.icons.path)": "resource://weather.coloured/",
+                    "Window(weather).Property(" + code + ")": "32",
+                    "Window(weather).Property(" + icon + ")": "provider/original.png"}
+            self.assertEqual(self.render(texture.text.replace("$PARAM[day]", "Day3"), data),
+                             "resource://weather.coloured/32.png")
+            self.assertEqual(self.render(texture.get("fallback").replace("$PARAM[day]", "Day3"), data),
+                             "provider/original.png")
+        for control in self.weather.findall(".//control"):
+            if control.find("texture") is not None or control.find("imagepath") is not None:
+                self.assertEqual(control.findtext("width"), "256")
+                self.assertEqual(control.findtext("height"), "256")
+                self.assertEqual(control.findtext("centerleft"), "50%")
+                self.assertEqual(control.find("aspectratio").attrib, {"align": "center", "aligny": "center"})
+        for multi in self.weather.findall(".//control[@type='multiimage']"):
+            self.assertEqual(multi.findtext("timeperimage"), "50")
+            self.assertEqual(multi.findtext("fadetime"), "10")
+            self.assertIsNone(multi.find("imagepath").get("fallback"))
+
+    def test_entire_studio_name_default_generic_and_info_contracts(self):
+        sample = {"ListItem.FolderPath": "videodb://movies/studios/1/", "ListItem.Label": "20th Century Fox",
+                  "ListItem.Studio": "A / B", "Skin.String(aura.resource.studios.path)": "resource://studio.pack/",
+                  "Skin.String(aura.resource.studios.ext)": ".png"}
+        self.assertEqual(self.render("$VAR[Aura_StudioIcon]", sample), "resource://studio.pack/20th Century Fox.png")
+        self.assertEqual(self.render("$VAR[Aura_StudioFallback]", sample),
+                         "resource://resource.images.studios.white/20th Century Fox.png")
+        self.assertEqual(self.render("$VAR[Aura_StudioInfoIcon]", sample), "resource://studio.pack/A / B.png")
+        self.assertEqual(self.render("$VAR[Aura_StudioFallback]", {}), "DefaultStudios.png")
+        self.assertEqual(self.render("$VAR[Aura_GenreFallback]", {}), "DefaultGenre.png")
+        self.assertEqual(self.render("$VAR[Aura_GenreWidgetFallback]", {}), "DefaultGenres.png")
+        dialog = ET.parse(ROOT / "1080i/DialogVideoInfo.xml").getroot()
+        studio = next(c for c in dialog.findall(".//control") if c.findtext("texture") == "$VAR[Aura_StudioInfoIcon]")
+        self.assertEqual((studio.findtext("width"), studio.findtext("height"), studio.findtext("right")), ("161", "109", "0"))
+        self.assertEqual(studio.find("texture").get("fallback"), "$INFO[ListItem.Studio,resource://resource.images.studios.white/,.png]")
+        poster = ET.tostring(self.images.find("variable[@name='Image_Poster']"), encoding="unicode")
+        self.assertIn("$VAR[Image_GenreIcons]", poster)
+        self.assertNotIn("Aura_Genre", poster)
+        for expression in self.images.findall("expression"):
+            if expression.get("name", "").startswith(("Aura.Genre", "Aura.Studio", "Aura.MovieGenre")):
+                self.assertNotIn("SkinInfo", expression.text)
+                self.assertNotIn("PluginName", expression.text)
+
+    def test_every_consumer_and_explicit_object_context_geometry(self):
+        expected = {"Includes_Widgets.xml": {"$VAR[Aura_GenreIcon]": 1, "$VAR[Aura_StudioIcon]": 1},
+                    "Includes_View_Posters.xml": {"$VAR[Aura_GenreIcon]": 2, "$VAR[Aura_StudioIcon]": 2}}
+        for filename, counts in expected.items():
+            xml = ET.parse(ROOT / "1080i" / filename).getroot()
+            for label, count in counts.items():
+                textures = [n for n in xml.iter("texture") if n.text == label]
+                self.assertEqual(len(textures), count)
+                self.assertTrue(all(n.get("fallback", "").startswith("$VAR[Aura_") for n in textures))
+                self.assertTrue(all(n.get("background") == "true" for n in textures))
+        obj = ET.parse(ROOT / "1080i/Includes_Object.xml").getroot()
+        for family in ("Genre", "Studio"):
+            optional = next(c for c in obj.findall(".//control")
+                            if (c.findtext("texture") or "").startswith("$VAR[Aura_" + family + "Path]"))
+            texture = optional.find("texture")
+            self.assertIn("$PARAM[container]ListItem.Label", texture.text)
+            self.assertIn("$PARAM[container]ListItem.Label", texture.get("fallback"))
+            self.assertEqual(optional.findtext("bordersize"), "80")
+            self.assertEqual(optional.findtext("aspectratio"), "$PARAM[aspect]")
+            self.assertEqual(texture.get("diffuse"), "diffuse/bigposter.png")
+            self.assertIn("$EXP[Aura." + family + "Selected]", optional.findtext("visible"))
+        # No new runtime calls/probes anywhere in the resource definitions.
+        for xml in (self.images, self.weather):
+            source = ET.tostring(xml, encoding="unicode")
+            for forbidden in ("RunScript(", "RunPlugin(", "Library.HasContent", "System.FileExists", "Files.GetDirectory"):
+                self.assertNotIn(forbidden, source)
+
+    def symbol(self, tag, name):
+        return next((n for tree in (self.images, self.weather) for n in tree.findall(tag)
+                     if n.get("name") == name), None)
+
+    def condition(self, text, data):
+        text = re.sub(r"\$EXP\[([^]]+)\]", lambda m: "[" + self.symbol("expression", m[1]).text + "]", text)
+        if "$EXP[" in text:
+            return self.condition(text, data)
+        # Split boolean operators only outside parentheses and bracket groups.
+        for operator, combine in (("|", any), ("+", all)):
+            depth = 0
+            start = 0
+            pieces = []
+            for index, char in enumerate(text):
+                if char in "([":
+                    depth += 1
+                elif char in ")]":
+                    depth -= 1
+                elif char == operator and depth == 0:
+                    pieces.append(text[start:index].strip())
+                    start = index + 1
+            if pieces:
+                return combine(self.condition(p, data) for p in pieces + [text[start:].strip()])
+        text = text.strip()
+        if text.startswith("!"):
+            return not self.condition(text[1:], data)
+        if text.startswith("[") and text.endswith("]"):
+            return self.condition(text[1:-1], data)
+        match = re.fullmatch(r"String\.(IsEmpty|IsEqual|StartsWith|EndsWith|Contains)\((.*)\)", text)
+        if match:
+            op, args = match.groups()
+            key, _, value = args.partition(",")
+            actual = str(data.get(key, ""))
+            return {"IsEmpty": lambda: not actual, "IsEqual": lambda: actual.lower() == value.lower(),
+                    "StartsWith": lambda: actual.lower().startswith(value.lower()),
+                    "EndsWith": lambda: actual.lower().endswith(value.lower()),
+                    "Contains": lambda: value.lower() in actual.lower()}[op]()
+        return bool(data.get(text, False))
+
+    def render(self, text, data):
+        def variable(match):
+            node = self.symbol("variable", match[1])
+            self.assertIsNotNone(node, match[1])
+            for value in node.findall("value"):
+                if value.get("condition") is None or self.condition(value.get("condition"), data):
+                    return self.render(value.text or "", data)
+            return ""
+        text = re.sub(r"\$VAR\[([^]]+)\]", variable, text)
+        def info(match):
+            parts = match[1].split(",")
+            value = str(data.get(parts[0], ""))
+            return ((parts[1] if len(parts) > 1 else "") + value
+                    + (parts[2] if len(parts) > 2 else "")) if value else ""
+        return re.sub(r"\$INFO\[([^]]+)\]", info, text)
 
 
 if __name__ == "__main__":

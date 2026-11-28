@@ -192,7 +192,7 @@
                                     <param name="tmdb" value="![$EXP[Aura.MovieSubject] + [!String.IsEmpty(ListItem.Rating(themoviedb)) | !String.IsEmpty(ListItem.Rating(tmdb))]]" />
                                 </include>
                                 <control type="image">
-                                    <texture colordiffuse="main_fg_100">$INFO[ListItem.Studio,resource://resource.images.studios.white/,.png]</texture>
+                                    <texture colordiffuse="main_fg_100" fallback="$INFO[ListItem.Studio,resource://resource.images.studios.white/,.png]">$VAR[Aura_StudioInfoIcon]</texture>
                                     <height>109</height>
                                     <width>161</width>
                                     <aspectratio aligny="center" align="center">keep</aspectratio>

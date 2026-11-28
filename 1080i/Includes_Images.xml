@@ -85,6 +85,46 @@
         <value>$VAR[Image_GenreIcons_Path]$INFO[ListItem.Label,,.png]</value>
     </variable>
 
+    <!-- Only native movie-genre rows consume the optional movie pack. Keep the
+         legacy Image_GenreIcons (including Image_Poster) independent. -->
+    <expression name="Aura.MovieGenreRow">!ListItem.IsParentFolder + [String.StartsWith(ListItem.FolderPath,videodb://movies/genres/) | [Container.Content(genres) + String.StartsWith(Container.FolderPath,videodb://movies/genres/)]]</expression>
+    <expression name="Aura.GenreSelected">$EXP[Aura.MovieGenreRow] + !String.IsEmpty(Skin.String(aura.resource.moviegenres.path)) + !Skin.HasSetting(aura.resource.moviegenres.multi) + [String.IsEqual(Skin.String(aura.resource.moviegenres.ext),.png) | String.IsEqual(Skin.String(aura.resource.moviegenres.ext),.jpg)]</expression>
+    <expression name="Aura.StudioFlat">!String.IsEmpty(Skin.String(aura.resource.studios.path)) + !Skin.HasSetting(aura.resource.studios.multi) + [String.IsEqual(Skin.String(aura.resource.studios.ext),.png) | String.IsEqual(Skin.String(aura.resource.studios.ext),.jpg)]</expression>
+    <expression name="Aura.StudioRow">!ListItem.IsParentFolder + [String.StartsWith(ListItem.FolderPath,videodb://movies/studios/) | String.StartsWith(ListItem.FolderPath,videodb://tvshows/studios/) | [Container.Content(studios) + [String.StartsWith(Container.FolderPath,videodb://movies/studios/) | String.StartsWith(Container.FolderPath,videodb://tvshows/studios/)]]]</expression>
+    <expression name="Aura.StudioSelected">$EXP[Aura.StudioRow] + $EXP[Aura.StudioFlat]</expression>
+    <variable name="Aura_GenrePath">
+        <value condition="String.EndsWith(Skin.String(aura.resource.moviegenres.path),/)">$INFO[Skin.String(aura.resource.moviegenres.path)]</value>
+        <value>$INFO[Skin.String(aura.resource.moviegenres.path),,/]</value>
+    </variable>
+    <variable name="Aura_StudioPath">
+        <value condition="String.EndsWith(Skin.String(aura.resource.studios.path),/)">$INFO[Skin.String(aura.resource.studios.path)]</value>
+        <value>$INFO[Skin.String(aura.resource.studios.path),,/]</value>
+    </variable>
+    <variable name="Aura_GenreIcon">
+        <value condition="$EXP[Aura.GenreSelected]">$VAR[Aura_GenrePath]$INFO[ListItem.Label]$INFO[Skin.String(aura.resource.moviegenres.ext)]</value>
+        <value>$VAR[Image_GenreIcons]</value>
+    </variable>
+    <variable name="Aura_GenreFallback">
+        <value condition="$EXP[Aura.GenreSelected]">$VAR[Image_GenreIcons]</value>
+        <value>DefaultGenre.png</value>
+    </variable>
+    <variable name="Aura_GenreWidgetFallback">
+        <value condition="$EXP[Aura.GenreSelected]">$VAR[Image_GenreIcons]</value>
+        <value>DefaultGenres.png</value>
+    </variable>
+    <variable name="Aura_StudioIcon">
+        <value condition="$EXP[Aura.StudioSelected]">$VAR[Aura_StudioPath]$INFO[ListItem.Label]$INFO[Skin.String(aura.resource.studios.ext)]</value>
+        <value>$INFO[ListItem.Label,resource://resource.images.studios.white/,.png]</value>
+    </variable>
+    <variable name="Aura_StudioFallback">
+        <value condition="$EXP[Aura.StudioSelected]">$INFO[ListItem.Label,resource://resource.images.studios.white/,.png]</value>
+        <value>DefaultStudios.png</value>
+    </variable>
+    <variable name="Aura_StudioInfoIcon">
+        <value condition="$EXP[Aura.StudioFlat]">$VAR[Aura_StudioPath]$INFO[ListItem.Studio]$INFO[Skin.String(aura.resource.studios.ext)]</value>
+        <value>$INFO[ListItem.Studio,resource://resource.images.studios.white/,.png]</value>
+    </variable>
+
     <variable name="Image_FallbackIcon">
         <value condition="String.Contains(ListItem.Icon,Default)">$INFO[ListItem.Icon]</value>
         <value condition="String.Contains(ListItem.ActualIcon,Default)">$INFO[ListItem.ActualIcon]</value>
