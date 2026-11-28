@@ -9,6 +9,9 @@
 1080i/Custom_1118_EnableRatings.xml
 1080i/Custom_1119_EnableInfoLists.xml
 1080i/Custom_1140_AiringCalendar.xml
+1080i/Custom_1141_SearchCategories.xml
+1080i/Custom_1142_LibraryOverview.xml
+1080i/Custom_1143_LibraryMaintenance.xml
 1080i/Custom_Overlay.xml
 1080i/Defaults.xml
 1080i/DialogAddonInfo.xml
@@ -110,7 +113,7 @@
 1080i/script-script.extendedinfo-VideoList.xml
 1080i/script-skinshortcuts.xml
 LICENSE.txt
-README
+README.md
 THIRD-PARTY-NOTICES.txt
 addon.xml
 changelog.txt
@@ -1756,6 +1759,7 @@ media/subs/vi.png
 media/subs/zh.png
 resources/ICONMONSTR-LICENSE.txt
 resources/LEGACY-ASSET-NOTICES.txt
+resources/library_overview.py
 resources/screenshot-01.jpg
 resources/screenshot-02.jpg
 resources/screenshot-03.jpg

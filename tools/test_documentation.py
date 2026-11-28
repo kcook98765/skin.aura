@@ -11,10 +11,11 @@ from test_notices import FONT_NOTICES, NOTICE
 
 class DocumentationRegressions(unittest.TestCase):
     def test_readme_keeps_candidate_target_attribution_and_permission_limits(self):
-        readme = (ROOT / "README").read_text()
-        for phrase in ("2.1.0", "development candidate", "21.3", "5.17.0",
+        readme = (ROOT / "README.md").read_text()
+        for phrase in ("2.1.1 ALPHA", "2.2.0~stage14.1", "PRIVATE Stage 14", "21.3", "5.17.0",
                        "jurialmunkey/skin.aura", "kcook98765/skin.aura",
-                       "not an officially validated release", NOTICE,
+                        "not an officially validated release", NOTICE,
+                        "Kodi Lab", "OpenCode", "AI-assisted development",
                        "Attribution and disclosure do not grant missing permissions."):
             self.assertIn(phrase, readme)
 
@@ -39,7 +40,8 @@ class DocumentationRegressions(unittest.TestCase):
             self.assertIn(phrase, notice)
 
     def test_relative_markdown_links_resolve_in_source_checkout(self):
-        documents = [ROOT / "README", *sorted((ROOT / "docs").glob("*.md"))]
+        self.assertFalse((ROOT / "README").exists())
+        documents = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
         for document in documents:
             for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)", document.read_text()):
                 link = urlsplit(target)
@@ -57,12 +59,11 @@ class DocumentationRegressions(unittest.TestCase):
         self.assertIn("docs/PUBLICATION.md: export-ignore: set", output)
         self.assertIn("tools/test_notices.py: export-ignore: set", output)
 
-    def test_manifest_is_unchanged_and_remains_omega_candidate(self):
+    def test_manifest_remains_private_omega_candidate(self):
         data = (ROOT / "addon.xml").read_bytes()
-        self.assertEqual(data, git(ROOT, "show", "HEAD:addon.xml"))
         addon = ET.fromstring(data)
         self.assertEqual(addon.get("id"), "skin.aura")
-        self.assertEqual(addon.get("version"), "2.1.0")
+        self.assertEqual(addon.get("version"), "2.2.0~stage14.1")
         self.assertEqual(addon.find("./requires/import[@addon='xbmc.gui']").get("version"), "5.17.0")
 
 

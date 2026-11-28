@@ -1,102 +1,129 @@
-# Packaging the development candidate
+# Private Stage 14 package preparation
 
-**PUBLIC DISTRIBUTION BLOCKERS are unresolved.** This describes local artifact
-preparation, not approval to distribute source or binaries. Read
-[Third-party license review](THIRD-PARTY-LICENSE-REVIEW.md). A ZIP's consistency
-does not establish rights, dependency installation, repository acceptance or
-Kodi runtime behaviour.
+**Proposed manifest/private qualification only. PUBLIC DISTRIBUTION BLOCKERS
+remain unresolved.** The owner must separately approve the manifest, distribution
+of the Python adapter, rights/policy and public publication. Determinism is not
+permission, runtime acceptance or official Kodi repository approval. See the
+[license review](THIRD-PARTY-LICENSE-REVIEW.md) and [user guide](../README.md).
 
-## Prerequisites and version limits
+## Identity and dependencies
 
-Run from the repository root with Python 3.10 or newer and Git available.
-Use a source checkout retaining baseline commit
-`203aba5117f185a34fef773134d3cf955cbf2c7a` and its required history. Both current
-source and baseline modes consult Git for the baseline inventory and provenance.
-A shallow export, a GitHub source archive or a checkout missing that commit is
-not sufficient; a shallow clone is usable only if the needed history is retained.
+Current source and tooling must agree on `skin.aura`, `Aura`, provider
+`kcook98765`, and **`2.2.0~stage14.1`**. Lowercase ASCII is deliberate: Kodi's
+numeric base orders it after published 2.1.1, while `~stage14.1` sorts before
+the possible final 2.2.0. Do not use a Python/PEP 440 comparator to infer Kodi
+ordering. This is a **PRIVATE proposed version**, not a release decision. Any
+eventual public version remains undecided. The public **2.1.1 ALPHA** artifact,
+source pin, URL and checksum in README.md remain frozen.
 
-Candidate packaging must enforce `skin.aura`, `Aura`, provider `kcook98765` and
-matching **2.1.0** manifest/tooling versions. Historical baseline packaging uses
-**2.0.23** and must remain clearly distinguished. Verify the actual source
-agreement before building; a mismatch is a build failure, not something to fix
-by renaming a ZIP. The **2.1.0 DEVELOPMENT CANDIDATE** label is not a release.
+The proposed manifest adds a direct **`xbmc.python` 3.0.1** requirement because
+Aura now owns `resources/library_overview.py`, invoked by
+`RunScript(special://skin/resources/library_overview.py)`. Relying on helpers'
+transitive Python requirements would hide Aura's own runtime requirement. This
+is the Omega Python **API** floor (the pinned core provider is 3.0.1), not a
+Python 3.0.1 interpreter requirement or multi-platform qualification. RunScript
+accepts a Python path without a script extension; no service/plugin extension
+or extra entry point is needed. GUI remains **5.17.0**. All third-party helper
+IDs, floors and required resource packs are preserved. Kodi's official Omega
+repository resolves their dependency graph. The script's policy/distribution
+finding remains a separate owner gate even with this declaration.
 
-The current-source payload requires the reviewed exact file list at
-`tools/runtime-files.txt`. Keep it with the source tooling; do not reconstruct
-it from an unchecked disk scan or use an export that omits development files.
-Missing, unlisted or non-regular runtime files must be resolved through source
-review before packaging, including files hidden by Git ignore rules.
+The adapter is a one-shot read-only snapshot: 18 bounded local JSON-RPC requests,
+window properties, no provider/network client, polling, persistent cache or
+library mutation. Native maintenance XML uses standard Kodi update/settings
+routes and confirmations; the adapter does not scan/clean. Its exact code and
+the campaign routes are unchanged by this preparation.
 
-## Local build command
+## Reviewed membership and digest repair
 
-Use an existing native Linux `/tmp` parent. The output directory must be new,
-outside the source tree and have no symlink ancestors. For example, if
-`/tmp/aura-build` does not already exist:
+The review anchor remains `2402785e7f5e16184955a5bc1f1e92ef666fb7da`.
+Do not move it to HEAD or regenerate approval during a build. Independent Git
+tree comparison establishes these facts:
+
+- Anchor inventory under the historical predicate: **1,801** files.
+- Earlier notice-only approval: **1,802**, adding root
+  `THIRD-PARTY-NOTICES.txt`; its pin was
+  `200b1d2aa5d11e83afa0cc725d3feb112900d74a4681a805304044ef8e831979`.
+- Inherited exact manifest: **1,806**, digest
+  `0df24ff354c073cdf7a286d0d67f5467c54f6938ddc237d28aa12c28c6612812`.
+  Its only further additions were the **four notices** below, not eight files.
+- The actual source tree has **eight added runtime paths since the anchor**:
+  those four notices and four campaign paths. The root notice is accounted for
+  separately. No notice is removed or rewritten here.
+
+| Four inherited notices retained | Four campaign paths newly listed |
+| --- | --- |
+| `fonts/Apache-2.0.txt` | `1080i/Custom_1141_SearchCategories.xml` |
+| `fonts/Roboto-Regular-LineSpacingMod-NOTICE.txt` | `1080i/Custom_1142_LibraryOverview.xml` |
+| `resources/ICONMONSTR-LICENSE.txt` | `1080i/Custom_1143_LibraryMaintenance.xml` |
+| `resources/LEGACY-ASSET-NOTICES.txt` | `resources/library_overview.py` |
+
+Stage 14 also replaces current root `README` with **`README.md`**. The proposed
+manifest therefore contains **1,810 files**, SHA-256:
+
+`b82f0287f7769d405d684039d23899bafb514a7e33e0d56a9353ea8c4a467546`
+
+`RUNTIME_REVIEW_ADDITIONS` and `RUNTIME_REVIEW_REMOVALS` record the exact delta;
+receipts retain both. `runtime_path` admits **only** the exact Python path above
+and the root README.md exception. No general `.py` or Markdown acceptance is
+introduced. Exact sorted UTF-8/LF membership and the fixed digest remain
+mandatory. Unlisted files (including ignored/untracked files), missing files,
+links, devices, private data and generated content fail closed before output.
+The disk scan and safe component-by-component reads remain in place.
+
+## Local build and tests
+
+Use Python 3.10+ and Git from this exact repository root. Keep baseline history
+at `203aba5117f185a34fef773134d3cf955cbf2c7a`; exports/shallow clones missing
+that history are insufficient. Use a **new** output directory under an existing
+native Linux `/tmp` parent, outside source, without symlink ancestors:
 
 ```sh
-python3 -B tools/build_omega.py --output /tmp/aura-build
+python3 -B tools/build_omega.py --output /tmp/aura-stage14-private
+python3 -B -m unittest discover -s tools -p 'test_packaging.py' -v
+python3 -B -m unittest discover -s tools -p 'test_distribution.py' -v
 ```
 
-The builder creates a `skin.aura/` stage, a ZIP and `receipt.json` in that output
-directory. It snapshots its selected payload, uses sorted entries, fixed ZIP
-timestamps and normalized file/directory modes, then checks CRCs and source,
-stage and ZIP readback consistency. Those checks are packaging checks only;
-the builder explicitly does not run validation. The notice-only candidate now
-approves **1,802 payload files**, adding only `THIRD-PARTY-NOTICES.txt` to the
-previous 1,801-file inventory. The exact current manifest's SHA-256 is
-`200b1d2aa5d11e83afa0cc725d3feb112900d74a4681a805304044ef8e831979`.
-Raw build receipts and artifact hashes stay outside this source tree; consult
-[Testing](TESTING.md) for the separate checker outcome and retained blockers.
+The output contains `skin.aura/`,
+`skin.aura-2.2.0~stage14.1-omega-stage14-private.zip` and private `receipt.json`.
+The builder snapshots bytes before output, sorts entries, fixes timestamps and
+normalizes modes (files 0644, directories 0755), then verifies CRC and source/
+stage/ZIP readback. It does **not** validate the add-on or authorize deployment.
+Retain artifact hashes and receipts privately outside Git. Branding work can
+change image bytes concurrently; receipts describe the bytes actually read,
+not an automatically frozen/release-qualified tree.
 
-For a separate historical comparison, use a different new output directory:
+Historical comparison uses a separate new directory:
 
 ```sh
-python3 -B tools/build_omega.py --baseline --output /tmp/aura-build-baseline
+python3 -B tools/build_omega.py --baseline --output /tmp/aura-baseline-comparison
 ```
 
-Baseline mode packages historical bytes using Git archive. Baseline failures
-against current Omega checks remain failures, not exemptions or candidate proof.
-Keep comparison artifacts clearly distinguished from the current candidate.
+Historical `payload_path` and `HISTORICAL_ROOT_FILES` retain the old **README**
+path and exclude Python. `--baseline` still uses Git archive of the original
+commit, **2.0.23**, **1,802 files**, and
+`skin.aura-2.0.23-omega-baseline-local.zip`. It omits later notices and campaign
+files; it is not relabelled to the current version. Its known checker failures
+remain failures. Source archive behavior is unchanged: `.gitattributes` excludes
+development docs/tools/policy, not runtime notices. Neither GitHub source ZIPs
+nor Git archive are supported installers.
 
-## Payload and archive policy
+## Remaining gates
 
-The builder's payload rules live in `tools/omega_common.py`, with exact
-current-source membership in `tools/runtime-files.txt`; they are not derived
-from `.gitignore` or the new archive attributes. The reviewed list covers runtime
-directories and named root files, including `README`, `LICENSE.txt`,
-`changelog.txt` and `THIRD-PARTY-NOTICES.txt`. The root notice is mandatory for
-current builds and omitted from the genuine historical baseline. Once the
-reviewed changes are committed, it will also be retained in source archives;
-unlike `docs/`, it is not export-ignored. Uncommitted files are not in HEAD's archive.
-Development tooling, generated shortcut includes and saved user
-data do not belong in that list. The new `docs/` directory is development-only.
-All bundled font notices, including the Nasalization PDF, remain assets in the
-runtime tree; do not strip notices to quiet a checker or shrink a package.
+- Obtain the separate owner approvals above; retain all font/icon/artwork terms
+  and unresolved rights restrictions. A top-level license clears none of them.
+- Run the isolated Omega Toolkit lane/checker and retain warnings, cache
+  provenance, skipped stages and inherited failures. Packaging tests alone do
+  not establish validation or native acceptance; see [Testing](TESTING.md).
+- Reconcile older hard-coded documentation/notice tests with the new candidate
+  in a separately permitted scope; do not suppress them or call the full suite
+  green. The focused Stage 14 tests exercise the current policies.
+- Legacy screenshots remain a separate gate; candidate captures/branding need
+  review, and acceptable dimensions alone do not establish authenticity/rights.
+- Any native install, upgrade, dependency resolution, adapter execution or
+  recovery check needs separately authorized disposable runtime evidence.
+  This source-only task uses no native/MCP or production access.
 
-`.gitattributes` marks development docs, tools and Git/editor policy files
-`export-ignore`. These files, including tests, remain in Git. Git archive
-exclusion is source-export hygiene only. A repository download or `git archive`
-is **not documented as a supported Kodi installer** and does not replace the
-builder's payload review. The new license review being excluded from the local
-payload does not remove the obligation to deliver every required license,
-attribution and modification notice in any eventual distribution. The root
-notice and every existing supplied font license are delivered without replacing
-or truncating them. Adding the notice does not clear unresolved permissions.
-
-## Outstanding package gates
-
-- Resolve font distribution restrictions, provenance and notice compliance;
-  retain every supplied notice. A project-level license alone is insufficient.
-- Candidate metadata, exact payload membership and builder expectations passed
-  fresh static checks; recheck them after any subsequent implementation change.
-- Replace the five legacy `resources/screenshot-01.jpg` through
-  `resources/screenshot-05.jpg` only with authentic captures at an appropriate
-  repository-accepted resolution. They are all **1366 × 768** and fail the
-  repository screenshot dimension requirement. They remain unchanged here;
-  resizing or fabricating images would not supply authentic candidate captures.
-- Retain the fresh static/checker results and every warning, repeat affected
-  checks after changes, and perform separately authorized disposable runtime
-  acceptance. No runtime testing was performed in Phase 2.
-
-Keep raw receipts and reports outside the source/package. They may contain
-machine-specific locations and need sanitization before public sharing.
+Keep private archives, raw reports, captures, receipts, metadata caches and user
+data outside source and packages. Publication, tags, pushes and releases require
+separate explicit approval.

@@ -1,6 +1,6 @@
 """Focused offline packaging hardening; all mutation fixtures live under /tmp.
 
-Run: PYTHONPATH=tools python3 -B -m unittest -v test_packaging test_omega.PackagingRegressions
+Run: python3 -B -m unittest discover -s tools -p 'test_*.py' -v
 """
 
 import hashlib
@@ -17,7 +17,7 @@ from build_omega import ROOT, build
 from omega_common import (
     ADDED_RUNTIME, BASELINE_VERSION, DIRECTORIES, FOCUSED_DELTA, GENERATED,
     REMOVED_RUNTIME, ROOT_FILES, RUNTIME_MANIFEST, RUNTIME_REVIEW_COMMIT, RUNTIME_REVIEW_ADDITIONS,
-    RUNTIME_MANIFEST_SHA256, VERSION, Source, git, parse_runtime_manifest, payload_path, runtime_path,
+    RUNTIME_MANIFEST_SHA256, RUNTIME_REVIEW_REMOVALS, VERSION, Source, git, parse_runtime_manifest, payload_path, runtime_path,
 )
 
 
@@ -34,7 +34,7 @@ class ManifestRegressions(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b"runtime fixture")
         (self.root / "addon.xml").write_text(
-            '<addon id="skin.aura" name="Aura" provider-name="kcook98765" version="2.1.0"/>')
+            '<addon id="skin.aura" name="Aura" provider-name="kcook98765" version="%s"/>' % VERSION)
         (self.root / "tools").mkdir()
         self.manifest = self.root / RUNTIME_MANIFEST
         self.manifest.write_bytes(self.manifest_bytes())
@@ -77,7 +77,8 @@ class ManifestRegressions(unittest.TestCase):
                 path.unlink()
 
     def test_admissible_untracked_and_ignored_files_fail_closed(self):
-        for name in ("media/new.png", "1080i/NewWindow.xml", "shortcuts/new.DATA.xml", "extras/report.txt"):
+        for name in ("media/new.png", "1080i/NewWindow.xml", "shortcuts/new.DATA.xml", "extras/report.txt",
+                     "resources/library_overview.py"):
             with self.subTest(name=name):
                 self.assertTrue(runtime_path(name))
                 path = self.inject(name)
@@ -105,6 +106,7 @@ class ManifestRegressions(unittest.TestCase):
             "media/*.png", "media/a?.png", "media/[ab].png", "media/control\x00.png",
             "media/line\nfeed.png", "", "tools/runtime-files.txt", "OPERATIONS.md",
             "resources/INTERNAL.md", "media/account.json", GENERATED,
+            "resources/other.py", "resources/nested/library_overview.py", "README",
         ):
             with self.subTest(name=name):
                 self.manifest.write_bytes(self.manifest_bytes(sorted([*self.files, name])))
@@ -116,7 +118,7 @@ class ManifestRegressions(unittest.TestCase):
         for data in (
             b"", self.manifest_bytes()[:-1], self.manifest_bytes().replace(b"\n", b"\r\n"),
             self.manifest_bytes(list(reversed(self.files))),
-            self.manifest_bytes([name for name in self.files if name != "README"]),
+            self.manifest_bytes([name for name in self.files if name != "README.md"]),
             self.manifest_bytes([name for name in self.files if name != "THIRD-PARTY-NOTICES.txt"]),
             self.manifest_bytes([name for name in self.files if not name.startswith("themes/")]),
             b"\xef\xbb\xbf" + self.manifest_bytes(),
@@ -159,7 +161,7 @@ class ManifestRegressions(unittest.TestCase):
     def test_symlinked_files_and_runtime_directories_are_rejected(self):
         target = self.parent / "external.png"
         target.write_bytes(b"external bytes")
-        for name in ("README", "THIRD-PARTY-NOTICES.txt", "media/fixture.png", "media/unlisted.png"):
+        for name in ("README.md", "THIRD-PARTY-NOTICES.txt", "media/fixture.png", "media/unlisted.png"):
             with self.subTest(name=name):
                 path = self.root / name
                 existed = path.exists()
@@ -227,7 +229,8 @@ class ManifestRegressions(unittest.TestCase):
             "kind": "reviewed-exact-file-list", "path": RUNTIME_MANIFEST,
             "sha256": hashlib.sha256(self.manifest_bytes()).hexdigest(),
             "reviewed_commit": RUNTIME_REVIEW_COMMIT,
-            "reviewed_additions": ["THIRD-PARTY-NOTICES.txt"], "file_count": len(self.files),
+            "reviewed_additions": sorted(RUNTIME_REVIEW_ADDITIONS),
+            "reviewed_removals": ["README"], "file_count": len(self.files),
         })
         self.assertEqual(json.loads((self.parent / "one/receipt.json").read_text()), first)
         self.assertEqual((self.parent / "one" / first["zip"]["name"]).read_bytes(),
@@ -243,27 +246,59 @@ class ManifestRegressions(unittest.TestCase):
 
 
 class ReviewedInventoryRegressions(unittest.TestCase):
+    def test_inherited_manifest_discrepancy_is_exactly_four_notices(self):
+        # Reconstruct only known reviewed memberships, never discover/bless
+        # arbitrary disk files or update a production pin from computed input.
+        campaign = {
+            "1080i/Custom_1141_SearchCategories.xml",
+            "1080i/Custom_1142_LibraryOverview.xml",
+            "1080i/Custom_1143_LibraryMaintenance.xml", "resources/library_overview.py",
+        }
+        notices = {
+            "fonts/Apache-2.0.txt", "fonts/Roboto-Regular-LineSpacingMod-NOTICE.txt",
+            "resources/ICONMONSTR-LICENSE.txt", "resources/LEGACY-ASSET-NOTICES.txt",
+        }
+        current = set(parse_runtime_manifest((ROOT / RUNTIME_MANIFEST).read_bytes()))
+        inherited = (current - campaign - {"README.md"}) | {"README"}
+        def digest(paths):
+            return hashlib.sha256(("\n".join(sorted(paths)) + "\n").encode()).hexdigest()
+        self.assertEqual(len(inherited), 1806)
+        self.assertEqual(digest(inherited), "0df24ff354c073cdf7a286d0d67f5467c54f6938ddc237d28aa12c28c6612812")
+        self.assertEqual(len(inherited - notices), 1802)
+        self.assertEqual(digest(inherited - notices), "200b1d2aa5d11e83afa0cc725d3feb112900d74a4681a805304044ef8e831979")
+
     def test_manifest_matches_reviewed_runtime_tree_and_historical_preservation(self):
         source = Source(ROOT)
         reviewed = {name for name in git(ROOT, "ls-tree", "-r", "--name-only", RUNTIME_REVIEW_COMMIT).decode().splitlines()
                     if payload_path(name)}
-        # The real import commit is unchanged; the notice is the ONLY approved
-        # membership addition since it, not a claim that a new commit exists.
+        # Anchor unchanged: four inherited notices + four campaign paths,
+        # the root notice, and the current-only README rename.
         self.assertEqual(RUNTIME_REVIEW_COMMIT, "2402785e7f5e16184955a5bc1f1e92ef666fb7da")
-        self.assertEqual(RUNTIME_REVIEW_ADDITIONS, {"THIRD-PARTY-NOTICES.txt"})
+        additions = {
+            "THIRD-PARTY-NOTICES.txt", "README.md",
+            "fonts/Apache-2.0.txt", "fonts/Roboto-Regular-LineSpacingMod-NOTICE.txt",
+            "resources/ICONMONSTR-LICENSE.txt", "resources/LEGACY-ASSET-NOTICES.txt",
+            "1080i/Custom_1141_SearchCategories.xml",
+            "1080i/Custom_1142_LibraryOverview.xml",
+            "1080i/Custom_1143_LibraryMaintenance.xml", "resources/library_overview.py",
+        }
+        self.assertEqual(RUNTIME_REVIEW_ADDITIONS, additions)
+        self.assertEqual(RUNTIME_REVIEW_REMOVALS, {"README"})
         self.assertEqual(len(reviewed), 1801)
         self.assertTrue(reviewed.isdisjoint(RUNTIME_REVIEW_ADDITIONS))
-        self.assertEqual(set(source.files) - reviewed, {"THIRD-PARTY-NOTICES.txt"})
-        self.assertFalse(reviewed - set(source.files))
-        self.assertEqual(len(source.files), 1802)
-        self.assertEqual(set(source.files), (source.original_files - REMOVED_RUNTIME) | ADDED_RUNTIME)
+        self.assertEqual(set(source.files) - reviewed, additions)
+        self.assertEqual(reviewed - set(source.files), {"README"})
+        self.assertEqual(len(source.files), 1810)
+        self.assertEqual(set(source.files),
+                         (source.original_files - REMOVED_RUNTIME - RUNTIME_REVIEW_REMOVALS) | ADDED_RUNTIME)
         self.assertEqual(parse_runtime_manifest((ROOT / RUNTIME_MANIFEST).read_bytes()), source.files)
         self.assertEqual(source.runtime_manifest["sha256"], RUNTIME_MANIFEST_SHA256)
         self.assertEqual(source.runtime_manifest["reviewed_commit"], RUNTIME_REVIEW_COMMIT)
-        self.assertEqual(source.runtime_manifest["reviewed_additions"], ["THIRD-PARTY-NOTICES.txt"])
+        self.assertEqual(source.runtime_manifest["reviewed_additions"], sorted(additions))
+        self.assertEqual(source.runtime_manifest["reviewed_removals"], ["README"])
         self.assertEqual({n for n in source.files if "/" not in n}, set(ROOT_FILES))
         self.assertEqual({n.split("/")[0] for n in source.files if "/" in n}, set(DIRECTORIES))
-        self.assertFalse(any(n.lower().endswith((".md", ".markdown")) for n in source.files))
+        self.assertEqual({n for n in source.files if n.lower().endswith((".md", ".markdown"))}, {"README.md"})
         print("Reviewed runtime manifest: %d exact files; sha256=%s" % (
             len(source.files), source.runtime_manifest["sha256"]))
 
@@ -271,7 +306,10 @@ class ReviewedInventoryRegressions(unittest.TestCase):
         source = Source(ROOT, baseline=True, archive=True)
         self.assertEqual(ET.fromstring(source.read("addon.xml")).get("version"), "2.0.23")
         self.assertEqual(BASELINE_VERSION, "2.0.23")
-        self.assertEqual(VERSION, "2.1.0")
+        self.assertEqual(VERSION, "2.2.0~stage14.1")
+        self.assertIn("README", source.files)
+        self.assertNotIn("README.md", source.files)
+        self.assertNotIn("resources/library_overview.py", source.files)
         self.assertEqual(source.files, sorted(source.original_files))
         self.assertEqual(len(source.files), 1802)
         self.assertNotIn("THIRD-PARTY-NOTICES.txt", source.files)
@@ -306,7 +344,7 @@ class ReviewedInventoryRegressions(unittest.TestCase):
                 if Path(name).suffix.lower() in (".xml", ".xsp", ".po") or name in RUNTIME_REVIEW_ADDITIONS}
         original = {name: current.original(name) for name in current.original_files
                     if Path(name).suffix.lower() in (".xml", ".xsp", ".po")}
-        for baseline, expected, wrong in ((False, "2.1.0", "2.0.23"), (True, "2.0.23", "2.1.0")):
+        for baseline, expected, wrong in ((False, VERSION, "2.1.1"), (True, "2.0.23", VERSION)):
             for version in (expected, wrong):
                 with self.subTest(baseline=baseline, version=version):
                     fixture_data = dict(original if baseline else data)
@@ -323,6 +361,51 @@ class ReviewedInventoryRegressions(unittest.TestCase):
                             with self.assertRaisesRegex(ValueError, "identity/version"):
                                 build(fixture, output)
                             self.assertFalse(output.exists())
+
+    def test_current_only_exact_python_and_readme_policy(self):
+        self.assertTrue(runtime_path("resources/library_overview.py"))
+        self.assertTrue(runtime_path("README.md"))
+        self.assertFalse(runtime_path("README"))
+        self.assertTrue(payload_path("README"))
+        self.assertFalse(payload_path("README.md"))
+        self.assertFalse(payload_path("resources/library_overview.py"))
+        for name in ("resources/other.py", "resources/Library_Overview.py",
+                     "resources/nested/library_overview.py", "media/library_overview.py",
+                     "resources/library_overview.pyc", "resources/README.md"):
+            with self.subTest(name=name):
+                self.assertFalse(runtime_path(name))
+
+    def test_current_deltas_record_readme_rename_and_exact_adapter(self):
+        changes = {change["path"]: change["status"] for change in Source(ROOT).deltas()}
+        self.assertEqual(changes["README"], "D")
+        self.assertEqual(changes["README.md"], "A")
+        self.assertEqual(changes["resources/library_overview.py"], "A")
+
+    def test_private_candidate_identity_and_dependencies(self):
+        addon = ET.parse(ROOT / "addon.xml").getroot()
+        self.assertEqual(addon.get("version"), VERSION)
+        self.assertRegex(VERSION, r"^[0-9]+\.[0-9]+\.[0-9]+~[a-z0-9.]+$")
+        # Kodi's tilde prerelease precedes the same numeric final release.
+        # Higher numeric base follows 2.1.1; PEP 440 is not Kodi ordering.
+        self.assertEqual(VERSION.split("~"), ["2.2.0", "stage14.1"])
+        self.assertGreater(tuple(map(int, VERSION.split("~")[0].split("."))), (2, 1, 1))
+        self.assertEqual(addon.find("./requires/import[@addon='xbmc.python']").get("version"), "3.0.1")
+        old = ET.fromstring(git(ROOT, "show", "145687548eee42efa8f84c65665f8b4eb4f9412e:addon.xml"))
+        def helpers(tree):
+            return {node.get("addon"): node.attrib for node in tree.findall("./requires/import")
+                    if not node.get("addon").startswith("xbmc.")}
+        self.assertEqual(helpers(addon), helpers(old))
+
+    def test_unapproved_candidate_versions_fail_before_output(self):
+        from test_omega import MemorySource
+        for version in ("2.1.1", "2.2.0", "2.2.0~Stage14.1", "2.2.0~stage14.2"):
+            with self.subTest(version=version), tempfile.TemporaryDirectory(dir="/tmp") as temporary:
+                data = {"addon.xml": ('<addon id="skin.aura" name="Aura" provider-name="kcook98765" '
+                                      'version="%s"/>' % version).encode()}
+                output = Path(temporary) / "rejected"
+                with self.assertRaisesRegex(ValueError, "identity/version"):
+                    build(MemorySource(data, {}, root=ROOT), output)
+                self.assertFalse(output.exists())
 
 
 if __name__ == "__main__":

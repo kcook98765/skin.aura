@@ -10,24 +10,34 @@ import subprocess
 import tarfile
 
 START = "203aba5"
-VERSION = "2.1.0"
+VERSION = "2.2.0~stage14.1"
 BASELINE_VERSION = "2.0.23"
 RUNTIME_MANIFEST = "tools/runtime-files.txt"
 RUNTIME_REVIEW_COMMIT = "2402785e7f5e16184955a5bc1f1e92ef666fb7da"
-# The import commit remains the runtime review anchor. The sole subsequent
-# path approval is this root notice; no other import-tree delta is authorized.
-RUNTIME_REVIEW_ADDITIONS = frozenset({"THIRD-PARTY-NOTICES.txt"})
+# The import remains the anchor. These exact membership changes are proposed
+# for private Stage 14 qualification only, not public distribution approval.
+RUNTIME_REVIEW_ADDITIONS = frozenset({
+    "THIRD-PARTY-NOTICES.txt", "README.md",
+    "fonts/Apache-2.0.txt", "fonts/Roboto-Regular-LineSpacingMod-NOTICE.txt",
+    "resources/ICONMONSTR-LICENSE.txt", "resources/LEGACY-ASSET-NOTICES.txt",
+    "1080i/Custom_1141_SearchCategories.xml",
+    "1080i/Custom_1142_LibraryOverview.xml",
+    "1080i/Custom_1143_LibraryMaintenance.xml", "resources/library_overview.py",
+})
+RUNTIME_REVIEW_REMOVALS = frozenset({"README"})
+PYTHON_RUNTIME = "resources/library_overview.py"
 # Membership approval, not content hashes: a new path review must update both
 # this pin and the exact manifest. Never regenerate approval during a build.
-RUNTIME_MANIFEST_SHA256 = "200b1d2aa5d11e83afa0cc725d3feb112900d74a4681a805304044ef8e831979"
+RUNTIME_MANIFEST_SHA256 = "b82f0287f7769d405d684039d23899bafb514a7e33e0d56a9353ea8c4a467546"
 DIRECTORIES = (
     "1080i", "colors", "extras", "fonts", "language", "media", "resources",
     "shortcuts", "themes",
 )
-ROOT_FILES = (
+HISTORICAL_ROOT_FILES = (
     "addon.xml", "README", "LICENSE.txt", "changelog.txt", "icon.png", "fanart.jpg",
-    *sorted(RUNTIME_REVIEW_ADDITIONS),
+    "THIRD-PARTY-NOTICES.txt",
 )
+ROOT_FILES = tuple("README.md" if name == "README" else name for name in HISTORICAL_ROOT_FILES)
 OPTIONAL_DOCS = ()  # Compatibility only: operational documentation is never runtime.
 GENERATED = "1080i/script-skinshortcuts-includes.xml"
 REMOVED_RUNTIME = frozenset("1080i/" + name + ".xml" for name in (
@@ -40,7 +50,7 @@ ADDED_RUNTIME = frozenset("1080i/" + name + ".xml" for name in (
     "Custom_1140_AiringCalendar", "Includes_PVR_Omega",
 )) | RUNTIME_REVIEW_ADDITIONS
 FOCUSED_DELTA = frozenset((
-    "addon.xml", "README", "changelog.txt", "shortcuts/overrides.xml",
+    "addon.xml", "README", "README.md", "changelog.txt", "shortcuts/overrides.xml",
     *RUNTIME_REVIEW_ADDITIONS,
     # New calendar/PVR/settings labels in the three bundled locales.
     "language/resource.language.en_gb/strings.po", "language/resource.language.en_us/strings.po",
@@ -87,7 +97,7 @@ def payload_path(name):
     if name == GENERATED:
         return False
     if len(path.parts) == 1:
-        return name in ROOT_FILES + OPTIONAL_DOCS
+        return name in HISTORICAL_ROOT_FILES + OPTIONAL_DOCS
     if path.parts[0] not in DIRECTORIES:
         return False
     if any(part.startswith(".") or part.lower() in {
@@ -110,7 +120,9 @@ def runtime_path(name):
         return False
     if any(ord(char) < 32 or ord(char) == 127 or char in "\\:*?[]" for char in name):
         return False
-    if not payload_path(name):
+    if name in {"README.md", PYTHON_RUNTIME}:
+        return True  # Exact exceptions; neither changes historical selection.
+    if name == "README" or not payload_path(name):
         return False
     path = PurePosixPath(name)
     if any(part.lower() in {"docs", "documentation", "internal", "generated"} for part in path.parts):
@@ -120,7 +132,7 @@ def runtime_path(name):
     return path.suffix.lower() in {
         ".xml", ".xsp", ".po", ".png", ".jpg", ".jpeg", ".ttf", ".otf",
         ".xbt", ".txt", ".pdf",
-    } or name == "README"
+    }
 
 
 def parse_runtime_manifest(data):
@@ -190,7 +202,7 @@ class Source:
             self.files = sorted(self.original_files)
             if archive:
                 data = git(self.root, "archive", "--format=tar", self.starting_commit,
-                           "--", *DIRECTORIES, *(name for name in ROOT_FILES + OPTIONAL_DOCS
+                           "--", *DIRECTORIES, *(name for name in HISTORICAL_ROOT_FILES + OPTIONAL_DOCS
                                                  if name in self.original_files))
                 self._archive = {}
                 with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as tree:
@@ -214,6 +226,7 @@ class Source:
                 "sha256": digest,
                 "reviewed_commit": RUNTIME_REVIEW_COMMIT,
                 "reviewed_additions": sorted(RUNTIME_REVIEW_ADDITIONS),
+                "reviewed_removals": sorted(RUNTIME_REVIEW_REMOVALS),
                 "file_count": len(self.files),
             }
             # Scan disk, not git's tracked/ignored view. Even admissible additions
@@ -277,11 +290,11 @@ class Source:
         # Includes staged and unstaged changes; no rename heuristics or text filters.
         raw = git(self.root, "diff", "--no-ext-diff", "--no-textconv", "--no-renames",
                   "--name-status", "-z", self.starting_commit, "--",
-                  *DIRECTORIES, *ROOT_FILES, *OPTIONAL_DOCS).split(b"\0")
+                  *DIRECTORIES, *ROOT_FILES, *HISTORICAL_ROOT_FILES, *OPTIONAL_DOCS).split(b"\0")
         changes = []
         for index in range(0, len(raw) - 1, 2):
             status, name = raw[index].decode(), raw[index + 1].decode("utf-8")
-            if payload_path(name):
+            if payload_path(name) or runtime_path(name):
                 changes.append({"status": status, "path": name})
         known = {change["path"] for change in changes}
         for name in sorted(set(self.files) ^ self.original_files):
