@@ -195,12 +195,14 @@
 
     <include name="Items_Info">
         <content>
+            <!-- Stage 9 schedule Info is read-only; keep native actions outside the calendar. -->
             <!-- Play -->
             <item>
                 <label>$INFO[Control.GetLabel(8)]</label>
                 <icon>special://skin/extras/icons/play3.png</icon>
                 <onclick>SendClick(8)</onclick>
                 <visible>Control.IsEnabled(8) + ![[String.IsEqual(Window.Property(Aura.Info.Category),Aura Online Discovery) | String.IsEqual(Window.Property(Aura.Info.Category),Aura Online Discovery TV)] + !Integer.IsGreater(Window.Property(Aura.Info.DBID),0)]</visible>
+                <visible>!Window.IsVisible(Custom_1140_AiringCalendar.xml)</visible>
             </item>
 
             <!-- Plot -->
@@ -227,6 +229,7 @@
                 <onclick condition="!String.IsEmpty(ListItem.DBID)">ActivateWindow(videos,videodb://tvshows/titles/$INFO[ListItem.TvShowDBID]/$INFO[ListItem.Season]/,return)</onclick>
                 <visible>Control.IsEnabled(8)</visible>
                 <visible>String.IsEqual(ListItem.DBType,episode)</visible>
+                <visible>!Window.IsVisible(Custom_1140_AiringCalendar.xml)</visible>
             </item> 
  
             <item>
@@ -279,6 +282,7 @@
                 <icon>special://skin/extras/icons/userrating.png</icon>
                 <onclick>SendClick(7)</onclick>
                 <visible>Control.IsEnabled(7)</visible>
+                <visible>!Window.IsVisible(Custom_1140_AiringCalendar.xml)</visible>
             </item>
             <!-- Art -->
 
@@ -289,6 +293,7 @@
                 <onclick>SendClick(10)</onclick>
                 <visible>Control.IsEnabled(10)</visible>
                 <visible>!Skin.HasSetting(global.kioskmode)</visible>
+                <visible>!Window.IsVisible(Custom_1140_AiringCalendar.xml)</visible>
             </item>
 
             <!-- Video Fanart (music 12 is navigation, not artwork). -->
@@ -300,6 +305,7 @@
                 <visible>Control.IsEnabled(12)</visible>
                 <visible>!Skin.HasSetting(global.kioskmode)</visible>
                 <visible>!Window.IsVisible(musicinformation) + !Window.IsVisible(songinformation)</visible>
+                <visible>!Window.IsVisible(Custom_1140_AiringCalendar.xml)</visible>
             </item>
 
             <item>
@@ -319,6 +325,7 @@
                 <onclick>SetFocus(300)</onclick>
                 <visible>Control.IsEnabled(9001)</visible>
                 <visible>!Skin.HasSetting(global.kioskmode) + System.AddonIsEnabled(script.skin.info.service) + Skin.HasSetting(Aura.OnlineEnrichment)</visible>
+                <visible>!Window.IsVisible(Custom_1140_AiringCalendar.xml)</visible>
             </item>
 
             <!-- Art Downloader All -->
@@ -331,6 +338,7 @@
                 <onclick>SetFocus(300)</onclick>
                 <visible>Control.IsEnabled(9011)</visible>
                 <visible>!Skin.HasSetting(global.kioskmode) + System.AddonIsEnabled(script.skin.info.service) + Skin.HasSetting(Aura.OnlineEnrichment)</visible>
+                <visible>!Window.IsVisible(Custom_1140_AiringCalendar.xml)</visible>
             </item>
 
             <!-- Refresh -->
@@ -341,6 +349,7 @@
                 <onclick>SendClick(6)</onclick>
                 <visible>Control.IsEnabled(6)</visible>
                 <visible>!Skin.HasSetting(global.kioskmode)</visible>
+                <visible>!Window.IsVisible(Custom_1140_AiringCalendar.xml)</visible>
             </item>
 
             <!-- Stage 8A/8B: last, after existing priority controls. SIS 2.0.2

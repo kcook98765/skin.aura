@@ -40,6 +40,8 @@ class MovieContract(DialogContract):
     def condition(self, text):
         if text == "Window.IsVisible(movieinformation)":
             return self.active
+        if text == "Window.IsVisible(Custom_1140_AiringCalendar.xml)":
+            return "Custom_1140_AiringCalendar.xml" in self.visible
         return super().condition(text)
 
     def variable(self, name):
@@ -395,6 +397,8 @@ class TVInformationTests(unittest.TestCase):
         self.assertEqual(play.findtext("label"), "$INFO[Control.GetLabel(8)]")
         self.assertEqual([n.text for n in play.findall("onclick")], ["SendClick(8)"])
         self.assertEqual(play.findtext("visible"), "Control.IsEnabled(8) + ![[String.IsEqual(Window.Property(Aura.Info.Category),Aura Online Discovery) | String.IsEqual(Window.Property(Aura.Info.Category),Aura Online Discovery TV)] + !Integer.IsGreater(Window.Property(Aura.Info.DBID),0)]")
+        self.assertEqual([n.text for n in play.findall("visible")][1:],
+                         ["!Window.IsVisible(Custom_1140_AiringCalendar.xml)"])
         button = f.video.find(".//control[@id='8']")
         self.assertEqual(button.findtext("include"), "Defs_Hidden_Button")
         self.assertEqual(button.findall("onclick"), [])
@@ -405,7 +409,8 @@ class TVInformationTests(unittest.TestCase):
                          "ActivateWindow(videos,videodb://tvshows/titles/$INFO[ListItem.TvShowDBID]/$INFO[ListItem.Season]/,return)"])
         self.assertEqual(series.findall("onclick")[1].get("condition"), "!String.IsEmpty(ListItem.DBID)")
         self.assertEqual([n.text for n in series.findall("visible")],
-                         ["Control.IsEnabled(8)", "String.IsEqual(ListItem.DBType,episode)"])
+                         ["Control.IsEnabled(8)", "String.IsEqual(ListItem.DBType,episode)",
+                          "!Window.IsVisible(Custom_1140_AiringCalendar.xml)"])
 
     def test_compact_read_only_tv_area_and_english_labels(self):
         f = TVContract()

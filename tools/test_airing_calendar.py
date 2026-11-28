@@ -159,6 +159,53 @@ class AiringCalendar(unittest.TestCase):
         self.assertNotIn("airtime", text.lower())
         self.assertNotIn("Premiered", text)
 
+    def test_info_preview_guards_only_play_series_and_mutable_actions(self):
+        from test_media_information import TVContract
+
+        class InfoContract(TVContract):
+            def condition(self, text):
+                if re.fullmatch(r"Control.IsEnabled\(\d+\)", text):
+                    return self.core_enabled
+                if text in ("Window.IsVisible(musicinformation)",
+                            "Window.IsVisible(songinformation)"):
+                    return False
+                return super().condition(text)
+
+        calendar = "Custom_1140_AiringCalendar.xml"
+        guard = "!Window.IsVisible(%s)" % calendar
+        f = InfoContract("episode")
+        icons = {"play3.png", "folder.png", "userrating.png", "paintbrush.png",
+                 "pictures.png", "paintbrush2.png", "paintbucket3.png", "update.png"}
+        targets = [item for item in f.items
+                   if item.findtext("icon").rsplit("/", 1)[-1] in icons
+                   and item.findtext("label") != "$VAR[Aura_MusicContext]"]
+        self.assertEqual(len(targets), 8)
+        for item in f.items:
+            predicates = [node.text for node in item.findall("visible")]
+            self.assertEqual(predicates.count(guard), int(item in targets), item.findtext("label"))
+            self.assertEqual(sum(calendar in text for text in predicates), int(item in targets))
+        plot = next(item for item in f.items if item.findtext("label") == "$LOCALIZE[207]")
+        self.assertEqual(plot.findall("visible"), [])
+        self.assertEqual([node.text for node in plot.findall("onclick")], ["SetFocus(9601)"])
+
+        # Model authored predicates only: core can enable actions even with no
+        # episode DBID. The underlying window, not the modal/focused row, gates.
+        for shown, dbid, enabled, kiosk, enrichment in itertools.product(
+                (False, True), ("", "31"), (False, True), (False, True), (False, True)):
+            f.visible = {calendar} if shown else set()
+            f.labels["ListItem.DBID"] = dbid
+            f.core_enabled = enabled
+            f.settings = ({"global.kioskmode"} if kiosk else set()) | (
+                {"Aura.OnlineEnrichment"} if enrichment else set())
+            for item in targets:
+                predicates = [node.text for node in item.findall("visible")]
+                original = all(f.condition(text) for text in predicates if text != guard)
+                actual = all(f.condition(text) for text in predicates)
+                self.assertEqual(actual, original and not shown,
+                                 (item.findtext("label"), shown, dbid, enabled, kiosk, enrichment))
+                if enabled and not kiosk and enrichment:
+                    self.assertEqual(actual, not shown)
+
     def test_calendar_art_precedence_context_and_texture_fallback(self):
         widgets = ET.parse(ROOT / "1080i/Includes_Widgets.xml").getroot()
         for name, context, count in (("AiringCalendar_ItemArt", "ListItem", 2),
