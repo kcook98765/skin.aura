@@ -2369,3 +2369,36 @@ msgstr "No library operation reported active."
 msgctxt "#31999"
 msgid "Maintenance unavailable in a locked non-master session."
 msgstr "Maintenance unavailable in a locked non-master session."
+
+#: /1080i/SkinSettings.xml
+msgctxt "#31500"
+msgid "Resource packs"
+msgstr "Resource packs"
+
+msgctxt "#31501"
+msgid "Weather icons"
+msgstr "Weather icons"
+
+msgctxt "#31502"
+msgid "Movie genre icons"
+msgstr "Movie genre icons"
+
+msgctxt "#31503"
+msgid "Studio icons"
+msgstr "Studio icons"
+
+msgctxt "#31504"
+msgid "Default: weather provider icons"
+msgstr "Default: weather provider icons"
+
+msgctxt "#31505"
+msgid "Default: Movie Genre Icons - Transparent"
+msgstr "Default: Movie Genre Icons - Transparent"
+
+msgctxt "#31506"
+msgid "Default: Studio Icons - White"
+msgstr "Default: Studio Icons - White"
+
+msgctxt "#31507"
+msgid "Optional packs. Choose None in the selector to restore the default. Cancel keeps your choice. Get more opens the official repository and requires a separate install action.[CR]Movie genre and studio choices are saved only in this stage. Their artwork is unchanged. Weather selection works as before."
+msgstr "Optional packs. Choose None in the selector to restore the default. Cancel keeps your choice. Get more opens the official repository and requires a separate install action.[CR]Movie genre and studio choices are saved only in this stage. Their artwork is unchanged. Weather selection works as before."
