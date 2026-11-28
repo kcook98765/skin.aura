@@ -1,5 +1,38 @@
 # Testing status and procedure
 
+## Stage 14 source-only package preparation
+
+Current policy is documented in [Packaging](PACKAGING.md) and the sole primary
+[README.md](../README.md). The public release remains 2.1.1 ALPHA; proposed
+`2.2.0~stage14.1` is private qualification only, with a 1,810-file pinned list.
+Historical sections below retain their original versions/counts and results;
+they must not be interpreted as validation of the Stage 14 manifest or adapter.
+
+Focused commands (offline; temporary build fixtures outside source):
+
+```sh
+python3 -B -m unittest discover -s tools -p 'test_packaging.py' -v
+python3 -B -m unittest discover -s tools -p 'test_distribution.py' -v
+```
+
+These cover strict membership/digest, unsafe paths and filesystem objects,
+unreviewed additions, current/historical README policies, the sole Python path,
+private identity rejection, deterministic ZIP/readback, all retained notices,
+manifest-only changes and public-guide links/safety facts. They are packaging
+checks, not the full suite, Toolkit validation or runtime acceptance. Toolkit
+and native work are not performed by this source-only task.
+
+**Known stale tests, not waived:** `tools/test_documentation.py` still opens
+historical `README` as a live path and requires the old 2.1.0/unchanged manifest;
+its six-test run has one failure and two errors. `tools/test_notices.py` still
+expects 1,802/2.1.0 and constructs a notice-only fixture; its three-test run has
+two failures. Exact edit permissions exclude those files from this task. They
+remain unchanged for separately authorized reconciliation; do not recreate a
+second live README, weaken membership or suppress tests to satisfy them.
+`test_distribution.py` supplies current-policy coverage without replacing those
+historical assertions or declaring the full suite green. All prior warnings,
+checker failures and untested runtime/platform limits remain separately visible.
+
 ## Notice-only preparation results - 2026-10-20
 
 The simplified preparation changes only documentation, a shipped notice and

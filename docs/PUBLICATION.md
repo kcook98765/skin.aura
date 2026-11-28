@@ -1,5 +1,13 @@
 # Bounded Omega source-publication proposal
 
+**Historical proposal below, not a current publication instruction.** The public
+release is now 2.1.1 ALPHA as pinned in [README.md](../README.md). Stage 14 proposes
+`2.2.0~stage14.1` for private qualification only; the public version is undecided.
+The owner must separately approve the proposed manifest, Python adapter
+distribution, rights/policy and any public publication. No steps below are
+executed or authorized by Stage 14 package preparation. Counts and checker
+statements below belong to the earlier proposal, not fresh Stage 14 validation.
+
 Aura 2.1.0 is a personal Kodi 21.3 continuation and a **development candidate**,
 not an officially validated release. Keep its implementation and appearance.
 This proposal authorizes no commit, push, repository-setting change or release.
