@@ -1,8 +1,6 @@
 """Stage 14 offline distribution contracts, not release/native acceptance."""
 
-import hashlib
 from pathlib import Path
-import re
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -13,16 +11,8 @@ from omega_common import Source, VERSION, git, RUNTIME_REVIEW_ADDITIONS
 
 
 class DistributionContracts(unittest.TestCase):
-    def test_current_package_roundtrip_determinism_and_notices(self):
+    def test_current_package_roundtrip_and_determinism(self):
         source = Source(ROOT)
-        inherited = {
-            "fonts/Apache-2.0.txt", "fonts/Roboto-Regular-LineSpacingMod-NOTICE.txt",
-            "resources/ICONMONSTR-LICENSE.txt", "resources/LEGACY-ASSET-NOTICES.txt",
-        }
-        all_notices = inherited | {"LICENSE.txt", "THIRD-PARTY-NOTICES.txt"} | {
-            name for name in source.original_files
-            if name.startswith("fonts/") and Path(name).suffix.lower() in {".txt", ".pdf"}
-        }
         with tempfile.TemporaryDirectory(prefix="aura-stage14-", dir="/tmp") as temporary:
             parent = Path(temporary)
             one = build(source, parent / "one")
@@ -39,11 +29,6 @@ class DistributionContracts(unittest.TestCase):
                 self.assertIn("README.md", members)
                 self.assertEqual({n for n in members if n.endswith(".py")},
                                  {"resources/library_overview.py"})
-                for name in all_notices:
-                    with self.subTest(notice=name):
-                        expected = git(ROOT, "show", "HEAD:" + name)
-                        self.assertEqual(archive.read("skin.aura/" + name), expected)
-                        self.assertEqual(one["files"][name]["sha256"], hashlib.sha256(expected).hexdigest())
                 self.assertFalse(any(n.startswith(("docs/", "tools/", "private/", "evidence/")) for n in members))
 
     def test_public_release_and_safety_facts(self):

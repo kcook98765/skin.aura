@@ -344,11 +344,15 @@ class SourceBindings(unittest.TestCase):
         self.assertEqual([n for n in ast.walk(tree) if isinstance(n, (ast.While, ast.ImportFrom))], [])
         calls = {n.func.attr for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)}
         self.assertTrue(calls.isdisjoint({"sleep", "waitForAbort", "connect", "executebuiltin", "open"}))
-        # Packaging remains an explicit coordinator gate, never silently admit new files.
+        # Stage 14 admits these exact paths to the proposed private package only;
+        # the existing release-candidate ZIP remains frozen.
         pin = (ROOT / "tools/runtime-files.txt").read_text().splitlines()
-        self.assertNotIn("resources/library_overview.py", pin)
-        self.assertNotIn("1080i/Custom_1142_LibraryOverview.xml", pin)
-        self.assertNotIn("1080i/Custom_1143_LibraryMaintenance.xml", pin)
+        for path in ("resources/library_overview.py",
+                     "1080i/Custom_1142_LibraryOverview.xml",
+                     "1080i/Custom_1143_LibraryMaintenance.xml"):
+            self.assertEqual(pin.count(path), 1, path)
+        self.assertEqual([path for path in pin if Path(path).suffix == ".py"],
+                         ["resources/library_overview.py"])
 
     def test_new_labels_have_english_fallback_and_no_duplicate_ids(self):
         po = (ROOT / "language/resource.language.en_gb/strings.po").read_text()

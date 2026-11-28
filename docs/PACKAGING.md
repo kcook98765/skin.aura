@@ -80,8 +80,7 @@ native Linux `/tmp` parent, outside source, without symlink ancestors:
 
 ```sh
 python3 -B tools/build_omega.py --output /tmp/aura-stage14-private
-python3 -B -m unittest discover -s tools -p 'test_packaging.py' -v
-python3 -B -m unittest discover -s tools -p 'test_distribution.py' -v
+python3 -B -m unittest discover -s tools -p 'test_*.py' -v
 ```
 
 The output contains `skin.aura/`,
@@ -115,11 +114,13 @@ nor Git archive are supported installers.
 - Run the isolated Omega Toolkit lane/checker and retain warnings, cache
   provenance, skipped stages and inherited failures. Packaging tests alone do
   not establish validation or native acceptance; see [Testing](TESTING.md).
-- Reconcile older hard-coded documentation/notice tests with the new candidate
-  in a separately permitted scope; do not suppress them or call the full suite
-  green. The focused Stage 14 tests exercise the current policies.
-- Legacy screenshots remain a separate gate; candidate captures/branding need
-  review, and acceptable dimensions alone do not establish authenticity/rights.
+- Documentation/notice tests follow the current candidate; historical baseline
+  checks retain their original identities. Manifest/dependency comparisons use
+  permanent pre-campaign pin `145687548eee42efa8f84c65665f8b4eb4f9412e`, not HEAD.
+  Run the full suite above; do not suppress unrelated historical failures.
+- Legacy screenshots remain a separate gate; candidate captures stay private
+  pending review. Branded fanart is committed at `5f7a96d` and used by README;
+  acceptable dimensions alone do not establish authenticity/rights.
 - Any native install, upgrade, dependency resolution, adapter execution or
   recovery check needs separately authorized disposable runtime evidence.
   This source-only task uses no native/MCP or production access.
