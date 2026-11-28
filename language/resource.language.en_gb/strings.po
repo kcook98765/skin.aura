@@ -2283,3 +2283,44 @@ msgstr "Library airing schedule • Today can include earlier airings"
 msgctxt "#31978"
 msgid "Schedule unavailable while Skin Info Service is disabled."
 msgstr "Schedule unavailable while Skin Info Service is disabled."
+
+#: /1080i/Custom_1142_LibraryOverview.xml
+msgctxt "#31979"
+msgid "Library overview"
+msgstr "Library overview"
+
+msgctxt "#31980"
+msgid "Video: Total / Watched / Unwatched / In progress • % watched. Music: Total only."
+msgstr "Video: Total / Watched / Unwatched / In progress • % watched. Music: Total only."
+
+msgctxt "#31981"
+msgid "Series with episodes"
+msgstr "Series with episodes"
+
+msgctxt "#31982"
+msgid "Album artists"
+msgstr "Album artists"
+
+msgctxt "#31983"
+msgid "— means unavailable or unsupported; 0 means empty. In progress can overlap watched/unwatched. Select a row to browse its native library (except Album artists). Native display filters, including empty-series visibility, still apply."
+msgstr "— means unavailable or unsupported; 0 means empty. In progress can overlap watched/unwatched. Select a row to browse its native library (except Album artists). Native display filters, including empty-series visibility, still apply."
+
+msgctxt "#31984"
+msgid "Refresh counts"
+msgstr "Refresh counts"
+
+msgctxt "#31985"
+msgid "Reading local library…"
+msgstr "Reading local library…"
+
+msgctxt "#31986"
+msgid "Some counts unavailable or changed during refresh. Refresh to retry."
+msgstr "Some counts unavailable or changed during refresh. Refresh to retry."
+
+msgctxt "#31987"
+msgid "Local snapshot • Refresh after library or playback changes. No automatic updates."
+msgstr "Local snapshot • Refresh after library or playback changes. No automatic updates."
+
+msgctxt "#31988"
+msgid "Snapshot interrupted or not started. Select Refresh counts."
+msgstr "Snapshot interrupted or not started. Select Refresh counts."

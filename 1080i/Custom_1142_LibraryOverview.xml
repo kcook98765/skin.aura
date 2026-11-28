@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window id="1142">
+    <!-- No always=true: retain the originating statistic after library visits. -->
+    <defaultcontrol>50</defaultcontrol>
+    <onload>RunScript(special://skin/resources/library_overview.py)</onload>
+    <controls>
+        <include>Global_Background</include>
+        <control type="label">
+            <left>70</left><top>60</top><width>1780</width><height>70</height>
+            <font>font_button</font><textcolor>main_fg_100</textcolor>
+            <label>$LOCALIZE[31979]</label>
+        </control>
+        <control type="label">
+            <left>70</left><top>140</top><width>1780</width><height>50</height>
+            <font>font_statusbar</font><textcolor>main_fg_70</textcolor>
+            <label>$VAR[LibraryOverview_Status]</label>
+        </control>
+        <control type="label">
+            <left>70</left><top>205</top><width>1780</width><height>44</height>
+            <font>font_statusbar</font><textcolor>main_fg_70</textcolor>
+            <label>$LOCALIZE[31980]</label>
+        </control>
+        <control type="list" id="50">
+            <left>70</left><top>260</top><width>1780</width><height>560</height>
+            <orientation>vertical</orientation><scrolltime>0</scrolltime>
+            <onup>70</onup><ondown>70</ondown><onleft>71</onleft><onright>70</onright>
+            <!-- Only authored native actions; no directory/provider execution. -->
+            <itemlayout width="1780" height="80">
+                <control type="image"><height>76</height><texture border="5" colordiffuse="main_fg_12">common/box.png</texture></control>
+                <control type="label">
+                    <left>20</left><width>350</width><height>76</height>
+                    <font>font_small</font><textcolor>main_fg_100</textcolor><label>$INFO[ListItem.Label]</label>
+                </control>
+                <control type="label">
+                    <left>390</left><right>20</right><height>76</height>
+                    <font>font_statusbar</font><textcolor>main_fg_100</textcolor><label>$INFO[ListItem.Label2]</label>
+                </control>
+            </itemlayout>
+            <focusedlayout width="1780" height="80">
+                <control type="image"><height>76</height><texture border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texture><visible>Control.HasFocus(50)</visible></control>
+                <control type="label">
+                    <left>20</left><width>350</width><height>76</height>
+                    <font>font_small</font><textcolor>$VAR[LibraryOverview_RowColor]</textcolor><label>$INFO[ListItem.Label]</label>
+                </control>
+                <control type="label">
+                    <left>390</left><right>20</right><height>76</height>
+                    <font>font_statusbar</font><textcolor>$VAR[LibraryOverview_RowColor]</textcolor><label>$INFO[ListItem.Label2]</label>
+                </control>
+            </focusedlayout>
+            <content>
+                <item id="1">
+                    <label>$LOCALIZE[342]</label>
+                    <label2>$INFO[Window.Property(Aura.Library.Movies.Total)]  /  $INFO[Window.Property(Aura.Library.Movies.Watched)]  /  $INFO[Window.Property(Aura.Library.Movies.Unwatched)]  /  $INFO[Window.Property(Aura.Library.Movies.InProgress)]  $INFO[Window.Property(Aura.Library.Movies.Percent), • ,]</label2>
+                    <onclick>ActivateWindow(Videos,videodb://movies/titles/,return)</onclick>
+                </item>
+                <item id="2">
+                    <label>$LOCALIZE[31981]</label>
+                    <label2>$INFO[Window.Property(Aura.Library.Series.Total)]  /  $INFO[Window.Property(Aura.Library.Series.Watched)]  /  $INFO[Window.Property(Aura.Library.Series.Unwatched)]  /  $INFO[Window.Property(Aura.Library.Series.InProgress)]  $INFO[Window.Property(Aura.Library.Series.Percent), • ,]</label2>
+                    <onclick>ActivateWindow(Videos,videodb://tvshows/titles/,return)</onclick>
+                </item>
+                <item id="3">
+                    <label>$LOCALIZE[20360]</label>
+                    <label2>$INFO[Window.Property(Aura.Library.Episodes.Total)]  /  $INFO[Window.Property(Aura.Library.Episodes.Watched)]  /  $INFO[Window.Property(Aura.Library.Episodes.Unwatched)]  /  $INFO[Window.Property(Aura.Library.Episodes.InProgress)]  $INFO[Window.Property(Aura.Library.Episodes.Percent), • ,]</label2>
+                    <onclick>ActivateWindow(Videos,videodb://tvshows/titles/-1/-1/,return)</onclick>
+                </item>
+                <item id="4">
+                    <label>$LOCALIZE[20389]</label>
+                    <label2>$INFO[Window.Property(Aura.Library.MusicVideos.Total)]  /  $INFO[Window.Property(Aura.Library.MusicVideos.Watched)]  /  $INFO[Window.Property(Aura.Library.MusicVideos.Unwatched)]  /  $INFO[Window.Property(Aura.Library.MusicVideos.InProgress)]  $INFO[Window.Property(Aura.Library.MusicVideos.Percent), • ,]</label2>
+                    <onclick>ActivateWindow(Videos,videodb://musicvideos/titles/,return)</onclick>
+                </item>
+                <item id="5">
+                    <label>$LOCALIZE[31982]</label>
+                    <label2>$INFO[Window.Property(Aura.Library.Artists.Total)]</label2>
+                    <onclick>noop</onclick>
+                </item>
+                <item id="6">
+                    <label>$LOCALIZE[132]</label>
+                    <label2>$INFO[Window.Property(Aura.Library.Albums.Total)]</label2>
+                    <onclick>ActivateWindow(Music,musicdb://albums/,return)</onclick>
+                </item>
+                <item id="7">
+                    <label>$LOCALIZE[134]</label>
+                    <label2>$INFO[Window.Property(Aura.Library.Songs.Total)]</label2>
+                    <onclick>ActivateWindow(Music,musicdb://songs/,return)</onclick>
+                </item>
+            </content>
+        </control>
+        <control type="textbox">
+            <left>70</left><top>840</top><width>1780</width><height>110</height>
+            <font>font_statusbar</font><textcolor>main_fg_70</textcolor>
+            <label>$LOCALIZE[31983]</label>
+        </control>
+        <control type="button" id="70">
+            <left>1390</left><top>970</top><width>460</width><height>65</height>
+            <font>font_statusbar</font><label>$LOCALIZE[31984]</label>
+            <textcolor>main_fg_100</textcolor><focusedcolor>selected</focusedcolor>
+            <texturefocus border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texturefocus>
+            <texturenofocus border="5" colordiffuse="main_fg_12">common/box.png</texturenofocus>
+            <!-- Dispatch is gated, not the control: focus stays stable while busy. -->
+            <onclick condition="!String.IsEqual(Window.Property(Aura.Library.Busy),true)">RunScript(special://skin/resources/library_overview.py)</onclick>
+            <onleft>72</onleft><onright>71</onright><onup>50</onup><ondown>50</ondown>
+        </control>
+        <control type="button" id="71">
+            <left>70</left><top>970</top><width>460</width><height>65</height>
+            <font>font_statusbar</font><label>$LOCALIZE[222]</label>
+            <textcolor>main_fg_100</textcolor><focusedcolor>selected</focusedcolor>
+            <texturefocus border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texturefocus>
+            <texturenofocus border="5" colordiffuse="main_fg_12">common/box.png</texturenofocus>
+            <onclick>Action(Back)</onclick>
+            <onleft>70</onleft><onright>72</onright><onup>50</onup><ondown>50</ondown>
+        </control>
+        <control type="button" id="72">
+            <left>730</left><top>970</top><width>570</width><height>65</height>
+            <font>font_statusbar</font><label>$LOCALIZE[20387]</label>
+            <textcolor>main_fg_100</textcolor><focusedcolor>selected</focusedcolor>
+            <texturefocus border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texturefocus>
+            <texturenofocus border="5" colordiffuse="main_fg_12">common/box.png</texturenofocus>
+            <onclick>ActivateWindow(Videos,videodb://recentlyaddedepisodes/,return)</onclick>
+            <onleft>71</onleft><onright>70</onright><onup>50</onup><ondown>50</ondown>
+        </control>
+    </controls>
+</window>

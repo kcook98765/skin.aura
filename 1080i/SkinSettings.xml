@@ -4,6 +4,9 @@
     <include>Aura_Services_OnLoad</include>
     <onunload condition="System.AddonIsEnabled(script.skinshortcuts)">RunScript(script.skinshortcuts,type=buildxml&amp;mainmenuID=300&amp;mode=single&amp;group=mainmenu|powermenu)</onunload>
     <onload condition="String.IsEmpty(Window.Property(CurrentFocus))">SetProperty(CurrentFocus,$NUMBER[9001])</onload>
+    <!-- Run after Defs_Settings_OnLoad, which otherwise resets focus to the topbar. -->
+    <onload condition="Window.Previous(Custom_1142_LibraryOverview.xml)">SetProperty(CurrentFocus,$NUMBER[9006])</onload>
+    <onload condition="Window.Previous(Custom_1142_LibraryOverview.xml)">SetFocus(9618)</onload>
     <controls>
 
         <include>Global_Background</include>
@@ -641,6 +644,13 @@
                             <label>$LOCALIZE[31410]</label>
                             <selected>!Skin.HasSetting(DisableTrailerPreview)</selected>
                             <onclick>Skin.ToggleSetting(DisableTrailerPreview)</onclick>
+                        </control>
+
+                        <control type="button" id="9618" description="Library overview">
+                            <visible>Integer.IsEqual(Window.Property(CurrentFocus),9006)</visible>
+                            <include>Defs_Settings_Button</include>
+                            <label>$LOCALIZE[31979]</label>
+                            <onclick>ActivateWindow(1142)</onclick>
                         </control>
 
                         <!-- ================= -->
