@@ -2,6 +2,8 @@
     <defaultcontrol always="true">300</defaultcontrol>
     <include>Defs_Settings_OnLoad</include>
     <include>Aura_Services_OnLoad</include>
+    <onload>ClearProperty(Aura.Backup.PrepareRestore)</onload>
+    <onunload>ClearProperty(Aura.Backup.PrepareRestore)</onunload>
     <onunload condition="System.AddonIsEnabled(script.skinshortcuts)">RunScript(script.skinshortcuts,type=buildxml&amp;mainmenuID=300&amp;mode=single&amp;group=mainmenu|powermenu)</onunload>
     <onload condition="String.IsEmpty(Window.Property(CurrentFocus))">SetProperty(CurrentFocus,$NUMBER[9001])</onload>
     <!-- Run after Defs_Settings_OnLoad, which otherwise resets focus to the topbar. -->
@@ -74,6 +76,7 @@
                         <onright>9999</onright>
                         <orientation>vertical</orientation>
                         <control type="togglebutton" id="9001" description="Home">
+                            <onfocus>ClearProperty(Aura.Backup.PrepareRestore)</onfocus>
                             <onfocus>SetProperty(CurrentFocus,$NUMBER[9001])</onfocus>
                             <usealttexture>![Control.HasFocus(3901) | Control.HasFocus(3902) | Control.HasFocus(3903) | Control.HasFocus(300)] + !Control.HasFocus(302) + Integer.IsEqual(Window.Property(CurrentFocus),9001)</usealttexture>
                             <alttexturenofocus colordiffuse="$VAR[Defs_Settings_ColorHighlight]">common/gradient-diffuse-horizontal.png</alttexturenofocus>
@@ -82,6 +85,7 @@
                             <label>10000</label>
                         </control>
                         <control type="togglebutton" id="9002" description="Background">
+                            <onfocus>ClearProperty(Aura.Backup.PrepareRestore)</onfocus>
                             <onfocus>SetProperty(CurrentFocus,$NUMBER[9002])</onfocus>
                             <usealttexture>![Control.HasFocus(3901) | Control.HasFocus(3902) | Control.HasFocus(3903) | Control.HasFocus(300)] + !Control.HasFocus(302) + Integer.IsEqual(Window.Property(CurrentFocus),9002)</usealttexture>
                             <alttexturenofocus colordiffuse="$VAR[Defs_Settings_ColorHighlight]">common/gradient-diffuse-horizontal.png</alttexturenofocus>
@@ -91,6 +95,7 @@
                         </control>
 
                         <control type="togglebutton" id="9003" description="Background Effects">
+                            <onfocus>ClearProperty(Aura.Backup.PrepareRestore)</onfocus>
                             <onfocus>SetProperty(CurrentFocus,$NUMBER[9003])</onfocus>
                             <usealttexture>![Control.HasFocus(3901) | Control.HasFocus(3902) | Control.HasFocus(3903) | Control.HasFocus(300)] + !Control.HasFocus(302) + Integer.IsEqual(Window.Property(CurrentFocus),9003)</usealttexture>
                             <alttexturenofocus colordiffuse="$VAR[Defs_Settings_ColorHighlight]">common/gradient-diffuse-horizontal.png</alttexturenofocus>
@@ -100,6 +105,7 @@
                         </control>
 
                         <control type="togglebutton" id="9004" description="Colors">
+                            <onfocus>ClearProperty(Aura.Backup.PrepareRestore)</onfocus>
                             <onfocus>SetProperty(CurrentFocus,$NUMBER[9004])</onfocus>
                             <usealttexture>![Control.HasFocus(3901) | Control.HasFocus(3902) | Control.HasFocus(3903) | Control.HasFocus(300)] + !Control.HasFocus(302) + Integer.IsEqual(Window.Property(CurrentFocus),9004)</usealttexture>
                             <alttexturenofocus colordiffuse="$VAR[Defs_Settings_ColorHighlight]">common/gradient-diffuse-horizontal.png</alttexturenofocus>
@@ -109,6 +115,7 @@
                         </control>
 
                         <control type="togglebutton" id="9005" description="Views">
+                            <onfocus>ClearProperty(Aura.Backup.PrepareRestore)</onfocus>
                             <onfocus>SetProperty(CurrentFocus,$NUMBER[9005])</onfocus>
                             <usealttexture>![Control.HasFocus(3901) | Control.HasFocus(3902) | Control.HasFocus(3903) | Control.HasFocus(300)] + !Control.HasFocus(302) + Integer.IsEqual(Window.Property(CurrentFocus),9005)</usealttexture>
                             <alttexturenofocus colordiffuse="$VAR[Defs_Settings_ColorHighlight]">common/gradient-diffuse-horizontal.png</alttexturenofocus>
@@ -118,6 +125,7 @@
                         </control>
 
                         <control type="togglebutton" id="9006" description="Miscellaneous">
+                            <onfocus>ClearProperty(Aura.Backup.PrepareRestore)</onfocus>
                             <onfocus>SetProperty(CurrentFocus,$NUMBER[9006])</onfocus>
                             <usealttexture>![Control.HasFocus(3901) | Control.HasFocus(3902) | Control.HasFocus(3903) | Control.HasFocus(300)] + !Control.HasFocus(302) + Integer.IsEqual(Window.Property(CurrentFocus),9006)</usealttexture>
                             <alttexturenofocus colordiffuse="$VAR[Defs_Settings_ColorHighlight]">common/gradient-diffuse-horizontal.png</alttexturenofocus>
@@ -127,6 +135,7 @@
                         </control>
 
                         <control type="togglebutton" id="9007" description="OSD">
+                            <onfocus>ClearProperty(Aura.Backup.PrepareRestore)</onfocus>
                             <onfocus>SetProperty(CurrentFocus,$NUMBER[9007])</onfocus>
                             <usealttexture>![Control.HasFocus(3901) | Control.HasFocus(3902) | Control.HasFocus(3903) | Control.HasFocus(300)] + !Control.HasFocus(302) + Integer.IsEqual(Window.Property(CurrentFocus),9007)</usealttexture>
                             <alttexturenofocus colordiffuse="$VAR[Defs_Settings_ColorHighlight]">common/gradient-diffuse-horizontal.png</alttexturenofocus>
@@ -136,6 +145,7 @@
                         </control>
 
                         <control type="togglebutton" id="9008" description="Dependencies">
+                            <onfocus>ClearProperty(Aura.Backup.PrepareRestore)</onfocus>
                             <onfocus>SetProperty(CurrentFocus,$NUMBER[9008])</onfocus>
                             <usealttexture>![Control.HasFocus(3901) | Control.HasFocus(3902) | Control.HasFocus(3903) | Control.HasFocus(300)] + !Control.HasFocus(302) + Integer.IsEqual(Window.Property(CurrentFocus),9008)</usealttexture>
                             <alttexturenofocus colordiffuse="$VAR[Defs_Settings_ColorHighlight]">common/gradient-diffuse-horizontal.png</alttexturenofocus>
@@ -153,6 +163,7 @@
                             <label>$LOCALIZE[31030]</label>
                         </control>
                         <control type="togglebutton" id="9010" description="Resource packs">
+                            <onfocus>ClearProperty(Aura.Backup.PrepareRestore)</onfocus>
                             <onfocus>SetProperty(CurrentFocus,$NUMBER[9010])</onfocus>
                             <onright>9051</onright>
                             <usealttexture>[Control.HasFocus(9010) | ControlGroup(9999).HasFocus()] + Integer.IsEqual(Window.Property(CurrentFocus),9010)</usealttexture>
@@ -1034,22 +1045,47 @@
                             <onclick condition="!System.HasAddon(script.xbmcbackup)">InstallAddon(script.xbmcbackup)</onclick>
                         </control>
                         <control type="button" id="9901" description="Backup">
-                            <visible>Integer.IsEqual(Window.Property(CurrentFocus),9009)</visible>
+                            <visible>Integer.IsEqual(Window.Property(CurrentFocus),9009) + !$EXP[Aura.Backup.Preparing]</visible>
                             <include>Defs_Settings_Button</include>
                             <label>$LOCALIZE[31031]</label>
-                            <enable>System.AddonIsEnabled(script.xbmcbackup)</enable>
-                            <!-- Backup opens its settings and exits if the destination is not configured. -->
-                            <onclick>RunScript(script.xbmcbackup,mode=backup)</onclick>
+                            <enable>$EXP[Aura.Backup.Context]</enable>
+                            <!-- Blank local paths become '/' upstream: guard the raw configured value. -->
+                            <onclick condition="$EXP[Aura.Backup.Context] + $EXP[Aura.Backup.Destination]">RunScript(script.xbmcbackup,mode=backup)</onclick>
+                            <onclick condition="$EXP[Aura.Backup.Context] + !$EXP[Aura.Backup.Destination]">Addon.OpenSettings(script.xbmcbackup)</onclick>
                         </control>
-                        <control type="button" id="9902" description="Restore">
-                            <visible>Integer.IsEqual(Window.Property(CurrentFocus),9009)</visible>
+                        <control type="button" id="9902" description="Prepare restore">
+                            <visible>Integer.IsEqual(Window.Property(CurrentFocus),9009) + !$EXP[Aura.Backup.Preparing]</visible>
                             <include>Defs_Settings_Button</include>
                             <label>$LOCALIZE[31032]</label>
-                            <enable>System.AddonIsEnabled(script.xbmcbackup)</enable>
-                            <onclick>RunScript(script.xbmcbackup,mode=restore)</onclick>
+                            <enable>$EXP[Aura.Backup.Context]</enable>
+                            <onclick condition="$EXP[Aura.Backup.Context]">SetProperty(Aura.Backup.PrepareRestore,true)</onclick>
+                            <onclick condition="$EXP[Aura.Backup.Context]">SetFocus(9908)</onclick>
+                        </control>
+                        <control type="button" id="9907" description="Continue to restore">
+                            <visible>$EXP[Aura.Backup.Preparing]</visible>
+                            <include>Defs_Settings_Button</include>
+                            <label>$LOCALIZE[31913]</label>
+                            <enable>$EXP[Aura.Backup.Preparing] + $EXP[Aura.Backup.Destination] + Addon.SettingBool(script.xbmcbackup,always_prompt_restore_settings)</enable>
+                            <onclick condition="$EXP[Aura.Backup.Preparing] + $EXP[Aura.Backup.Destination] + Addon.SettingBool(script.xbmcbackup,always_prompt_restore_settings)">RunScript(script.xbmcbackup,mode=restore)</onclick>
+                        </control>
+                        <control type="button" id="9908" description="Cancel restore preparation">
+                            <visible>$EXP[Aura.Backup.Preparing]</visible>
+                            <include>Defs_Settings_Button</include>
+                            <label>$LOCALIZE[31914]</label>
+                            <onclick>ClearProperty(Aura.Backup.PrepareRestore)</onclick>
+                            <onclick>SetFocus(9902)</onclick>
+                        </control>
+                        <control type="textbox" id="9906" description="Restore preparation steps">
+                            <visible>$EXP[Aura.Backup.Preparing]</visible>
+                            <left>view_pad</left>
+                            <right>view_pad</right>
+                            <height>240</height>
+                            <font>font_tiny</font>
+                            <textcolor>main_fg_70</textcolor>
+                            <label>$LOCALIZE[31916]</label>
                         </control>
                         <control type="textbox" id="9905" description="Backup setup and archive notice">
-                            <visible>Integer.IsEqual(Window.Property(CurrentFocus),9009)</visible>
+                            <visible>Integer.IsEqual(Window.Property(CurrentFocus),9009) + !$EXP[Aura.Backup.Preparing]</visible>
                             <left>view_pad</left>
                             <right>view_pad</right>
                             <height>240</height>

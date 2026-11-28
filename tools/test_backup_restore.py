@@ -1,4 +1,4 @@
-"""Stage 12A source contracts only; no Kodi/provider execution or settings writes."""
+"""Stage 12B source contracts; no Kodi/provider execution or settings writes."""
 
 from pathlib import Path
 import re
@@ -7,14 +7,23 @@ import xml.etree.ElementTree as ET
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VISIBLE = "Integer.IsEqual(Window.Property(CurrentFocus),9009)"
+CATEGORY = "Integer.IsEqual(Window.Property(CurrentFocus),9009)"
 ENABLED = "System.AddonIsEnabled(script.xbmcbackup)"
+CONTEXT = "$EXP[Aura.Backup.Context]"
+DESTINATION = "$EXP[Aura.Backup.Destination]"
+PREPARING = "$EXP[Aura.Backup.Preparing]"
+NORMAL = CATEGORY + " + !" + PREPARING
+PROMPT = "Addon.SettingBool(script.xbmcbackup,always_prompt_restore_settings)"
+RESTORE_GATE = PREPARING + " + " + DESTINATION + " + " + PROMPT
+CLEAR = "ClearProperty(Aura.Backup.PrepareRestore)"
 
 
 class BackupRestoreContracts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.settings = ET.parse(ROOT / "1080i/SkinSettings.xml").getroot()
+        cls.labels = ET.parse(ROOT / "1080i/Includes_Labels.xml").getroot()
+        cls.expressions = {n.get("name"): n.text for n in cls.labels.findall("expression")}
         cls.po = (ROOT / "language/resource.language.en_gb/strings.po").read_text()
         cls.entries = dict(re.findall(
             r'msgctxt "#(\d+)"\nmsgid "([^"\n]+)"\nmsgstr "[^"\n]+"', cls.po))
@@ -22,91 +31,120 @@ class BackupRestoreContracts(unittest.TestCase):
     def control(self, number):
         return self.settings.find(".//control[@id='%s']" % number)
 
-    def test_configure_first_and_existing_ids_with_native_navigation(self):
+    def actions(self, number):
+        return [(n.get("condition"), n.text) for n in self.control(number).findall("onclick")]
+
+    def test_ids_and_native_grouplist_navigation_preserved(self):
         ids = [n.get("id") for n in self.settings.findall(".//control[@id]")]
         self.assertEqual(len(ids), len(set(ids)))
-        controls = [n for n in self.control("9999").findall("control")
-                    if n.findtext("visible") == VISIBLE]
-        self.assertEqual([n.get("id") for n in controls],
-                         ["9903", "9901", "9902", "9905", None, "9904"])
+        controls = self.control("9999").findall("control")
+        normal = [n.get("id") for n in controls if n.findtext("visible") in (CATEGORY, NORMAL)]
+        prep = [n.get("id") for n in controls if n.findtext("visible") in (CATEGORY, PREPARING)]
+        self.assertEqual(normal, ["9903", "9901", "9902", "9905", None, "9904"])
+        self.assertEqual(prep, ["9903", "9907", "9908", "9906", None, "9904"])
         self.assertEqual(self.control("9009").findtext("onfocus"),
                          "SetProperty(CurrentFocus,$NUMBER[9009])")
-        self.assertIsNone(self.control("9009").find("onright"))
         self.assertEqual(self.control("9000").findtext("onright"), "9999")
         self.assertEqual(self.control("9999").findtext("onleft"), "9000")
-        self.assertEqual(self.control("9999").findtext("bottom"), "80")
         self.assertEqual(self.settings.findtext("defaultcontrol"), "300")
-        for control in controls:
-            for tag in ("onup", "ondown", "onleft", "onright", "onfocus"):
-                self.assertIsNone(control.find(tag))
 
-    def test_settings_only_explicit_install_when_absent(self):
+    def test_configure_remains_single_immediately_accessible_entry(self):
         control = self.control("9903")
-        self.assertEqual(control.get("type"), "button")
+        self.assertEqual(control.findtext("visible"), CATEGORY)
         self.assertEqual(control.findtext("label"), "$LOCALIZE[31034]")
-        self.assertEqual(control.findtext("include"), "Defs_Settings_Button")
         self.assertIsNone(control.find("enable"))
-        self.assertEqual([(n.get("condition"), n.text) for n in control.findall("onclick")], [
+        self.assertEqual(self.actions("9903"), [
             (ENABLED, "Addon.OpenSettings(script.xbmcbackup)"),
             ("!System.HasAddon(script.xbmcbackup)", "InstallAddon(script.xbmcbackup)"),
         ])
 
-    def test_manual_backup_is_explicit_not_a_mode_chooser(self):
-        control = self.control("9901")
-        self.assertEqual(control.findtext("label"), "$LOCALIZE[31031]")
-        self.assertEqual(control.findtext("enable"), ENABLED)
-        self.assertEqual([(n.attrib, n.text) for n in control.findall("onclick")],
-                         [({}, "RunScript(script.xbmcbackup,mode=backup)")])
+    def test_destination_uses_native_raw_settings_for_exact_provider_modes(self):
+        # 1.7.3 resources/settings.xml: 0=remote_path, 1=remote_path_2, 2=Dropbox.
+        # Do not rely on remoteConfigured(): upstream VFS normalizes blank to '/'.
+        selection = "Addon.SettingInt(script.xbmcbackup,remote_selection)"
+        self.assertEqual(self.expressions["Aura.Backup.Destination"],
+                         "[Integer.IsEqual(" + selection + ",0) + "
+                         "!String.IsEmpty(Addon.SettingStr(script.xbmcbackup,remote_path))] | "
+                         "[Integer.IsEqual(" + selection + ",1) + "
+                         "!String.IsEmpty(Addon.SettingStr(script.xbmcbackup,remote_path_2))] | "
+                         "Integer.IsEqual(" + selection + ",2)")
+        self.assertEqual(self.expressions["Aura.Backup.Context"], ENABLED + " + " + CATEGORY)
+        self.assertEqual(self.expressions["Aura.Backup.Preparing"],
+                         CONTEXT + " + String.IsEqual(Window.Property(Aura.Backup.PrepareRestore),true)")
+
+    def test_manual_backup_guards_dispatch_and_routes_blank_destination_to_configure(self):
+        self.assertEqual(self.control("9901").findtext("enable"), CONTEXT)
+        self.assertEqual(self.actions("9901"), [
+            (CONTEXT + " + " + DESTINATION, "RunScript(script.xbmcbackup,mode=backup)"),
+            (CONTEXT + " + !" + DESTINATION, "Addon.OpenSettings(script.xbmcbackup)"),
+        ])
         self.assertEqual(self.entries["31031"], "Run manual backup now")
-        self.assertIn("destination and contents", self.entries["31034"])
-        self.assertIn("Folder or ZIP", self.entries["31064"])
 
-    def test_stage_a_restore_control_and_label_unchanged(self):
-        control = self.control("9902")
-        self.assertEqual(control.attrib, {"type": "button", "id": "9902", "description": "Restore"})
-        self.assertEqual([(n.tag, n.attrib, n.text) for n in control], [
-            ("visible", {}, VISIBLE), ("include", {}, "Defs_Settings_Button"),
-            ("label", {}, "$LOCALIZE[31032]"), ("enable", {}, ENABLED),
-            ("onclick", {}, "RunScript(script.xbmcbackup,mode=restore)"),
+    def test_prepare_never_dispatches_restore_and_defaults_focus_to_cancel(self):
+        self.assertEqual(self.control("9902").findtext("enable"), CONTEXT)
+        # Omega 21.3 GUIAction.cpp:65-84 collects matching actions before executing
+        # any. Preparing is still false then; both actions must use live Context.
+        self.assertEqual(self.actions("9902"), [
+            (CONTEXT, "SetProperty(Aura.Backup.PrepareRestore,true)"),
+            (CONTEXT, "SetFocus(9908)"),
         ])
-        self.assertEqual(self.entries["31032"], "Restore skin settings")
-        self.assertEqual(self.entries["31065"],
-                         "Restore your skin settings$COMMA shortcuts$COMMA and widgets from a backup file.")
+        self.assertEqual(self.entries["31032"], "Prepare restore")
+        self.assertEqual(self.actions("9908"), [(None, CLEAR), (None, "SetFocus(9902)")])
 
-    def test_notice_describes_narrow_and_broad_choices_and_metadata_privacy(self):
-        notice = self.control("9905")
-        self.assertEqual(notice.get("type"), "textbox")
-        self.assertEqual(notice.findtext("label"), "$LOCALIZE[31910]")
-        self.assertEqual(notice.findtext("visible"), VISIBLE)
-        self.assertIsNone(notice.find("onclick"))
-        text = self.entries["31910"]
-        for phrase in ("private destination first", "Advanced sets for Aura and Skin Shortcuts",
-                       "broad Add-on Data in Simple mode", "custom asset folders",
-                       "Kodi settings metadata even with narrow file sets", "Keep backups private",
-                       "Old Skin Helper archives are not supported"):
-            self.assertIn(phrase, text)
-        self.assertEqual(text.count("[CR]"), 3)
+    def test_continue_requires_live_prompt_and_destination_at_enable_and_action(self):
+        control = self.control("9907")
+        self.assertEqual(control.findtext("visible"), PREPARING)
+        self.assertEqual(control.findtext("enable"), RESTORE_GATE)
+        self.assertEqual(self.actions("9907"), [
+            (RESTORE_GATE, "RunScript(script.xbmcbackup,mode=restore)")])
+        # No archive= or sets=: native archive selector, UI Settings confirmation,
+        # and file-set multiselect must remain provider-owned and unparameterized.
+        restores = self.settings.findall(".//onclick[.='RunScript(script.xbmcbackup,mode=restore)']")
+        self.assertEqual(len(restores), 1)
+        self.assertEqual(restores[0].get("condition"), RESTORE_GATE)
 
-    def test_reset_actions_unchanged_but_visually_separated_within_viewport(self):
-        control = self.control("9904")
-        self.assertEqual(control.findtext("label"), "$LOCALIZE[31028]")
-        self.assertEqual([(n.attrib, n.text) for n in control.findall("onclick")], [
-            ({}, "Skin.ResetSettings"), ({}, "RunScript(script.skinshortcuts,type=resetall)"),
-        ])
-        self.assertIn("destructive", self.entries["31028"])
+    def test_window_local_state_cleared_on_other_categories_and_window_lifecycle(self):
+        self.assertIn(CLEAR, [n.text for n in self.settings.findall("onload")])
+        self.assertIn(CLEAR, [n.text for n in self.settings.findall("onunload")])
+        for number in list(range(9001, 9009)) + [9010]:
+            actions = [n.text for n in self.control(str(number)).findall("onfocus")]
+            self.assertIn(CLEAR, actions)
+            self.assertIn("SetProperty(CurrentFocus,$NUMBER[%s])" % number, actions)
+
+    def test_short_localized_steps_and_notice_replace_each_other(self):
+        for number, visible, label in (("9905", NORMAL, "31910"),
+                                       ("9906", PREPARING, "31916")):
+            control = self.control(number)
+            self.assertEqual(control.get("type"), "textbox")
+            self.assertEqual(control.findtext("visible"), visible)
+            self.assertEqual(control.findtext("label"), "$LOCALIZE[%s]" % label)
+            self.assertEqual(control.findtext("height"), "240")
+            self.assertIsNone(control.find("onclick"))
+        for phrase in ("Backup General", "Ask before restoring Kodi UI settings",
+                       "If hidden, raise Kodi's Settings level to Advanced or Expert",
+                       "from a standard Kodi settings screen",
+                       "Restore Kodi UI Settings, select No", "trusted desired sets",
+                       "Aura and Skin Shortcuts", "not an undo"):
+            self.assertIn(phrase, self.entries["31916"])
+        for phrase in ("blank local destination", "broad Add-on Data", "sensitive",
+                       "install inventory/paths", "Old Skin Helper archives are not supported"):
+            self.assertIn(phrase, self.entries["31910"])
+
+    def test_reset_actions_and_separate_placement_unchanged_within_viewport(self):
+        self.assertEqual(self.actions("9904"), [
+            (None, "Skin.ResetSettings"), (None, "RunScript(script.skinshortcuts,type=resetall)")])
+        self.assertEqual(self.control("9904").findtext("visible"), CATEGORY)
+        self.assertEqual(self.control("9904").findtext("label"), "$LOCALIZE[31028]")
         separator = self.settings.find(".//control[@description='Destructive reset separator']")
-        self.assertEqual(separator.get("type"), "label")
-        self.assertEqual(separator.findtext("visible"), VISIBLE)
+        self.assertEqual(separator.findtext("visible"), CATEGORY)
         self.assertEqual(separator.findtext("label"), "$LOCALIZE[31508]")
-        self.assertEqual(self.entries["31508"], "Destructive action - not a backup or restore")
-        self.assertIsNone(separator.find("onclick"))
         defs = ET.parse(ROOT / "1080i/Includes_Defs.xml").getroot()
         row_height = int(defs.findtext("include[@name='Defs_Settings_Button']/height"))
-        self.assertLessEqual(4 * row_height + int(self.control("9905").findtext("height"))
-                             + int(separator.findtext("height")), 720)
+        self.assertLessEqual(4 * row_height + 240 + int(separator.findtext("height")), 720)
+        self.assertEqual(self.control("9999").findtext("bottom"), "80")
 
-    def test_no_new_provider_shortcut_setting_write_schedule_or_restore_interception(self):
-        for number in ("9903", "9901", "9902", "9905"):
+    def test_no_provider_writes_adapters_or_parameterized_selection_paths(self):
+        for number in ("9901", "9902", "9903", "9905", "9906", "9907", "9908"):
             source = ET.tostring(self.control(number), encoding="unicode").lower()
             for forbidden in ("skin.set", "skin.reset", "setsetting", "alarmclock(",
                               "advanced_editor", "advanced_copy_config", "sets=", "archive=",
@@ -123,22 +161,29 @@ class BackupRestoreContracts(unittest.TestCase):
     def test_english_ids_unique_and_changed_strings_have_matching_fallback(self):
         ids = re.findall(r'msgctxt "#(\d+)"', self.po)
         self.assertEqual(len(ids), len(set(ids)))
-        for number in ("31028", "31031", "31034", "31064", "31066", "31910", "31508"):
+        for number in ("31032", "31065", "31910", "31913", "31914", "31916"):
             self.assertRegex(self.po, r'msgctxt "#' + number + r'"\nmsgid "([^"\n]+)"\nmsgstr "\1"')
 
-    def test_docs_preserve_exact_paths_restore_risk_and_separate_checkpoints(self):
+    def test_docs_describe_native_provider_choices_privacy_and_recovery_limits(self):
         doc = (ROOT / "docs/BACKUP-RESTORE.md").read_text()
-        for token in ("Stage 12A", "1.7.3", "Kodi Omega 21.3", "Stage 12B",
+        for token in ("1.7.3", "Kodi Omega 21.3", "master profile",
                       "special://home/userdata/addon_data/skin.aura/",
                       "special://home/userdata/addon_data/script.skinshortcuts/",
-                      "special://profile/addon_data/script.xbmcbackup/custom_paths.json",
-                      "always_prompt_restore_settings=false", "system_settings",
-                      "Canceling", "multiselect", "Kodi Lab checkpoint is separate",
-                      "native manual backup has passed", "No Kodi operations are authorized",
-                      "run-source-check.sh", "version-specific Omega Toolkit checks separately"):
+                      "system_settings", "xbmcbackup.val", "inventory", "sensitive",
+                      "Ask before restoring Kodi UI settings", "**No**", "not atomic",
+                      "advancedsettings.xml", "partial", "normally", "invalid/unwritable",
+                      "folder or ZIP", "local/Kodi VFS", "Dropbox", "Simple/Advanced",
+                      "mode=backup", "mode=restore", "mode=launcher", "resource add-on binaries",
+                      "Kodi Lab checkpoint is separate from a Backup archive"):
             self.assertIn(token, doc)
-        for number in range(9901, 9906):
+        self.assertIn("In Backup **General**, enable", doc)
+        self.assertIn("If hidden, raise Kodi's **Settings level** to **Advanced**", doc)
+        self.assertIn("or **Expert** from a standard Kodi settings screen", doc)
+        for number in range(9901, 9909):
             self.assertIn("`%s`" % number, doc)
+        for forbidden in ("/home/kyle", "run-source-check", "authorized", "Stage 12",
+                          "preliminary", "Codex", "github.com/robweber"):
+            self.assertNotIn(forbidden, doc)
 
 
 if __name__ == "__main__":

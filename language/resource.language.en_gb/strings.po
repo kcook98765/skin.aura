@@ -172,8 +172,8 @@ msgstr "Run manual backup now"
 
 #: /1080i/SkinSettings.xml
 msgctxt "#31032"
-msgid "Restore skin settings"
-msgstr "Restore skin settings"
+msgid "Prepare restore"
+msgstr "Prepare restore"
 
 #: /1080i/Includes_Items.xml
 msgctxt "#31033"
@@ -337,8 +337,8 @@ msgstr "Run Backup now using its saved destination and selected contents. Config
 
 #: /1080i/Includes_Labels.xml
 msgctxt "#31065"
-msgid "Restore your skin settings$COMMA shortcuts$COMMA and widgets from a backup file."
-msgstr "Restore your skin settings$COMMA shortcuts$COMMA and widgets from a backup file."
+msgid "Review the restore steps first. Continue opens Backup's archive and file-set choices; choose No for Kodi UI settings."
+msgstr "Review the restore steps first. Continue opens Backup's archive and file-set choices; choose No for Kodi UI settings."
 
 #: /1080i/Includes_Labels.xml
 msgctxt "#31066"
@@ -1986,8 +1986,8 @@ msgid "Scores use stored library ratings first. Optional online scores depend on
 msgstr "Scores use stored library ratings first. Optional online scores depend on provider coverage. Rotten Tomatoes displays Tomatometer and audience percentages, not the former critic-average metric."
 
 msgctxt "#31910"
-msgid "Configure a private destination first.[CR]Choose Advanced sets for Aura and Skin Shortcuts, or broad Add-on Data in Simple mode. Include custom asset folders.[CR]Archives include Kodi settings metadata even with narrow file sets. Keep backups private.[CR]Old Skin Helper archives are not supported."
-msgstr "Configure a private destination first.[CR]Choose Advanced sets for Aura and Skin Shortcuts, or broad Add-on Data in Simple mode. Include custom asset folders.[CR]Archives include Kodi settings metadata even with narrow file sets. Keep backups private.[CR]Old Skin Helper archives are not supported."
+msgid "Configure a private destination first; a blank local destination opens Configure instead of backing up.[CR]Choose Advanced sets for Aura and Skin Shortcuts, or broad Add-on Data in Simple mode. Retain custom assets separately.[CR]Archives always include sensitive Kodi settings metadata and install inventory/paths. Keep backups private.[CR]Old Skin Helper archives are not supported."
+msgstr "Configure a private destination first; a blank local destination opens Configure instead of backing up.[CR]Choose Advanced sets for Aura and Skin Shortcuts, or broad Add-on Data in Simple mode. Retain custom assets separately.[CR]Archives always include sensitive Kodi settings metadata and install inventory/paths. Keep backups private.[CR]Old Skin Helper archives are not supported."
 
 msgctxt "#31905"
 msgid "Rotten Tomatoes (Tomatometer / audience)"
@@ -2008,6 +2008,18 @@ msgstr "Blur radius"
 msgctxt "#31912"
 msgid "Predefined palette only. Saved custom colours remain until changed. Automatic poster-derived colours are unavailable in official-only mode."
 msgstr "Predefined palette only. Saved custom colours remain until changed. Automatic poster-derived colours are unavailable in official-only mode."
+
+msgctxt "#31913"
+msgid "Continue to restore"
+msgstr "Continue to restore"
+
+msgctxt "#31914"
+msgid "Cancel / return to Prepare restore"
+msgstr "Cancel / return to Prepare restore"
+
+msgctxt "#31916"
+msgid "1. Configure Backup: set a destination. In Backup General, enable Ask before restoring Kodi UI settings. If hidden, raise Kodi's Settings level to Advanced or Expert from a standard Kodi settings screen. Continue requires both.[CR]2. Continue, then choose a trusted Backup archive.[CR]3. At Restore Kodi UI Settings, select No.[CR]4. Select only trusted desired sets, such as Aura and Skin Shortcuts. Cancel here is not an undo; earlier actions may have written files."
+msgstr "1. Configure Backup: set a destination. In Backup General, enable Ask before restoring Kodi UI settings. If hidden, raise Kodi's Settings level to Advanced or Expert from a standard Kodi settings screen. Continue requires both.[CR]2. Continue, then choose a trusted Backup archive.[CR]3. At Restore Kodi UI Settings, select No.[CR]4. Select only trusted desired sets, such as Aura and Skin Shortcuts. Cancel here is not an undo; earlier actions may have written files."
 
 msgctxt "#31915"
 msgid "Unavailable in official-only mode"
