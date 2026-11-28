@@ -1062,12 +1062,13 @@
                             <onclick condition="$EXP[Aura.Backup.Context] + !$EXP[Aura.Backup.Preparing]">SetProperty(Aura.Backup.PrepareRestore,true)</onclick>
                             <onclick condition="$EXP[Aura.Backup.Preparing]">ClearProperty(Aura.Backup.PrepareRestore)</onclick>
                         </control>
-                        <control type="button" id="9907" description="Continue to restore">
+                        <control type="button" id="9907" description="Open Kodi Interface settings">
                             <visible>$EXP[Aura.Backup.Preparing]</visible>
                             <include>Defs_Settings_Button</include>
                             <label>$LOCALIZE[31913]</label>
                             <enable>$EXP[Aura.Backup.Preparing] + $EXP[Aura.Backup.Destination] + Addon.SettingBool(script.xbmcbackup,always_prompt_restore_settings)</enable>
-                            <onclick condition="$EXP[Aura.Backup.Preparing] + $EXP[Aura.Backup.Destination] + Addon.SettingBool(script.xbmcbackup,always_prompt_restore_settings)">RunScript(script.xbmcbackup,mode=restore)</onclick>
+                            <!-- Never restore active Aura: Kodi saves its in-memory settings on unload. -->
+                            <onclick condition="$EXP[Aura.Backup.Preparing] + $EXP[Aura.Backup.Destination] + Addon.SettingBool(script.xbmcbackup,always_prompt_restore_settings)">ActivateWindow(InterfaceSettings,lookandfeel.skin)</onclick>
                         </control>
                         <control type="textbox" id="9906" description="Restore preparation steps">
                             <visible>$EXP[Aura.Backup.Preparing]</visible>

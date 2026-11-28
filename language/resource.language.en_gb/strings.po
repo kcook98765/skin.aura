@@ -337,8 +337,8 @@ msgstr "Run Backup now using its saved destination and selected contents. Config
 
 #: /1080i/Includes_Labels.xml
 msgctxt "#31065"
-msgid "Review the restore steps first. Continue opens Backup's archive and file-set choices; choose No for Kodi UI settings."
-msgstr "Review the restore steps first. Continue opens Backup's archive and file-set choices; choose No for Kodi UI settings."
+msgid "Review the restore steps first. Open Kodi Interface settings and switch to Estuary before opening Backup from Program add-ons. Never restore while Aura is active."
+msgstr "Review the restore steps first. Open Kodi Interface settings and switch to Estuary before opening Backup from Program add-ons. Never restore while Aura is active."
 
 #: /1080i/Includes_Labels.xml
 msgctxt "#31066"
@@ -2010,16 +2010,16 @@ msgid "Predefined palette only. Saved custom colours remain until changed. Autom
 msgstr "Predefined palette only. Saved custom colours remain until changed. Automatic poster-derived colours are unavailable in official-only mode."
 
 msgctxt "#31913"
-msgid "Continue to restore"
-msgstr "Continue to restore"
+msgid "Open Kodi Interface settings"
+msgstr "Open Kodi Interface settings"
 
 msgctxt "#31914"
 msgid "Cancel / return to Prepare restore"
 msgstr "Cancel / return to Prepare restore"
 
 msgctxt "#31916"
-msgid "1. Configure Backup: set a destination. In Backup General, enable Ask before restoring Kodi UI settings. If hidden, raise Kodi's Settings level to Advanced or Expert from a standard Kodi settings screen. Continue requires both.[CR]2. Continue, then choose a trusted Backup archive.[CR]3. At Restore Kodi UI Settings, select No.[CR]4. Select only trusted desired sets, such as Aura and Skin Shortcuts. Cancel here is not an undo; earlier actions may have written files."
-msgstr "1. Configure Backup: set a destination. In Backup General, enable Ask before restoring Kodi UI settings. If hidden, raise Kodi's Settings level to Advanced or Expert from a standard Kodi settings screen. Continue requires both.[CR]2. Continue, then choose a trusted Backup archive.[CR]3. At Restore Kodi UI Settings, select No.[CR]4. Select only trusted desired sets, such as Aura and Skin Shortcuts. Cancel here is not an undo; earlier actions may have written files."
+msgid "Never restore while Aura is active: Kodi saves active skin settings on unload.[CR]1. Set a private destination. In Backup General, enable Ask before restoring Kodi UI settings. If hidden, raise Kodi's Settings level to Advanced or Expert from a standard Kodi settings screen.[CR]2. Open Kodi Interface settings; deliberately switch to Estuary first.[CR]3. Open Backup from Program add-ons; choose Restore and a trusted archive. At Restore Kodi UI Settings, select No. Select only Aura and Skin Shortcuts; check scopes. Cancel is not an undo.[CR]4. Restart Kodi while Estuary is active, then switch back to Aura. Master profile, same versions only."
+msgstr "Never restore while Aura is active: Kodi saves active skin settings on unload.[CR]1. Set a private destination. In Backup General, enable Ask before restoring Kodi UI settings. If hidden, raise Kodi's Settings level to Advanced or Expert from a standard Kodi settings screen.[CR]2. Open Kodi Interface settings; deliberately switch to Estuary first.[CR]3. Open Backup from Program add-ons; choose Restore and a trusted archive. At Restore Kodi UI Settings, select No. Select only Aura and Skin Shortcuts; check scopes. Cancel is not an undo.[CR]4. Restart Kodi while Estuary is active, then switch back to Aura. Master profile, same versions only."
 
 msgctxt "#31915"
 msgid "Unavailable in official-only mode"
