@@ -152,12 +152,31 @@ class AiringCalendar(unittest.TestCase):
             self.assertIn("$INFO[ListItem.Title]", labels)
             self.assertIn("$LOCALIZE[20373] $INFO[ListItem.Season] • $LOCALIZE[20359] $INFO[ListItem.Episode]", labels)
             self.assertIn("$LOCALIZE[31973] • $INFO[ListItem.Property(airday)]$INFO[ListItem.Property(airdate), • ,]", labels)
-            self.assertIn("$INFO[ListItem.Art(thumb)]", [n.text for n in node.iter("texture")])
+            self.assertIn("$VAR[AiringCalendar_ItemArt]", [n.text for n in node.iter("texture")])
         text = ET.tostring(self.window, encoding="unicode")
         self.assertIn("$INFO[Container(50).ListItem.Plot]", text)
         self.assertIn("$INFO[Container(50).ListItem.Property(airdatelong)]", text)
         self.assertNotIn("airtime", text.lower())
         self.assertNotIn("Premiered", text)
+
+    def test_calendar_art_precedence_context_and_texture_fallback(self):
+        widgets = ET.parse(ROOT / "1080i/Includes_Widgets.xml").getroot()
+        for name, context, count in (("AiringCalendar_ItemArt", "ListItem", 2),
+                                     ("AiringCalendar_SelectedArt", "Container(50).ListItem", 1)):
+            with self.subTest(variable=name):
+                variables = widgets.findall("variable[@name='%s']" % name)
+                self.assertEqual(len(variables), 1)
+                self.assertEqual(
+                    [(node.get("condition"), node.text) for node in variables[0].findall("value")],
+                    [("!String.IsEmpty(%s.Art(%s))" % (context, art),
+                      "$INFO[%s.Art(%s)]" % (context, art))
+                     for art in ("thumb", "landscape", "fanart", "poster")])
+                textures = [node for node in self.window.iter("texture")
+                            if node.text == "$VAR[%s]" % name]
+                self.assertEqual(len(textures), count)
+                for texture in textures:
+                    self.assertEqual(texture.attrib,
+                                     {"background": "true", "fallback": "DefaultTVShows.png"})
 
     def test_status_branch_partition_and_localized_neutral_wording(self):
         statuses = {number: self.window.find(".//control[label='$LOCALIZE[%s]']/visible" % number).text
