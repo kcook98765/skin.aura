@@ -201,8 +201,8 @@ control **80**, which remains available during operations and restricted session
   focused. The screen never raises the level or automatically selects Clean.
   Its default control has no forced-reset flag, allowing the originating
   control to retain focus on native settings return. Back to the overview
-  explicitly restores button **73**. Native Stage 10B focus and cancellation
-  results will be supplied by Codex.
+  explicitly restores button **73**. Stage 10B verified native source-window
+  return, overview focus on Library maintenance and both native No paths.
 
 ### Native scan and clean semantics
 
@@ -221,9 +221,9 @@ Export and reset are not exposed.
 
 Stage 10B qualification covers local operations on the authorized managed
 fixture and the existing native configuration. It establishes no provider,
-production, remote-library or general scraper qualification. Native B tests
-are in progress. This document claims no B runtime pass. Codex will supply
-measured outcomes and the review link draft.
+production, remote-library or general scraper qualification. The exact B
+candidate passed the native operations listed below. Empty maintenance and
+the final checkpoint test are still running, with no results claimed.
 
 ## Qualification and packaging status
 
@@ -240,7 +240,22 @@ measured outcomes and the review link draft.
   empty**. There were **zero classified TLS connections** in the tested A
   overview and browse window. These observations cover the tested fixtures
   and measured windows.
-- **A2 static evidence:** **148 focused passes** and **129 XML files** parsed.
+- **PASS — exact B candidate, Stage 10B measured results:** native Video and
+  Music Update passed, with **one active video sample** and **two active music
+  samples**, all four guarded update/clean controls disabled, and **3.782/3.121
+  seconds** respectively from test action to observed completed fixture update.
+  Both native No paths preserved library entries and files. Explicit native
+  Yes removed the missing synthetic song and movie while preserving accessible
+  media, including **22 compared file hashes** on the final video lane. Native
+  source actions opened Videos and Music windows and returned, and overview
+  focus returned to Library maintenance. Two prior video probes waited on
+  Kodi's shared dialog XML after keyboard confirmation and did not count as
+  passes. Final qualified video and music Yes used a physical click verified
+  at the native confirmation.
+- **Cumulative source evidence:** **156 focused checks**, **29 Stage 10 tests**
+  and **130 XML parses**, with Toolkit source and typing passing. Official
+  checker/full-suite diagnostics are inherited, with only the single kdk
+  Python distribution policy warning.
   Source contracts cover the 18-call plan, filters and required keys,
   unavailable/zero values, arithmetic and overlap, inconsistent observations,
   exit/Busy cleanup, lock suppression, XML/script bindings, read-only actions,
