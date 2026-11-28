@@ -2400,5 +2400,5 @@ msgid "Default: Studio Icons - White"
 msgstr "Default: Studio Icons - White"
 
 msgctxt "#31507"
-msgid "Optional packs. Choose None in the selector to restore the default. Cancel keeps your choice. Get more opens the official repository and requires a separate install action.[CR]Movie genre and studio choices are saved only in this stage. Their artwork is unchanged. Weather selection works as before."
-msgstr "Optional packs. Choose None in the selector to restore the default. Cancel keeps your choice. Get more opens the official repository and requires a separate install action.[CR]Movie genre and studio choices are saved only in this stage. Their artwork is unchanged. Weather selection works as before."
+msgid "Optional packs. Choose Skin default in the selector to restore the default. Cancel keeps your choice. Get more opens the official repository and requires a separate install action.[CR]Movie genre and studio choices are saved only in this stage. Their artwork is unchanged. Weather selection works as before."
+msgstr "Optional packs. Choose Skin default in the selector to restore the default. Cancel keeps your choice. Get more opens the official repository and requires a separate install action.[CR]Movie genre and studio choices are saved only in this stage. Their artwork is unchanged. Weather selection works as before."

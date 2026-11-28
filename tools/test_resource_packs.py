@@ -78,7 +78,7 @@ class ResourcePackContracts(unittest.TestCase):
                 (None, "$INFO[Skin.String(" + prefix + ".path)]"),
             ])
 
-    def test_none_cancel_get_more_help_and_localized_english_fallback(self):
+    def test_skin_default_cancel_get_more_help_and_localized_english_fallback(self):
         po = (ROOT / "language/resource.language.en_gb/strings.po").read_text()
         ids = re.findall(r'msgctxt "#(\d+)"', po)
         self.assertEqual(len(ids), len(set(ids)))
@@ -89,9 +89,11 @@ class ResourcePackContracts(unittest.TestCase):
         self.assertEqual(entries["31504"], "Default: weather provider icons")
         self.assertEqual(entries["31505"], "Default: Movie Genre Icons - Transparent")
         self.assertEqual(entries["31506"], "Default: Studio Icons - White")
-        for phrase in ("None", "restore the default", "Cancel keeps", "official repository",
+        for phrase in ("Choose Skin default in the selector", "restore the default", "Cancel keeps", "official repository",
                        "separate install action", "saved only", "artwork is unchanged"):
             self.assertIn(phrase, entries["31507"])
+        self.assertNotIn("None", entries["31507"])
+        self.assertRegex(po, r'msgctxt "#31507"\nmsgid "([^"\n]+)"\nmsgstr "\1"')
         help_control = self.settings.find(".//control[@description='Resource selection help']")
         self.assertEqual(help_control.findtext("label"), "$LOCALIZE[31507]")
         self.assertEqual(help_control.findtext("visible"), "Integer.IsEqual(Window.Property(CurrentFocus),9010)")
@@ -152,7 +154,8 @@ class ResourcePackContracts(unittest.TestCase):
                 self.assertIn(token, doc)
         for token in ("`.name`, `.path`, `.ext` and `.multi`", "3.0.2", "0.0.34",
                       "permission-blocked", "does not change any", "Stage 11B",
-                      "pending", "Cancel", "Get more", "startswith(type)"):
+                      "pending", "Skin default", "15109", "Kodi 21.3", "entry 0",
+                      "Cancel", "Get more", "startswith(type)"):
             self.assertIn(token, doc)
 
 

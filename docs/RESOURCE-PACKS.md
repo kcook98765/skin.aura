@@ -43,7 +43,9 @@ and reset `.multi`. Subfolder packs set `.multi` and reset `.ext`.
 `info.xml` supplies `format` and `subfolders`, with `png` and `false` on failure.
 The three retained default packs declare `png` and `false`.
 
-**None restores default** by resetting `.name`, `.path`, `.ext` and `.multi`.
+**Skin default restores default** by resetting `.name`, `.path`, `.ext` and `.multi`.
+Selector entry 0 uses Kodi localized string `15109`, displayed as **Skin default**
+in Kodi 21.3 English, as confirmed by the owner's native screenshot, not **None**.
 Cancel returns a negative index and preserves all four values. Selecting
 **Get more** preserves them and opens
 `ActivateWindow(AddonBrowser, addons://repository.xbmc.org/kodi.resource.images/,return)`.
@@ -88,7 +90,7 @@ selector returning to the still-open Skin Settings row, without a second focus
 action racing the asynchronous script. No new window or runtime path is added.
 
 The native driver must exercise each row with keyboard and mouse, select a pack,
-reopen with saved values, Cancel, then None and confirm all four settings reset.
+reopen with saved values, Cancel, then Skin default and confirm all four settings reset.
 Verify the same row remains focused after each modal close, including a nameless
 legacy weather selection. Separately test Get more and Back from the repository.
 Verify provider-icon defaults and unchanged weather routes, startup/Home,
