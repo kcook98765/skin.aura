@@ -666,6 +666,7 @@
         <value>SW</value>
     </variable>
     <variable name="LibraryOverview_Status">
+        <value condition="String.IsEqual(Window.Property(Aura.Library.Status),restricted)">$LOCALIZE[31989]</value>
         <value condition="String.IsEqual(Window.Property(Aura.Library.Status),busy)">$LOCALIZE[31985] $INFO[Window.Property(Aura.Library.Progress)]</value>
         <value condition="String.IsEqual(Window.Property(Aura.Library.Status),partial)">$LOCALIZE[31986]</value>
         <value condition="String.IsEqual(Window.Property(Aura.Library.Status),ready)">$LOCALIZE[31987]</value>

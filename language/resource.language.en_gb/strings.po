@@ -2324,3 +2324,7 @@ msgstr "Local snapshot • Refresh after library or playback changes. No automat
 msgctxt "#31988"
 msgid "Snapshot interrupted or not started. Select Refresh counts."
 msgstr "Snapshot interrupted or not started. Select Refresh counts."
+
+msgctxt "#31989"
+msgid "Counts unavailable in a locked non-master session. Native library browsing remains available."
+msgstr "Counts unavailable in a locked non-master session. Native library browsing remains available."

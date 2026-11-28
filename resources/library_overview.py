@@ -24,11 +24,9 @@ METHODS = {
 }
 
 
-def rule(field, operator, value=None):
-    result = {"field": field, "operator": operator}
-    if value is not None:
-        result["value"] = value
-    return result
+def rule(field, operator, value=""):
+    # Kodi 21.3 List.Filter.Rule requires value even for boolean operators.
+    return {"field": field, "operator": operator, "value": value}
 
 
 def request(entity, metric):
@@ -57,6 +55,10 @@ def request(entity, metric):
         params["filter"] = filters[0] if len(filters) == 1 else {"and": filters}
     if entity == "Artists":
         params.update(albumartistsonly=True, allroles=False)
+    elif entity == "Albums":
+        params["includesingles"] = False
+    elif entity == "Songs":
+        params.update(includesingles=True, singlesonly=False)
     return {"jsonrpc": "2.0", "id": 1, "method": METHODS[entity], "params": params}
 
 
@@ -119,7 +121,7 @@ def collect(execute, active, progress):
     return snapshot, partial
 
 
-def run(window, execute, active):
+def run(window, execute, active, allowed=True):
     """Window-local busy guard; no persistent setting and no scheduled retry."""
     if not active() or window.getProperty(PREFIX + "Busy"):
         return
@@ -130,6 +132,11 @@ def run(window, execute, active):
             for metric in FIELDS:
                 window.setProperty(PREFIX + entity + "." + metric,
                                    "" if metric == "Percent" else UNAVAILABLE)
+        # Video SQL totals precede per-item source-lock checks. Never disclose
+        # those aggregates in a locked, non-master session.
+        if not allowed:
+            window.setProperty(PREFIX + "Status", "restricted")
+            return
         snapshot, partial = collect(
             execute, active, lambda value: window.setProperty(PREFIX + "Progress", value))
         if snapshot is None or not active():
@@ -150,4 +157,6 @@ if __name__ == "__main__":
     import xbmcgui
 
     run(xbmcgui.Window(WINDOW_ID), xbmc.executeJSONRPC,
-        lambda: xbmcgui.getCurrentWindowId() == WINDOW_ID)
+        lambda: xbmcgui.getCurrentWindowId() == WINDOW_ID,
+        allowed=not xbmc.getCondVisibility("System.HasLocks")
+        or xbmc.getCondVisibility("System.IsMaster"))
