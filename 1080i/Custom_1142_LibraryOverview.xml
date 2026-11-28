@@ -3,6 +3,7 @@
     <!-- No always=true: retain the originating statistic after library visits. -->
     <defaultcontrol>50</defaultcontrol>
     <onload>RunScript(special://skin/resources/library_overview.py)</onload>
+    <onload condition="Window.Previous(Custom_1143_LibraryMaintenance.xml)">SetFocus(73)</onload>
     <controls>
         <include>Global_Background</include>
         <control type="label">
@@ -91,32 +92,42 @@
             <label>$LOCALIZE[31983]</label>
         </control>
         <control type="button" id="70">
-            <left>1390</left><top>970</top><width>460</width><height>65</height>
+            <left>1510</left><top>970</top><width>340</width><height>65</height>
             <font>font_statusbar</font><label>$LOCALIZE[31984]</label>
-            <textcolor>main_fg_100</textcolor><focusedcolor>Selected</focusedcolor>
+            <textcolor>main_fg_100</textcolor>
             <texturefocus border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texturefocus>
             <texturenofocus border="5" colordiffuse="main_fg_12">common/box.png</texturenofocus>
             <!-- Dispatch is gated, not the control: focus stays stable while busy. -->
             <onclick condition="!String.IsEqual(Window.Property(Aura.Library.Busy),true)">RunScript(special://skin/resources/library_overview.py)</onclick>
-            <onleft>72</onleft><onright>71</onright><onup>50</onup><ondown>50</ondown>
+            <onleft>73</onleft><onright>71</onright><onup>50</onup><ondown>50</ondown>
         </control>
         <control type="button" id="71">
-            <left>70</left><top>970</top><width>460</width><height>65</height>
+            <left>70</left><top>970</top><width>280</width><height>65</height>
             <font>font_statusbar</font><label>$LOCALIZE[222]</label>
-            <textcolor>main_fg_100</textcolor><focusedcolor>Selected</focusedcolor>
+            <textcolor>main_fg_100</textcolor>
             <texturefocus border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texturefocus>
             <texturenofocus border="5" colordiffuse="main_fg_12">common/box.png</texturenofocus>
             <onclick>Action(Back)</onclick>
             <onleft>70</onleft><onright>72</onright><onup>50</onup><ondown>50</ondown>
         </control>
         <control type="button" id="72">
-            <left>730</left><top>970</top><width>570</width><height>65</height>
+            <left>380</left><top>970</top><width>560</width><height>65</height>
             <font>font_statusbar</font><label>$LOCALIZE[20387]</label>
-            <textcolor>main_fg_100</textcolor><focusedcolor>Selected</focusedcolor>
+            <textcolor>main_fg_100</textcolor>
             <texturefocus border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texturefocus>
             <texturenofocus border="5" colordiffuse="main_fg_12">common/box.png</texturenofocus>
             <onclick>ActivateWindow(Videos,videodb://recentlyaddedepisodes/,return)</onclick>
-            <onleft>71</onleft><onright>70</onright><onup>50</onup><ondown>50</ondown>
+            <onleft>71</onleft><onright>73</onright><onup>50</onup><ondown>50</ondown>
+        </control>
+        <!-- Deliberate separate entrance. Opening the overview never maintains a library. -->
+        <control type="button" id="73">
+            <left>1000</left><top>970</top><width>480</width><height>65</height>
+            <font>font_statusbar</font><label>$LOCALIZE[31990]</label>
+            <textcolor>main_fg_100</textcolor>
+            <texturefocus border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texturefocus>
+            <texturenofocus border="5" colordiffuse="main_fg_12">common/box.png</texturenofocus>
+            <onclick>ActivateWindow(1143)</onclick>
+            <onleft>72</onleft><onright>70</onright><onup>50</onup><ondown>50</ondown>
         </control>
     </controls>
 </window>

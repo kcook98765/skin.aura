@@ -1,4 +1,4 @@
-"""Stage 10A contracts, not a Kodi UI, SQL engine or native fixture test.
+"""Stage 10A/10B contracts, not a Kodi UI, SQL engine or native fixture test.
 
 Run: python3 -B -m unittest discover -s tools -p 'test_library_overview.py' -v
 Only stdlib and the pure adapter are executed. No Kodi/provider imports, network,
@@ -17,6 +17,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 ADAPTER = ROOT / "resources/library_overview.py"
 WINDOW = ROOT / "1080i/Custom_1142_LibraryOverview.xml"
+MAINTENANCE = ROOT / "1080i/Custom_1143_LibraryMaintenance.xml"
 SPEC = importlib.util.spec_from_file_location("aura_library_overview", ADAPTER)
 overview = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(overview)
@@ -259,7 +260,9 @@ class SourceBindings(unittest.TestCase):
         self.assertEqual(self.window.find("defaultcontrol").attrib, {})
         self.assertEqual(self.window.findtext("defaultcontrol"), "50")
         action = "RunScript(special://skin/resources/library_overview.py)"
-        self.assertEqual([n.text for n in self.window.findall("onload")], [action])
+        self.assertEqual([n.text for n in self.window.findall("onload")], [action, "SetFocus(73)"])
+        self.assertEqual(self.window.findall("onload")[1].attrib,
+                         {"condition": "Window.Previous(Custom_1143_LibraryMaintenance.xml)"})
         refresh = self.control(70).find("onclick")
         self.assertEqual(refresh.text, action)
         self.assertEqual(refresh.get("condition"), "!String.IsEqual(Window.Property(Aura.Library.Busy),true)")
@@ -319,7 +322,7 @@ class SourceBindings(unittest.TestCase):
 
     def test_focus_graph_closed_mouse_controls_and_1080i_bounds(self):
         controls = {n.get("id"): n for n in self.window.findall(".//control[@id]")}
-        self.assertEqual(set(controls), {"50", "70", "71", "72"})
+        self.assertEqual(set(controls), {"50", "70", "71", "72", "73"})
         for control in controls.values():
             self.assertIsNone(control.find("visible"))
             for direction in ("onleft", "onright", "onup", "ondown"):
@@ -345,6 +348,7 @@ class SourceBindings(unittest.TestCase):
         pin = (ROOT / "tools/runtime-files.txt").read_text().splitlines()
         self.assertNotIn("resources/library_overview.py", pin)
         self.assertNotIn("1080i/Custom_1142_LibraryOverview.xml", pin)
+        self.assertNotIn("1080i/Custom_1143_LibraryMaintenance.xml", pin)
 
     def test_new_labels_have_english_fallback_and_no_duplicate_ids(self):
         po = (ROOT / "language/resource.language.en_gb/strings.po").read_text()
@@ -354,6 +358,130 @@ class SourceBindings(unittest.TestCase):
             self.assertRegex(po, r'msgctxt "#%s"\nmsgid "[^"\n]+"\nmsgstr "[^"\n]+"' % number)
         labels = ET.tostring(self.window, encoding="unicode")
         self.assertIn("$LOCALIZE[31983]", labels)
+
+
+class MaintenanceBindings(unittest.TestCase):
+    """Exact authored actions only. These checks do not emulate Kodi dispatch."""
+
+    GUARD = "!Library.IsScanning + [!System.HasLocks | System.IsMaster]"
+    ACTIONS = {
+        "10": "UpdateLibrary(video)",
+        "20": "UpdateLibrary(music)",
+        "11": "ActivateWindow(MediaSettings,source.videos)",
+        "21": "ActivateWindow(MediaSettings,source.music)",
+        "12": "ActivateWindow(MediaSettings,videolibrary.cleanup)",
+        "22": "ActivateWindow(MediaSettings,musiclibrary.cleanup)",
+        "30": "ActivateWindow(MediaSettings,library)",
+        "80": "Action(Back)",
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        cls.window = ET.parse(MAINTENANCE).getroot()
+        cls.controls = {n.get("id"): n for n in cls.window.findall(".//control[@id]")}
+
+    def test_deliberate_separate_entry_and_read_only_overview_open(self):
+        window = ET.parse(WINDOW).getroot()
+        entry = window.find(".//control[@id='73']")
+        self.assertEqual(entry.findtext("label"), "$LOCALIZE[31990]")
+        self.assertEqual([n.text for n in entry.findall("onclick")], ["ActivateWindow(1143)"])
+        self.assertIsNone(entry.find("enable"))
+        self.assertEqual(self.window.attrib, {"id": "1143"})
+        self.assertEqual(self.window.findtext("defaultcontrol"), "80")
+        self.assertEqual(self.window.find("defaultcontrol").attrib, {})
+        self.assertEqual([n.text for n in window.findall("onload")], [
+            "RunScript(special://skin/resources/library_overview.py)", "SetFocus(73)"])
+        self.assertEqual(window.findall("onload")[1].get("condition"),
+                         "Window.Previous(Custom_1143_LibraryMaintenance.xml)")
+        # Only entry 73 can launch maintenance. Counts and browse rows stay read-only.
+        self.assertEqual([n.text for n in window.iter() if n.text and "1143)" in n.text],
+                         ["ActivateWindow(1143)"])
+
+    def test_exact_action_allowlist_and_no_extra_dispatch(self):
+        self.assertEqual(set(self.controls), set(self.ACTIONS))
+        for number, action in self.ACTIONS.items():
+            self.assertEqual([n.text for n in self.controls[number].findall("onclick")], [action])
+        self.assertEqual(len(self.window.findall(".//onclick")), len(self.ACTIONS))
+        # No lifecycle, focus-triggered, script, plugin or additional action surfaces.
+        action_tags = {"onclick", "onleft", "onright", "onup", "ondown"}
+        self.assertTrue(all(n.tag in action_tags for n in self.window.iter()
+                            if n.tag.startswith("on")))
+
+    def test_scan_and_lock_guards_on_enable_and_dispatch_for_every_entrance(self):
+        for number in set(self.ACTIONS) - {"80"}:
+            with self.subTest(control=number):
+                control = self.controls[number]
+                self.assertEqual([n.text for n in control.findall("enable")], [self.GUARD])
+                self.assertEqual(control.find("onclick").attrib, {"condition": self.GUARD})
+        # Escape must remain available during scans and in restricted sessions.
+        self.assertIsNone(self.controls["80"].find("enable"))
+        self.assertEqual(self.controls["80"].find("onclick").attrib, {})
+
+    def test_clean_only_navigates_to_native_settings_without_select_or_level_change(self):
+        for number, setting in (("12", "videolibrary.cleanup"), ("22", "musiclibrary.cleanup")):
+            self.assertEqual([n.text for n in self.controls[number].findall("onclick")],
+                             ["ActivateWindow(MediaSettings,%s)" % setting])
+        xml = ET.tostring(self.window, encoding="unicode").lower()
+        self.assertNotRegex(xml, r"\b(?:video|audio)library\.clean\b")
+        for token in ("cleanlibrary(",
+                      "executejsonrpc", "action(select)", "sendclick", "settingslevel",
+                      "setsetting", "skin.set", "runscript(", "runplugin(", "alarmclock(",
+                      "container.refresh", "playmedia(", "stoplibrary", "cancel"):
+            self.assertNotIn(token, xml)
+
+    def test_operation_state_uses_native_queue_bools_not_progress_or_success(self):
+        labels = {n.findtext("label"): n.findtext("visible")
+                  for n in self.window.findall(".//control[@type='label']")}
+        self.assertEqual(labels["$LOCALIZE[31996]"], "Library.IsScanningVideo")
+        self.assertEqual(labels["$LOCALIZE[31997]"], "Library.IsScanningMusic")
+        self.assertEqual(labels["$LOCALIZE[31998]"], "!Library.IsScanning")
+        self.assertEqual(labels["$LOCALIZE[31999]"], "System.HasLocks + !System.IsMaster")
+        xml = ET.tostring(self.window, encoding="unicode").lower()
+        for token in ("progress", "success", "percent", "window.property", "setproperty"):
+            self.assertNotIn(token, xml)
+
+    def test_focus_graph_back_escape_and_bounded_static_layout(self):
+        for control in self.controls.values():
+            self.assertEqual(control.get("type"), "button")
+            self.assertIsNone(control.find("visible"))
+            for direction in ("onleft", "onright", "onup", "ondown"):
+                self.assertIn(control.findtext(direction), self.controls)
+        # A disabled grid must not trap focus or hide the explicit Back escape.
+        self.assertIsNone(self.controls["80"].find("visible"))
+        for control in self.window.findall(".//control"):
+            x, y = int(control.findtext("left")), int(control.findtext("top"))
+            w, h = int(control.findtext("width")), int(control.findtext("height"))
+            self.assertGreaterEqual(min(x, y), 0)
+            self.assertLessEqual(x + w, 1920)
+            self.assertLessEqual(y + h, 1080)
+
+    def test_aura_defaults_supply_selected_focus_and_existing_contrast_is_preserved(self):
+        defaults = ET.parse(ROOT / "1080i/Defaults.xml").getroot()
+        self.assertEqual(defaults.findtext("default[@type='button']/focusedcolor"), "Selected")
+        for window in (ET.parse(WINDOW).getroot(), self.window):
+            for control in window.findall(".//control[@type='button']"):
+                self.assertIsNone(control.find("focusedcolor"))
+                self.assertEqual(control.findtext("textcolor"), "main_fg_100")
+                self.assertEqual(control.find("texturefocus").get("colordiffuse"), "$VAR[ColorHighlight]")
+
+    def test_localized_safety_text_and_no_untranslated_or_success_claims(self):
+        po = (ROOT / "language/resource.language.en_gb/strings.po").read_text()
+        entries = dict(re.findall(r'msgctxt "#(\d+)"\nmsgid "([^"\n]+)"\nmsgstr "[^"\n]+"', po))
+        for number in range(31990, 32000):
+            self.assertIn(str(number), entries)
+            self.assertNotIn(";", entries[str(number)])
+        help_text = entries["31995"]
+        for phrase in ("Select Clean library there and confirm", "Advanced or Expert",
+                       "only the Library category may be focused", "does not change the settings level",
+                       "refresh counts after operations"):
+            self.assertIn(phrase, help_text)
+        self.assertIn("Open settings", entries["31993"])
+        self.assertIn("Open settings", entries["31994"])
+        for number in ("31996", "31997"):
+            self.assertIn("operation active", entries[number])
+            self.assertIn("updating or cleaning", entries[number])
+        for node in self.window.findall(".//label"):
+            self.assertRegex(node.text, r'^\$LOCALIZE\[\d+\]( • \$LOCALIZE\[\d+\])?$')
 
 
 if __name__ == "__main__":

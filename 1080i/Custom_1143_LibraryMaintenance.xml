@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window id="1143">
+    <!-- Retain the originating control on native settings return. No automatic actions. -->
+    <defaultcontrol>80</defaultcontrol>
+    <controls>
+        <include>Global_Background</include>
+        <control type="label">
+            <left>70</left><top>60</top><width>1780</width><height>70</height>
+            <font>font_button</font><textcolor>main_fg_100</textcolor>
+            <label>$LOCALIZE[31990]</label>
+        </control>
+        <!-- Queue booleans include cleaning. They do not establish phase or success. -->
+        <control type="label">
+            <left>70</left><top>145</top><width>1780</width><height>45</height>
+            <font>font_statusbar</font><textcolor>main_fg_70</textcolor>
+            <label>$LOCALIZE[31996]</label><visible>Library.IsScanningVideo</visible>
+        </control>
+        <control type="label">
+            <left>70</left><top>190</top><width>1780</width><height>45</height>
+            <font>font_statusbar</font><textcolor>main_fg_70</textcolor>
+            <label>$LOCALIZE[31997]</label><visible>Library.IsScanningMusic</visible>
+        </control>
+        <control type="label">
+            <left>70</left><top>145</top><width>1780</width><height>45</height>
+            <font>font_statusbar</font><textcolor>main_fg_70</textcolor>
+            <label>$LOCALIZE[31998]</label><visible>!Library.IsScanning</visible>
+        </control>
+        <control type="label">
+            <left>70</left><top>245</top><width>1780</width><height>45</height>
+            <font>font_statusbar</font><textcolor>main_fg_100</textcolor>
+            <label>$LOCALIZE[31999]</label><visible>System.HasLocks + !System.IsMaster</visible>
+        </control>
+        <!-- Both enable and dispatch are guarded because UpdateLibrary can toggle-stop. -->
+        <control type="button" id="10">
+            <left>70</left><top>320</top><width>860</width><height>70</height>
+            <font>font_statusbar</font><textcolor>main_fg_100</textcolor><label>$LOCALIZE[31991]</label>
+            <texturefocus border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texturefocus>
+            <texturenofocus border="5" colordiffuse="main_fg_12">common/box.png</texturenofocus>
+            <enable>!Library.IsScanning + [!System.HasLocks | System.IsMaster]</enable>
+            <onclick condition="!Library.IsScanning + [!System.HasLocks | System.IsMaster]">UpdateLibrary(video)</onclick>
+            <onleft>20</onleft><onright>20</onright><onup>80</onup><ondown>11</ondown>
+        </control>
+        <control type="button" id="20">
+            <left>990</left><top>320</top><width>860</width><height>70</height>
+            <font>font_statusbar</font><textcolor>main_fg_100</textcolor><label>$LOCALIZE[31992]</label>
+            <texturefocus border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texturefocus>
+            <texturenofocus border="5" colordiffuse="main_fg_12">common/box.png</texturenofocus>
+            <enable>!Library.IsScanning + [!System.HasLocks | System.IsMaster]</enable>
+            <onclick condition="!Library.IsScanning + [!System.HasLocks | System.IsMaster]">UpdateLibrary(music)</onclick>
+            <onleft>10</onleft><onright>10</onright><onup>80</onup><ondown>21</ondown>
+        </control>
+        <control type="button" id="11">
+            <left>70</left><top>420</top><width>860</width><height>70</height>
+            <font>font_statusbar</font><textcolor>main_fg_100</textcolor><label>$LOCALIZE[14242]</label>
+            <texturefocus border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texturefocus>
+            <texturenofocus border="5" colordiffuse="main_fg_12">common/box.png</texturenofocus>
+            <enable>!Library.IsScanning + [!System.HasLocks | System.IsMaster]</enable>
+            <onclick condition="!Library.IsScanning + [!System.HasLocks | System.IsMaster]">ActivateWindow(MediaSettings,source.videos)</onclick>
+            <onleft>21</onleft><onright>21</onright><onup>10</onup><ondown>12</ondown>
+        </control>
+        <control type="button" id="21">
+            <left>990</left><top>420</top><width>860</width><height>70</height>
+            <font>font_statusbar</font><textcolor>main_fg_100</textcolor><label>$LOCALIZE[14243]</label>
+            <texturefocus border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texturefocus>
+            <texturenofocus border="5" colordiffuse="main_fg_12">common/box.png</texturenofocus>
+            <enable>!Library.IsScanning + [!System.HasLocks | System.IsMaster]</enable>
+            <onclick condition="!Library.IsScanning + [!System.HasLocks | System.IsMaster]">ActivateWindow(MediaSettings,source.music)</onclick>
+            <onleft>11</onleft><onright>11</onright><onup>20</onup><ondown>22</ondown>
+        </control>
+        <!-- Focus settings only. The owner must select native Clean and confirm there. -->
+        <control type="button" id="12">
+            <left>70</left><top>520</top><width>860</width><height>70</height>
+            <font>font_statusbar</font><textcolor>main_fg_100</textcolor><label>$LOCALIZE[31993]</label>
+            <texturefocus border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texturefocus>
+            <texturenofocus border="5" colordiffuse="main_fg_12">common/box.png</texturenofocus>
+            <enable>!Library.IsScanning + [!System.HasLocks | System.IsMaster]</enable>
+            <onclick condition="!Library.IsScanning + [!System.HasLocks | System.IsMaster]">ActivateWindow(MediaSettings,videolibrary.cleanup)</onclick>
+            <onleft>22</onleft><onright>22</onright><onup>11</onup><ondown>30</ondown>
+        </control>
+        <control type="button" id="22">
+            <left>990</left><top>520</top><width>860</width><height>70</height>
+            <font>font_statusbar</font><textcolor>main_fg_100</textcolor><label>$LOCALIZE[31994]</label>
+            <texturefocus border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texturefocus>
+            <texturenofocus border="5" colordiffuse="main_fg_12">common/box.png</texturenofocus>
+            <enable>!Library.IsScanning + [!System.HasLocks | System.IsMaster]</enable>
+            <onclick condition="!Library.IsScanning + [!System.HasLocks | System.IsMaster]">ActivateWindow(MediaSettings,musiclibrary.cleanup)</onclick>
+            <onleft>12</onleft><onright>12</onright><onup>21</onup><ondown>30</ondown>
+        </control>
+        <control type="button" id="30">
+            <left>70</left><top>620</top><width>1780</width><height>70</height>
+            <font>font_statusbar</font><textcolor>main_fg_100</textcolor><label>$LOCALIZE[14202] • $LOCALIZE[10004]</label>
+            <texturefocus border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texturefocus>
+            <texturenofocus border="5" colordiffuse="main_fg_12">common/box.png</texturenofocus>
+            <enable>!Library.IsScanning + [!System.HasLocks | System.IsMaster]</enable>
+            <onclick condition="!Library.IsScanning + [!System.HasLocks | System.IsMaster]">ActivateWindow(MediaSettings,library)</onclick>
+            <onleft>80</onleft><onright>80</onright><onup>12</onup><ondown>80</ondown>
+        </control>
+        <control type="textbox">
+            <left>70</left><top>725</top><width>1780</width><height>200</height>
+            <font>font_statusbar</font><textcolor>main_fg_70</textcolor>
+            <label>$LOCALIZE[31995]</label>
+        </control>
+        <control type="button" id="80">
+            <left>70</left><top>970</top><width>460</width><height>65</height>
+            <font>font_statusbar</font><textcolor>main_fg_100</textcolor><label>$LOCALIZE[222]</label>
+            <texturefocus border="5" colordiffuse="$VAR[ColorHighlight]">common/box.png</texturefocus>
+            <texturenofocus border="5" colordiffuse="main_fg_12">common/box.png</texturenofocus>
+            <onclick>Action(Back)</onclick>
+            <onleft>30</onleft><onright>30</onright><onup>30</onup><ondown>10</ondown>
+        </control>
+    </controls>
+</window>

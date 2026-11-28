@@ -2302,8 +2302,8 @@ msgid "Album artists"
 msgstr "Album artists"
 
 msgctxt "#31983"
-msgid "— means unavailable or unsupported; 0 means empty. In progress can overlap watched/unwatched. Select a row to browse its native library (except Album artists). Native display filters, including empty-series visibility, still apply."
-msgstr "— means unavailable or unsupported; 0 means empty. In progress can overlap watched/unwatched. Select a row to browse its native library (except Album artists). Native display filters, including empty-series visibility, still apply."
+msgid "— means unavailable or unsupported. 0 means empty. In progress can overlap watched/unwatched. Select a row to browse its native library (except Album artists). Native display filters, including empty-series visibility, still apply."
+msgstr "— means unavailable or unsupported. 0 means empty. In progress can overlap watched/unwatched. Select a row to browse its native library (except Album artists). Native display filters, including empty-series visibility, still apply."
 
 msgctxt "#31984"
 msgid "Refresh counts"
@@ -2328,3 +2328,44 @@ msgstr "Snapshot interrupted or not started. Select Refresh counts."
 msgctxt "#31989"
 msgid "Counts unavailable in a locked non-master session. Native library browsing remains available."
 msgstr "Counts unavailable in a locked non-master session. Native library browsing remains available."
+
+#: /1080i/Custom_1143_LibraryMaintenance.xml
+msgctxt "#31990"
+msgid "Library maintenance"
+msgstr "Library maintenance"
+
+msgctxt "#31991"
+msgid "Update video library"
+msgstr "Update video library"
+
+msgctxt "#31992"
+msgid "Update music library"
+msgstr "Update music library"
+
+msgctxt "#31993"
+msgid "Clean video library… Open settings"
+msgstr "Clean video library… Open settings"
+
+msgctxt "#31994"
+msgid "Clean music library… Open settings"
+msgstr "Clean music library… Open settings"
+
+msgctxt "#31995"
+msgid "Clean opens Kodi settings. Select Clean library there and confirm to remove unavailable items. Clean is visible at Advanced or Expert level. At lower levels only the Library category may be focused. This page does not change the settings level.[CR]Actions are unavailable during a library operation or in a locked non-master session. Return to the overview and refresh counts after operations."
+msgstr "Clean opens Kodi settings. Select Clean library there and confirm to remove unavailable items. Clean is visible at Advanced or Expert level. At lower levels only the Library category may be focused. This page does not change the settings level.[CR]Actions are unavailable during a library operation or in a locked non-master session. Return to the overview and refresh counts after operations."
+
+msgctxt "#31996"
+msgid "Video library operation active. Kodi may be updating or cleaning."
+msgstr "Video library operation active. Kodi may be updating or cleaning."
+
+msgctxt "#31997"
+msgid "Music library operation active. Kodi may be updating or cleaning."
+msgstr "Music library operation active. Kodi may be updating or cleaning."
+
+msgctxt "#31998"
+msgid "No library operation reported active."
+msgstr "No library operation reported active."
+
+msgctxt "#31999"
+msgid "Maintenance unavailable in a locked non-master session."
+msgstr "Maintenance unavailable in a locked non-master session."
