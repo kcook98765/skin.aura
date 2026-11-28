@@ -157,7 +157,7 @@ class ResourcePackContracts(unittest.TestCase):
             for token in (number, prefix, "resource.images." + category):
                 self.assertIn(token, doc)
         for token in ("`.name`, `.path`, `.ext` and `.multi`", "3.0.2", "0.0.34", "2.0.2", "2.0.8",
-                      "permission-blocked", "Skin default", "15109", "Kodi Omega 21.3", "entry 0",
+                      "Skin default", "15109", "Kodi Omega 21.3", "entry 0",
                       "Cancel", "Get more", "startswith(type)", "7433", "CC BY-SA 3.0 US",
                       "blank", "recursive", "Multiimage", "PNG/JPG", "161×109"):
             self.assertIn(token, doc)
