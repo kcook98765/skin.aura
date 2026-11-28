@@ -152,8 +152,8 @@ msgstr "Customise power menu"
 
 #: /1080i/SkinSettings.xml
 msgctxt "#31028"
-msgid "Reset skin settings to defaults (WARNING: This will reset your home menu to skin defaults)"
-msgstr "Reset skin settings to defaults (WARNING: This will reset your home menu to skin defaults)"
+msgid "Factory reset Aura and home menu (destructive)"
+msgstr "Factory reset Aura and home menu (destructive)"
 
 #: /1080i/script-nextup-notification-PostPlayInfo.xml
 msgctxt "#31029"
@@ -167,8 +167,8 @@ msgstr "Backup / Restore"
 
 #: /1080i/SkinSettings.xml
 msgctxt "#31031"
-msgid "Backup skin settings"
-msgstr "Backup skin settings"
+msgid "Run manual backup now"
+msgstr "Run manual backup now"
 
 #: /1080i/SkinSettings.xml
 msgctxt "#31032"
@@ -182,8 +182,8 @@ msgstr "Audio Settings"
 
 #: /1080i/SkinSettings.xml
 msgctxt "#31034"
-msgid "Change backup and restore path"
-msgstr "Change backup and restore path"
+msgid "Configure Backup destination and contents"
+msgstr "Configure Backup destination and contents"
 
 #: /1080i/Includes_Labels.xml
 msgctxt "#31035"
@@ -332,8 +332,8 @@ msgstr "Change the items displayed in the power menu."
 
 #: /1080i/Includes_Labels.xml
 msgctxt "#31064"
-msgid "Backup your skin settings and home menu shortcuts to a zip file. Useful to migrate settings to a new setup."
-msgstr "Backup your skin settings and home menu shortcuts to a zip file. Useful to migrate settings to a new setup."
+msgid "Run Backup now using its saved destination and selected contents. Configure Backup first. Folder or ZIP output follows Backup settings."
+msgstr "Run Backup now using its saved destination and selected contents. Configure Backup first. Folder or ZIP output follows Backup settings."
 
 #: /1080i/Includes_Labels.xml
 msgctxt "#31065"
@@ -342,8 +342,8 @@ msgstr "Restore your skin settings$COMMA shortcuts$COMMA and widgets from a back
 
 #: /1080i/Includes_Labels.xml
 msgctxt "#31066"
-msgid "Change the location where skin backup files are saved."
-msgstr "Change the location where skin backup files are saved."
+msgid "Open Backup settings to choose a private destination and file selection. Existing preferences and scheduling are not changed by Aura."
+msgstr "Open Backup settings to choose a private destination and file selection. Existing preferences and scheduling are not changed by Aura."
 
 #: /1080i/Includes_Labels.xml
 msgctxt "#31067"
@@ -1986,8 +1986,8 @@ msgid "Scores use stored library ratings first. Optional online scores depend on
 msgstr "Scores use stored library ratings first. Optional online scores depend on provider coverage. Rotten Tomatoes displays Tomatometer and audience percentages, not the former critic-average metric."
 
 msgctxt "#31910"
-msgid "Configure Backup destination and enable Add-on Data before backing up; include custom asset folders. Old Skin Helper archives are not supported."
-msgstr "Configure Backup destination and enable Add-on Data before backing up; include custom asset folders. Old Skin Helper archives are not supported."
+msgid "Configure a private destination first.[CR]Choose Advanced sets for Aura and Skin Shortcuts, or broad Add-on Data in Simple mode. Include custom asset folders.[CR]Archives include Kodi settings metadata even with narrow file sets. Keep backups private.[CR]Old Skin Helper archives are not supported."
+msgstr "Configure a private destination first.[CR]Choose Advanced sets for Aura and Skin Shortcuts, or broad Add-on Data in Simple mode. Include custom asset folders.[CR]Archives include Kodi settings metadata even with narrow file sets. Keep backups private.[CR]Old Skin Helper archives are not supported."
 
 msgctxt "#31905"
 msgid "Rotten Tomatoes (Tomatometer / audience)"
@@ -2402,3 +2402,8 @@ msgstr "Default: Studio Icons - White"
 msgctxt "#31507"
 msgid "Choose an installed icon pack. Skin default restores the default. Cancel keeps your choice. Get more opens the official repository for optional installation.[CR]Movie genre packs apply to native movie-genre rows only. Genre and studio packs must contain flat PNG or JPG images."
 msgstr "Choose an installed icon pack. Skin default restores the default. Cancel keeps your choice. Get more opens the official repository for optional installation.[CR]Movie genre packs apply to native movie-genre rows only. Genre and studio packs must contain flat PNG or JPG images."
+
+#: /1080i/SkinSettings.xml
+msgctxt "#31508"
+msgid "Destructive action - not a backup or restore"
+msgstr "Destructive action - not a backup or restore"

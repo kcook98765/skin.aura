@@ -1025,6 +1025,14 @@
                         <!-- ================ -->
                         <!-- Backup / Restore -->
                         <!-- ================ -->
+                        <!-- Configure first; retain native grouplist navigation and action IDs. -->
+                        <control type="button" id="9903" description="Backup Restore Settings">
+                            <visible>Integer.IsEqual(Window.Property(CurrentFocus),9009)</visible>
+                            <include>Defs_Settings_Button</include>
+                            <label>$LOCALIZE[31034]</label>
+                            <onclick condition="System.AddonIsEnabled(script.xbmcbackup)">Addon.OpenSettings(script.xbmcbackup)</onclick>
+                            <onclick condition="!System.HasAddon(script.xbmcbackup)">InstallAddon(script.xbmcbackup)</onclick>
+                        </control>
                         <control type="button" id="9901" description="Backup">
                             <visible>Integer.IsEqual(Window.Property(CurrentFocus),9009)</visible>
                             <include>Defs_Settings_Button</include>
@@ -1040,21 +1048,23 @@
                             <enable>System.AddonIsEnabled(script.xbmcbackup)</enable>
                             <onclick>RunScript(script.xbmcbackup,mode=restore)</onclick>
                         </control>
-                        <control type="button" id="9903" description="Backup Restore Settings">
-                            <visible>Integer.IsEqual(Window.Property(CurrentFocus),9009)</visible>
-                            <include>Defs_Settings_Button</include>
-                            <label>$LOCALIZE[31034]</label>
-                            <onclick condition="System.AddonIsEnabled(script.xbmcbackup)">Addon.OpenSettings(script.xbmcbackup)</onclick>
-                            <onclick condition="!System.HasAddon(script.xbmcbackup)">InstallAddon(script.xbmcbackup)</onclick>
-                        </control>
                         <control type="textbox" id="9905" description="Backup setup and archive notice">
                             <visible>Integer.IsEqual(Window.Property(CurrentFocus),9009)</visible>
                             <left>view_pad</left>
                             <right>view_pad</right>
-                            <height>120</height>
+                            <height>240</height>
                             <font>font_tiny</font>
                             <textcolor>main_fg_70</textcolor>
                             <label>$LOCALIZE[31910]</label>
+                        </control>
+                        <control type="label" description="Destructive reset separator">
+                            <visible>Integer.IsEqual(Window.Property(CurrentFocus),9009)</visible>
+                            <left>view_pad</left>
+                            <right>view_pad</right>
+                            <height>64</height>
+                            <font>font_button</font>
+                            <textcolor>main_fg_70</textcolor>
+                            <label>$LOCALIZE[31508]</label>
                         </control>
                         <control type="button" id="9904" description="Reset">
                             <visible>Integer.IsEqual(Window.Property(CurrentFocus),9009)</visible>
