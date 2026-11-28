@@ -190,7 +190,7 @@ class ResourcePackContracts(unittest.TestCase):
             for path in ("resource://pack.id/", "resource://pack.id", "/local/icons/", "/local/icons"):
                 data = {"Skin.String(" + prefix + ".path)": path}
                 self.assertEqual(self.render("$VAR[" + path_var + "]", data), path.rstrip("/") + "/")
-        genre = {"ListItem.FolderPath": "videodb://movies/genres/1/", "ListItem.Label": "Action",
+        genre = {"ListItem.FolderPath": "videodb://movies/genres/1/", "ListItem.Label": "Action", "ListItem.IsFolder": True,
                  "System.HasAddon(resource.images.moviegenreicons.transparent)": True}
         self.assertEqual(self.render("$VAR[Aura_GenreIcon]", genre),
                          "resource://resource.images.moviegenreicons.transparent/Action.png")
@@ -207,7 +207,8 @@ class ResourcePackContracts(unittest.TestCase):
         for extra in ({"Skin.String(aura.resource.moviegenres.ext)": ".gif"},
                       {"Skin.String(aura.resource.moviegenres.ext)": ""},
                       {"Skin.HasSetting(aura.resource.moviegenres.multi)": True},
-                      {"ListItem.IsParentFolder": True}):
+                      {"ListItem.IsParentFolder": True}, {"ListItem.IsFolder": False},
+                      {"ListItem.DBType": "movie"}, {"ListItem.DBType": "actor"}):
             self.assertFalse(self.condition("$EXP[Aura.GenreSelected]", dict(selected, **extra)))
 
     def test_weather_legacy_ext_multi_and_provider_fallbacks(self):
@@ -242,7 +243,7 @@ class ResourcePackContracts(unittest.TestCase):
             self.assertIsNone(multi.find("imagepath").get("fallback"))
 
     def test_entire_studio_name_default_generic_and_info_contracts(self):
-        sample = {"ListItem.FolderPath": "videodb://movies/studios/1/", "ListItem.Label": "20th Century Fox",
+        sample = {"ListItem.FolderPath": "videodb://movies/studios/1/", "ListItem.Label": "20th Century Fox", "ListItem.IsFolder": True,
                   "ListItem.Studio": "A / B", "Skin.String(aura.resource.studios.path)": "resource://studio.pack/",
                   "Skin.String(aura.resource.studios.ext)": ".png"}
         self.assertEqual(self.render("$VAR[Aura_StudioIcon]", sample), "resource://studio.pack/20th Century Fox.png")

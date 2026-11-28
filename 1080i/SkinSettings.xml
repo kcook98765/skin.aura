@@ -155,7 +155,7 @@
                         <control type="togglebutton" id="9010" description="Resource packs">
                             <onfocus>SetProperty(CurrentFocus,$NUMBER[9010])</onfocus>
                             <onright>9051</onright>
-                            <usealttexture>![Control.HasFocus(3901) | Control.HasFocus(3902) | Control.HasFocus(3903) | Control.HasFocus(300)] + !Control.HasFocus(302) + Integer.IsEqual(Window.Property(CurrentFocus),9010)</usealttexture>
+                            <usealttexture>[Control.HasFocus(9010) | ControlGroup(9999).HasFocus()] + Integer.IsEqual(Window.Property(CurrentFocus),9010)</usealttexture>
                             <alttexturenofocus colordiffuse="$VAR[Defs_Settings_ColorHighlight]">common/gradient-diffuse-horizontal.png</alttexturenofocus>
                             <width>450</width>
                             <include>Defs_Settings_Button</include>
@@ -214,7 +214,6 @@
                             <height>280</height>
                             <left>view_pad</left>
                             <right>view_pad</right>
-                            <font>font_small</font>
                             <textcolor>main_fg_70</textcolor>
                             <label>$LOCALIZE[31507]</label>
                         </control>

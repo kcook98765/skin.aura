@@ -9,7 +9,7 @@ Left returns to the category. Mouse uses the same buttons. The category order,
 IDs and existing left-menu navigation are unchanged. The left list now reserves
 80px for the footer, like the right list, instead of drawing the last category
 under the status label. The nine-position highlight covers the nine visible
-80px rows in the 720px viewport. No extra settings controls were introduced.
+80px rows in the 720px viewport by design. No extra settings controls were introduced.
 Native scrolling/highlight acceptance remains for Codex to record below.
 
 | Row | Saved prefix | Selector type |
@@ -78,7 +78,9 @@ name, `resources/`, or a URL-encoded/sluggified label to a selector root.
 Native genre qualification uses `videodb://movies/genres/` on the row's
 `ListItem.FolderPath`, or a matching native genres container. Studio qualification
 uses native `videodb://movies/studios/` or `videodb://tvshows/studios/` rows or
-matching studio containers. Arbitrary plugin labels never opt into these new
+matching studio containers. Both require non-parent folders and either an empty
+DBType or the corresponding `genre`/`studio` DBType, never movie/actor records.
+Arbitrary plugin labels never opt into these new
 row packs. TV genres, music genres and general library posters/portraits retain
 their existing behavior, even when legacy paths mention `Genres`.
 
@@ -122,9 +124,11 @@ Pinned local Kodi 21.3 source evidence is in the private Stage 11 report's
 fallback on `FailedToAlloc()`. This is C++ behavior inspection, not merely XML
 parse success. `ResourceFile.cpp:35–60` checks resource protocol, enabled add-on
 and permissions. `ImageResource.cpp:36–69` permits PNG/JPG case-insensitively
-and resolves `Textures.xbt`. XBTF reader lookup lowercases texture keys, so
-ordinary title case maps to archive keys, but Aura does not rewrite resource
-scheme/add-on IDs or promise case-insensitive loose-file lookup on Linux.
+and resolves `Textures.xbt`. The retained XBTF indexes contain lowercase keys,
+while `XBTF.cpp:202–209` itself uses exact map lookup. Title-case lookup through
+the complete xbt VFS/texture-bundle route still needs native qualification, not
+an unsupported claim that XBTFReader lowercases every request. Aura does not
+rewrite resource scheme/add-on IDs or promise case-insensitive loose-file lookup on Linux.
 Keep canonical selector `resource://` IDs and correct loose-file names/permissions.
 
 ## Official alternatives and attribution
