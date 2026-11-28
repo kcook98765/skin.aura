@@ -4,6 +4,10 @@
     <expression name="Aura.Backup.Context">System.AddonIsEnabled(script.xbmcbackup) + Integer.IsEqual(Window.Property(CurrentFocus),9009)</expression>
     <expression name="Aura.Backup.Destination">[Integer.IsEqual(Addon.SettingInt(script.xbmcbackup,remote_selection),0) + !String.IsEmpty(Addon.SettingStr(script.xbmcbackup,remote_path))] | [Integer.IsEqual(Addon.SettingInt(script.xbmcbackup,remote_selection),1) + !String.IsEmpty(Addon.SettingStr(script.xbmcbackup,remote_path_2))] | Integer.IsEqual(Addon.SettingInt(script.xbmcbackup,remote_selection),2)</expression>
     <expression name="Aura.Backup.Preparing">$EXP[Aura.Backup.Context] + String.IsEqual(Window.Property(Aura.Backup.PrepareRestore),true)</expression>
+    <variable name="Aura_BackupRestoreActionLabel">
+        <value condition="$EXP[Aura.Backup.Preparing]">$LOCALIZE[31914]</value>
+        <value>$LOCALIZE[31032]</value>
+    </variable>
 
     <!-- Selection labels only. An absent path means the actual existing default. -->
     <variable name="Aura_Resource_WeatherName">

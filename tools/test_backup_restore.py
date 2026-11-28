@@ -41,7 +41,8 @@ class BackupRestoreContracts(unittest.TestCase):
         normal = [n.get("id") for n in controls if n.findtext("visible") in (CATEGORY, NORMAL)]
         prep = [n.get("id") for n in controls if n.findtext("visible") in (CATEGORY, PREPARING)]
         self.assertEqual(normal, ["9903", "9901", "9902", "9905", None, "9904"])
-        self.assertEqual(prep, ["9903", "9907", "9908", "9906", None, "9904"])
+        self.assertEqual(prep, ["9903", "9902", "9907", "9906", None, "9904"])
+        self.assertIsNone(self.control("9908"))
         self.assertEqual(self.control("9009").findtext("onfocus"),
                          "SetProperty(CurrentFocus,$NUMBER[9009])")
         self.assertEqual(self.control("9000").findtext("onright"), "9999")
@@ -80,16 +81,32 @@ class BackupRestoreContracts(unittest.TestCase):
         ])
         self.assertEqual(self.entries["31031"], "Run manual backup now")
 
-    def test_prepare_never_dispatches_restore_and_defaults_focus_to_cancel(self):
-        self.assertEqual(self.control("9902").findtext("enable"), CONTEXT)
+    def test_persistent_prepare_cancel_toggle_uses_pre_click_state_without_focus_handoff(self):
+        control = self.control("9902")
+        self.assertEqual(control.findtext("visible"), CATEGORY)
+        self.assertEqual(control.findtext("enable"), CONTEXT)
+        self.assertEqual(control.findtext("label"), "$VAR[Aura_BackupRestoreActionLabel]")
+        variable = self.labels.find("variable[@name='Aura_BackupRestoreActionLabel']")
+        self.assertIsNotNone(variable)
+        self.assertEqual([(n.get("condition"), n.text) for n in variable.findall("value")], [
+            (PREPARING, "$LOCALIZE[31914]"),
+            (None, "$LOCALIZE[31032]"),
+        ])
         # Omega 21.3 GUIAction.cpp:65-84 collects matching actions before executing
-        # any. Preparing is still false then; both actions must use live Context.
+        # any. Mutually exclusive PRE-CLICK conditions select exactly one action;
+        # a property change must not trigger the opposite action on the same click.
         self.assertEqual(self.actions("9902"), [
-            (CONTEXT, "SetProperty(Aura.Backup.PrepareRestore,true)"),
-            (CONTEXT, "SetFocus(9908)"),
+            (CONTEXT + " + !" + PREPARING, "SetProperty(Aura.Backup.PrepareRestore,true)"),
+            (PREPARING, CLEAR),
         ])
         self.assertEqual(self.entries["31032"], "Prepare restore")
-        self.assertEqual(self.actions("9908"), [(None, CLEAR), (None, "SetFocus(9902)")])
+        self.assertEqual(self.entries["31914"], "Cancel / return to Prepare restore")
+        # No explicit focus navigation: the same visible control becomes Cancel
+        # (and Prepare again), while Continue is a separate deliberate next row.
+        self.assertFalse(any("SetFocus(" in (n.text or "")
+                             for n in control.iter()))
+        for tag in ("onup", "ondown", "onleft", "onright", "onfocus"):
+            self.assertIsNone(control.find(tag))
 
     def test_continue_requires_live_prompt_and_destination_at_enable_and_action(self):
         control = self.control("9907")
@@ -147,7 +164,7 @@ class BackupRestoreContracts(unittest.TestCase):
         self.assertEqual(self.control("9999").findtext("bottom"), "80")
 
     def test_no_provider_writes_adapters_or_parameterized_selection_paths(self):
-        for number in ("9901", "9902", "9903", "9905", "9906", "9907", "9908"):
+        for number in ("9901", "9902", "9903", "9905", "9906", "9907"):
             source = ET.tostring(self.control(number), encoding="unicode").lower()
             for forbidden in ("skin.set", "skin.reset", "setsetting", "alarmclock(",
                               "advanced_editor", "advanced_copy_config", "sets=", "archive=",
@@ -182,8 +199,13 @@ class BackupRestoreContracts(unittest.TestCase):
         self.assertIn("In Backup **General**, enable", doc)
         self.assertIn("If hidden, raise Kodi's **Settings level** to **Advanced**", doc)
         self.assertIn("or **Expert** from a standard Kodi settings screen", doc)
-        for number in range(9901, 9909):
+        for number in range(9901, 9908):
             self.assertIn("`%s`" % number, doc)
+        self.assertIn("`9903 → 9901 → 9902 → 9904`", doc)
+        self.assertIn("`9903 → 9902 → 9907 → 9904`", doc)
+        for token in ("pre-click", "Aura_BackupRestoreActionLabel", "no SetFocus",
+                      "`9908` is removed", "focus stays on `9902`"):
+            self.assertIn(token, doc)
         for forbidden in ("/home/kyle", "run-source-check", "authorized", "Stage 12",
                           "preliminary", "Codex", "github.com/robweber"):
             self.assertNotIn(forbidden, doc)

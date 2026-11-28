@@ -36,7 +36,9 @@ and metadata private. Old Skin Helper archives are not supported.
 
 ## Prepare, then restore
 
-1. Choose **Prepare restore**. Configure Backup remains immediately available.
+1. Choose **Prepare restore**. The same row becomes **Cancel / return to Prepare
+   restore** and keeps focus; Continue requires a separate navigation step.
+   Configure Backup remains immediately available.
    In Backup **General**, enable **Ask before restoring Kodi UI settings**
    (off by default). If hidden, raise Kodi's **Settings level** to **Advanced**
    or **Expert** from a standard Kodi settings screen, then return to Backup.
@@ -88,19 +90,30 @@ confirmation. See 1.7.3's `default.py`, `resources/settings.xml`,
 | `9009` | Backup / Restore category |
 | `9903` | Configure Backup destination and contents (install only if absent) |
 | `9901` | Run manual backup now; blank local destination opens Configure |
-| `9902` | Prepare restore; sets window-local preparation state, focuses `9908` |
-| `9907` | Continue; only `RunScript(script.xbmcbackup,mode=restore)` |
-| `9908` | Cancel; clears preparation, focuses `9902` |
+| `9902` | Persistent Prepare / Cancel toggle; sets or clears window-local preparation state |
+| `9907` | Separate Continue after `9902`; only `RunScript(script.xbmcbackup,mode=restore)` |
 | `9905` / `9906` | Nonfocusable normal notice / preparation steps |
 | `9904` | Separate destructive factory reset of Aura and Home menu; not recovery |
 
 Right from category list `9000` enters action list `9999`; Left returns.
 Normal action order: `9903 → 9901 → 9902 → 9904`. Preparation order:
-`9903 → 9907 → 9908 → 9904` (disabled Continue is skipped). The notice and
+`9903 → 9902 → 9907 → 9904` (disabled Continue is skipped). The notice and
 destructive-action separator stay before reset. Provider dialogs retain native
 navigation; returning leaves preparation available. Switching to another category
 or closing/reopening Skin settings clears preparation. Configure stays a single
 entry point in both views.
+
+`9902` stays visible throughout category `9009`, with no SetFocus action: focus stays on `9902`
+as Prepare becomes Cancel, and as Cancel returns to Prepare. The duplicate
+`9908` is removed; focus never depends on moving to a previously hidden control.
+`Aura_BackupRestoreActionLabel` in Includes_Labels.xml uses the existing preparing
+expression to select localized Cancel (`31914`) or Prepare (`31032`). Kodi Omega
+21.3 collects matching click actions before executing them, so the mutually
+exclusive conditions use the **pre-click** preparing expression: Context plus
+not Preparing sets the window-local property; Preparing clears it. Neither action
+launches the provider. Continue (`9907`) retains the full live Preparing (enabled
+Backup and current category), destination and opt-in prompt guards on both enable
+and onclick; it is never the automatic focus target of the toggle.
 
 A **Kodi Lab checkpoint is separate from a Backup archive**; it is not created
 or restored by these Aura controls.
