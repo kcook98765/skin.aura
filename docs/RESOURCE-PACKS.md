@@ -118,6 +118,34 @@ per-frame directory/library work, extra metadata providers or network requests.
   fallback is claimed for multiimage: an empty, absent, inaccessible or disabled
   code folder can leave it blank. Flat provider fallback is not guessed for it.
 
+### Stage 11 B3 stale-preview correction (Kodi 21.3)
+
+The owner reports that Action → **Aura Fixture Genre** (absent in both packs)
+changed the label and selection but left the previous Action texture
+pixel-identical after 2.5s. The private originals are
+`b-b3-unknown-anchor.png` and `b-b3-both-missing-settled.png`. Studio and known
+genre fallback passed in that native run; this is not acceptance of the fix.
+
+The owner-supplied exact Kodi 21.3 diagnosis identifies that
+`CGUIImage::SetCrossFade` enables an implicit 1ms crossfade
+for lazy/background textures with a nonempty fallback. `CGUIImage::Process`
+can then retain the last image indefinitely when both the new image and its
+fallback fail. Waiting longer is not a reliable way to clear that stale logo.
+The two scoped local genre/studio textures in `Object_BigPoster`, four resource
+row textures in `Includes_View_Posters.xml` (item and focused), and two in
+`Includes_Widgets.xml` therefore explicitly use `background="false"`. This
+disables lazy loading and avoids that implicit crossfade for these eight
+controls only. Resource files are local, so synchronous loading is the narrow
+trade-off; this is not a policy for remote or general artwork loading.
+
+Selected texture + default-key fallback, visibility, geometry, diffuse masks
+and tint remain unchanged. A row label with a cleared preview is acceptable
+when both files are absent; there is still no third recursive fallback. Other
+artwork consumers, explicit posters and native information controls remain
+untouched. No helper, runtime path, dependency, probe or fallback graphic is
+introduced. Native verification of clearing after this correction is pending;
+source contracts and XML parsing cannot establish renderer behavior.
+
 Pinned local Kodi 21.3 source evidence is in the private Stage 11 report's
 `kodi-21.3/`: `GUIControlFactory.cpp` passes the texture attribute to
 `CGUIInfoLabel`, `GUIInfoLabel.cpp:38–43` parses **both** label and fallback,
@@ -172,12 +200,24 @@ The owner-supplied native focus receipt at
 `/home/kyle/kodi-development/reports/aura-resources-stage11.9y5zPdTp/native-b-genre-probe.json`
 is the defect report basis, not new runtime acceptance of this correction.
 
-Correction checks: `test_resource_packs.py` passes 16 tests (including all XML
-parsing), `test_actor_art.py` passes 5, and `test_media_information.py` passes 35.
+Earlier live-branch correction checks: `test_resource_packs.py` passed 16 tests
+(including all XML parsing), `test_actor_art.py` passed 5, and
+`test_media_information.py` passed 35.
 The new live-branch regression failed before the correction. Supplementary
 `test_documentation.py` has 4 passes and 2 unrelated baseline failures: it expects
 manifest version `2.1.0` instead of existing `2.1.1` and older README candidate
 wording. Those files and historical assertions are outside this fix.
+
+The B3 source contract requires `background="false"` on exactly the eight
+scoped resource textures, keeps their fallback and no explicit fadetime, and
+checks unchanged general/explicit `Object_BigPoster` loading and native studio
+info texture attributes. It failed on all eight textures before this correction.
+After correction: `test_resource_packs.py` passes 17 tests (including parsing
+all runtime XML), `test_actor_art.py` passes 5, and
+`test_media_information.py` passes 35. `git diff --check` passes. The configured
+Omega Toolkit interpreter's `stub-lanes` preflight is permission-blocked, so
+version-specific Toolkit validation is incomplete; no alternate lane was used.
+Kodi was not run, deployed to or recorded for this source-only B3 correction.
 
 Codex native results (append independently):
 

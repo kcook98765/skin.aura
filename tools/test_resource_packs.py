@@ -274,7 +274,6 @@ class ResourcePackContracts(unittest.TestCase):
                 textures = [n for n in xml.iter("texture") if n.text == label]
                 self.assertEqual(len(textures), count)
                 self.assertTrue(all(n.get("fallback", "").startswith("$VAR[Aura_") for n in textures))
-                self.assertTrue(all(n.get("background") == "true" for n in textures))
         obj = ET.parse(ROOT / "1080i/Includes_Object.xml").getroot()
         for family in ("Genre", "Studio"):
             optional = next(c for c in obj.findall(".//control")
@@ -292,6 +291,35 @@ class ResourcePackContracts(unittest.TestCase):
             source = ET.tostring(xml, encoding="unicode")
             for forbidden in ("RunScript(", "RunPlugin(", "Library.HasContent", "System.FileExists", "Files.GetDirectory"):
                 self.assertNotIn(forbidden, source)
+
+    def test_local_row_resources_disable_lazy_crossfade_without_changing_other_consumers(self):
+        # Kodi 21.3 implicitly crossfades lazy textures with a fallback. If both
+        # new files fail, it can retain the previous row's image indefinitely.
+        # This is a source contract, not an emulation of CGUIImage::Process.
+        for filename, count in (("Includes_Object.xml", 2),
+                                ("Includes_View_Posters.xml", 4),
+                                ("Includes_Widgets.xml", 2)):
+            xml = ET.parse(ROOT / "1080i" / filename).getroot()
+            controls = [c for c in xml.iter("control")
+                        if (c.findtext("texture") or "").startswith((
+                            "$VAR[Aura_GenrePath]", "$VAR[Aura_StudioPath]",
+                            "$VAR[Aura_GenreIcon]", "$VAR[Aura_StudioIcon]"))]
+            self.assertEqual(len(controls), count, filename)
+            for control in controls:
+                with self.subTest(file=filename, texture=control.findtext("texture")):
+                    self.assertEqual(control.get("type"), "image")
+                    self.assertEqual(control.find("texture").get("background"), "false")
+                    self.assertTrue(control.find("texture").get("fallback"))
+                    self.assertIsNone(control.find("fadetime"))
+        obj = ET.parse(ROOT / "1080i/Includes_Object.xml").find("include[@name='Object_BigPoster']")
+        for texture in obj.iter("texture"):
+            if not texture.text.startswith(("$VAR[Aura_GenrePath]", "$VAR[Aura_StudioPath]")):
+                self.assertEqual(texture.get("background"), "true")
+        dialog = ET.parse(ROOT / "1080i/DialogVideoInfo.xml").getroot()
+        info = next(n for n in dialog.iter("texture") if n.text == "$VAR[Aura_StudioInfoIcon]")
+        self.assertEqual(info.attrib, {
+            "colordiffuse": "main_fg_100",
+            "fallback": "$INFO[ListItem.Studio,resource://resource.images.studios.white/,.png]"})
 
     def bigposter_images(self, data):
         """Evaluate source visibility through every ancestor, not Kodi rendering."""
@@ -349,8 +377,9 @@ class ResourcePackContracts(unittest.TestCase):
                     [(c.tag, c.text, c.attrib) for c in generic
                      if c.tag not in ("texture", "visible")])
                 self.assertEqual(
-                    {k: v for k, v in texture.attrib.items() if k != "fallback"},
-                    {k: v for k, v in generic.find("texture").attrib.items() if k != "fallback"})
+                    {k: v for k, v in texture.attrib.items() if k not in ("fallback", "background")},
+                    {k: v for k, v in generic.find("texture").attrib.items()
+                     if k not in ("fallback", "background")})
                 # Default/unsupported selection and non-library rows retain the
                 # existing general image, not a newly layered default icon.
                 for extra in (
