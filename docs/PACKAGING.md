@@ -83,7 +83,11 @@ The material clearance delta removes 504 reviewed paths listed in
 removed lyrics slots. Audio and subtitle language codes replace the flag PNGs.
 The view settings keep their toggles, the album fallback files use the existing
 Aura geometry and inherited screenshots are omitted. The manifest contains
-**1,307 files**, SHA-256 `1ed3e4e3d4b95dfef6782f7a7cc6e605d525a3ce7f1d330ace5f379e3707e10d`.
+**1,307 files** before icon clearance, SHA-256 `1ed3e4e3d4b95dfef6782f7a7cc6e605d525a3ce7f1d330ace5f379e3707e10d`.
+
+Icon clearance changes 240 existing PNGs in place and adds two upstream
+license and attribution files. The pinned manifest contains **1,309 files**
+with SHA-256 `4284a77a439d3d9170cc48c64ae3f60a3f17cdad38e6967713def6d3616a9312`. Kodi loads the shipped PNGs directly.
 
 `RUNTIME_REVIEW_ADDITIONS` and `RUNTIME_REVIEW_REMOVALS` record the exact delta;
 receipts retain both. `runtime_path` admits **only** the exact Python path above

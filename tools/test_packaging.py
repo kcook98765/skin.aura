@@ -291,6 +291,7 @@ class ReviewedInventoryRegressions(unittest.TestCase):
             "1080i/Custom_1143_LibraryMaintenance.xml", "resources/library_overview.py",
             "fonts/lyrics/DejaVuSans-Bold.ttf", "fonts/lyrics/DejaVuSansCondensed.ttf",
             "fonts/lyrics/DejaVu-LICENSE.txt",
+            "resources/MATERIAL-DESIGN-ICONS-LICENSE.txt", "resources/MATERIAL-DESIGN-ICONS-NOTICE.txt",
         }
         removals = {"README", "fonts/lyrics/SF Distant Galaxy.ttf", "fonts/lyrics/nasalization-rg.ttf"}
         prior = set(parse_runtime_manifest(git(ROOT, "show", "1409adb:tools/runtime-files.txt")))
@@ -301,7 +302,7 @@ class ReviewedInventoryRegressions(unittest.TestCase):
         self.assertTrue(reviewed.isdisjoint(RUNTIME_REVIEW_ADDITIONS))
         self.assertEqual(set(source.files) - reviewed, additions)
         self.assertEqual(reviewed - set(source.files), removals)
-        self.assertEqual(len(source.files), 1307)
+        self.assertEqual(len(source.files), 1309)
         self.assertEqual(set(source.files),
                          (source.original_files - REMOVED_RUNTIME - RUNTIME_REVIEW_REMOVALS) | ADDED_RUNTIME)
         self.assertEqual(parse_runtime_manifest((ROOT / RUNTIME_MANIFEST).read_bytes()), source.files)

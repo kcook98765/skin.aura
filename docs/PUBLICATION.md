@@ -35,7 +35,7 @@ permission gaps listed in [THIRD-PARTY-NOTICES.txt](../THIRD-PARTY-NOTICES.txt).
 The scoped changes removes five restricted or uncleared font binaries, the Knavs
 flag collection, decorative commercial-art previews and inherited screenshots.
 The existing licensed DejaVu faces fill the affected lyrics slots. The
-remaining inherited icon and branding findings require an exact disposition
+remaining inherited branding finding requires an exact disposition
 through the repository's approval contract.
 
 An installable release also needs representative runtime acceptance, honest

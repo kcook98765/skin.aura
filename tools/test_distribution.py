@@ -18,7 +18,7 @@ class DistributionContracts(unittest.TestCase):
             one = build(source, parent / "one")
             two = build(Source(ROOT), parent / "two")
             self.assertEqual(one, two)
-            self.assertEqual(one["file_count"], 1307)
+            self.assertEqual(one["file_count"], 1309)
             self.assertEqual(one["addon"]["version"], VERSION)
             self.assertIn("stage14-private", one["zip"]["name"])
             with zipfile.ZipFile(parent / "one" / one["zip"]["name"]) as archive:

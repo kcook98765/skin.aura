@@ -25,6 +25,7 @@ RUNTIME_REVIEW_ADDITIONS = frozenset({
     "1080i/Custom_1143_LibraryMaintenance.xml", "resources/library_overview.py",
     "fonts/lyrics/DejaVuSans-Bold.ttf", "fonts/lyrics/DejaVuSansCondensed.ttf",
     "fonts/lyrics/DejaVu-LICENSE.txt",
+    "resources/MATERIAL-DESIGN-ICONS-LICENSE.txt", "resources/MATERIAL-DESIGN-ICONS-NOTICE.txt",
 })
 MATERIAL_EXCLUSIONS = Path(__file__).with_name("runtime-material-exclusions.txt").read_bytes()
 MATERIAL_EXCLUSIONS_SHA256 = "cdb86e7f6af259528207a7af36454491452b215e9b9f62beb9286821e69da439"
@@ -37,7 +38,7 @@ RUNTIME_REVIEW_REMOVALS = MATERIAL_RUNTIME_REMOVALS | frozenset({
 PYTHON_RUNTIME = "resources/library_overview.py"
 # Membership approval, not content hashes: a new path review must update both
 # this pin and the exact manifest. Never regenerate approval during a build.
-RUNTIME_MANIFEST_SHA256 = "1ed3e4e3d4b95dfef6782f7a7cc6e605d525a3ce7f1d330ace5f379e3707e10d"
+RUNTIME_MANIFEST_SHA256 = "4284a77a439d3d9170cc48c64ae3f60a3f17cdad38e6967713def6d3616a9312"
 DIRECTORIES = (
     "1080i", "colors", "extras", "fonts", "language", "media", "resources",
     "shortcuts", "themes",

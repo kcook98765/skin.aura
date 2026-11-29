@@ -1261,6 +1261,8 @@ media/subs/vi.png
 media/subs/zh.png
 resources/ICONMONSTR-LICENSE.txt
 resources/LEGACY-ASSET-NOTICES.txt
+resources/MATERIAL-DESIGN-ICONS-LICENSE.txt
+resources/MATERIAL-DESIGN-ICONS-NOTICE.txt
 resources/library_overview.py
 shortcuts/addons.DATA.xml
 shortcuts/livetv.DATA.xml

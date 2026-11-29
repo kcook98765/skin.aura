@@ -26,9 +26,11 @@ them; it neither replaces their terms nor grants permission.
 - The ten album fallbacks use the geometric compositions from source commit
   `2a08ad2`. Eleven commercial-art view previews, two unused photos and five
   inherited screenshots are omitted.
-- The current package still includes inherited icon images. The original
-  attribution to iconmonstr covers an incomplete file mapping. Application
-  use terms and transfer restrictions need an exact distribution disposition.
+- The 225 old picker PNG paths and 15 reproduced pictograms now contain cleared
+  generic Material Design Icons 7.4.47 under Apache 2.0. The legacy iconmonstr
+  notices remain in the package for historical attribution. The pinned
+  [mapping and attribution notice](../resources/MATERIAL-DESIGN-ICONS-NOTICE.txt)
+  identifies every raster conversion, including generic stand-ins for logos.
 - Current Aura splash and icon carry the original wordmark, the Matrix changes
   by Muhammad Hussein Ammari (xmha97), and the Omega edit. The original Aura
   project grant covers licensor-controlled content. The inherited blue Matrix

@@ -94,14 +94,16 @@ CURRENT MATERIAL DISPOSITION
   edits are part of the kcook98765 continuation. The retained Omega branding
   still has unresolved inherited background and wordmark provenance.
 
-- Icon images credited to iconmonstr.com have separate terms:
-  https://iconmonstr.com/license/
-  Application-design use is permitted, while redistribution/transfer restrictions
-  also exist. Exact asset mapping, applicable historical terms and permission for
-  reusable public source/downstream distribution remain unresolved. This is not
-  a finding that all application-bundled icons are categorically forbidden.
+- Reused picker filenames now contain generic Material Design Icons 7.4.47
+  by Pictogrammers and credited contributors under Apache License 2.0.
+  The pinned revision, per-icon contributors, source and converted file hashes
+  are in resources/MATERIAL-DESIGN-ICONS-NOTICE.txt. Upstream licensing is
+  in resources/MATERIAL-DESIGN-ICONS-LICENSE.txt. The full Apache text is in
+  fonts/Apache-2.0.txt. The earlier iconmonstr.com attribution and terms remain
+  in resources/ICONMONSTR-LICENSE.txt for historical attribution.
+
 Publishing raw files on GitHub and distributing an installable ZIP both involve
 redistribution. Acknowledging restrictions does not satisfy them or authorize
 publication. Existing public history, personal use, candidate status and a
 successful build/checker run do not establish permission. The remaining
-inherited branding and icon findings are tracked in Aura issue #59.
+inherited branding finding are tracked in Aura issue #59.
