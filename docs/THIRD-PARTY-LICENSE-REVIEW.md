@@ -45,9 +45,10 @@ Bitstream, Inc., Arev glyphs to Tavmjong Bah, and places its own DejaVu changes
 in the public domain. The unmodified font files retain their upstream names and
 license terms. See the [upstream license](https://dejavu-fonts.github.io/License.html).
 
-Both Aura fontsets retain the existing lyrics font identifiers, sizes and
-spacing. DejaVu Sans Bold uses uppercase styling to preserve the appearance of
-the old face's capital-shaped lowercase glyphs. The Condensed Book face keeps
+Both Aura fontsets retain the existing lyrics font identifiers and spacing.
+DejaVu Sans Bold uses uppercase styling to match the old capital-shaped
+glyphs. Its four large display slots use size 108 to match cap height and
+keep adjacent lines separate. The Condensed Book face keeps
 the existing bold styling for the Nasalization slots. Both replacements cover
 all printable code points supported by the respective old face.
 
