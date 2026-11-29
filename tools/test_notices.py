@@ -40,7 +40,7 @@ class NoticeRegressions(unittest.TestCase):
     def test_candidate_packages_notice_verbatim_and_preserves_all_supplied_licenses(self):
         source = self.source
         self.assertIn(NOTICE, source.files)
-        self.assertEqual(len(source.files), 1810)
+        self.assertEqual(len(source.files), 1811)
         supplied = {name for name in source.original_files
                     if name.startswith("fonts/") and Path(name).suffix.lower() in (".txt", ".pdf")}
         self.assertEqual(supplied, FONT_NOTICES)
@@ -48,7 +48,7 @@ class NoticeRegressions(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="aura-notices-", dir=tempfile.gettempdir()) as temporary:
             output = Path(temporary) / "candidate"
             receipt = build(source, output)
-            self.assertEqual(receipt["file_count"], 1810)
+            self.assertEqual(receipt["file_count"], 1811)
             self.assertEqual(receipt["addon"]["version"], "2.2.0")
             with zipfile.ZipFile(output / receipt["zip"]["name"]) as archive:
                 notice = (ROOT / NOTICE).read_bytes()
@@ -70,7 +70,7 @@ class NoticeRegressions(unittest.TestCase):
                                   if not name.endswith("/")}, set(source.files))
                 self.assertFalse(any(name.startswith(("docs/", "tools/", ".local/", "private/"))
                                      for name in receipt["files"]))
-            print("Candidate notices: 1810 files; version=2.2.0; notice verbatim; "
+            print("Candidate notices: 1811 files; version=2.2.0; notice verbatim; "
                   "10 supplied font notices + LICENSE.txt byte-identical to 203aba5; "
                   "four retained notices byte-identical to " + PRE_CAMPAIGN)
 

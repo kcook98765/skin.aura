@@ -230,7 +230,7 @@ class ManifestRegressions(unittest.TestCase):
             "sha256": hashlib.sha256(self.manifest_bytes()).hexdigest(),
             "reviewed_commit": RUNTIME_REVIEW_COMMIT,
             "reviewed_additions": sorted(RUNTIME_REVIEW_ADDITIONS),
-            "reviewed_removals": ["README"], "file_count": len(self.files),
+            "reviewed_removals": sorted(RUNTIME_REVIEW_REMOVALS), "file_count": len(self.files),
         })
         self.assertEqual(json.loads((self.parent / "one/receipt.json").read_text()), first)
         self.assertEqual((self.parent / "one" / first["zip"]["name"]).read_bytes(),
@@ -259,7 +259,12 @@ class ReviewedInventoryRegressions(unittest.TestCase):
             "resources/ICONMONSTR-LICENSE.txt", "resources/LEGACY-ASSET-NOTICES.txt",
         }
         current = set(parse_runtime_manifest((ROOT / RUNTIME_MANIFEST).read_bytes()))
-        inherited = (current - campaign - {"README.md"}) | {"README"}
+        replacements = {
+            "fonts/lyrics/DejaVuSans-Bold.ttf", "fonts/lyrics/DejaVuSansCondensed.ttf",
+            "fonts/lyrics/DejaVu-LICENSE.txt",
+        }
+        retired = {"fonts/lyrics/SF Distant Galaxy.ttf", "fonts/lyrics/nasalization-rg.ttf"}
+        inherited = (current - campaign - {"README.md"} - replacements) | {"README"} | retired
         def digest(paths):
             return hashlib.sha256(("\n".join(sorted(paths)) + "\n").encode()).hexdigest()
         self.assertEqual(len(inherited), 1806)
@@ -271,8 +276,8 @@ class ReviewedInventoryRegressions(unittest.TestCase):
         source = Source(ROOT)
         reviewed = {name for name in git(ROOT, "ls-tree", "-r", "--name-only", RUNTIME_REVIEW_COMMIT).decode().splitlines()
                     if payload_path(name)}
-        # Anchor unchanged: four inherited notices + four campaign paths,
-        # the root notice, and the current-only README rename.
+        # Anchor unchanged: inherited notices, campaign paths, root notice,
+        # README rename and the approved three-add/two-remove font replacement.
         self.assertEqual(RUNTIME_REVIEW_COMMIT, "2402785e7f5e16184955a5bc1f1e92ef666fb7da")
         additions = {
             "THIRD-PARTY-NOTICES.txt", "README.md",
@@ -281,21 +286,24 @@ class ReviewedInventoryRegressions(unittest.TestCase):
             "1080i/Custom_1141_SearchCategories.xml",
             "1080i/Custom_1142_LibraryOverview.xml",
             "1080i/Custom_1143_LibraryMaintenance.xml", "resources/library_overview.py",
+            "fonts/lyrics/DejaVuSans-Bold.ttf", "fonts/lyrics/DejaVuSansCondensed.ttf",
+            "fonts/lyrics/DejaVu-LICENSE.txt",
         }
+        removals = {"README", "fonts/lyrics/SF Distant Galaxy.ttf", "fonts/lyrics/nasalization-rg.ttf"}
         self.assertEqual(RUNTIME_REVIEW_ADDITIONS, additions)
-        self.assertEqual(RUNTIME_REVIEW_REMOVALS, {"README"})
+        self.assertEqual(RUNTIME_REVIEW_REMOVALS, removals)
         self.assertEqual(len(reviewed), 1801)
         self.assertTrue(reviewed.isdisjoint(RUNTIME_REVIEW_ADDITIONS))
         self.assertEqual(set(source.files) - reviewed, additions)
-        self.assertEqual(reviewed - set(source.files), {"README"})
-        self.assertEqual(len(source.files), 1810)
+        self.assertEqual(reviewed - set(source.files), removals)
+        self.assertEqual(len(source.files), 1811)
         self.assertEqual(set(source.files),
                          (source.original_files - REMOVED_RUNTIME - RUNTIME_REVIEW_REMOVALS) | ADDED_RUNTIME)
         self.assertEqual(parse_runtime_manifest((ROOT / RUNTIME_MANIFEST).read_bytes()), source.files)
         self.assertEqual(source.runtime_manifest["sha256"], RUNTIME_MANIFEST_SHA256)
         self.assertEqual(source.runtime_manifest["reviewed_commit"], RUNTIME_REVIEW_COMMIT)
         self.assertEqual(source.runtime_manifest["reviewed_additions"], sorted(additions))
-        self.assertEqual(source.runtime_manifest["reviewed_removals"], ["README"])
+        self.assertEqual(source.runtime_manifest["reviewed_removals"], sorted(removals))
         self.assertEqual({n for n in source.files if "/" not in n}, set(ROOT_FILES))
         self.assertEqual({n.split("/")[0] for n in source.files if "/" in n}, set(DIRECTORIES))
         self.assertEqual({n for n in source.files if n.lower().endswith((".md", ".markdown"))}, {"README.md"})

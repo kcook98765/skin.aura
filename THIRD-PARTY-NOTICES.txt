@@ -1,4 +1,4 @@
-Aura Omega 2.1.0 - development candidate
+Aura 2.2.0 BETA - development candidate
 Third-party attribution and known licensing limitations
 
 Original Aura: jurialmunkey, https://github.com/jurialmunkey/skin.aura
@@ -7,7 +7,8 @@ Continuation: kcook98765, https://github.com/kcook98765/skin.aura
 Aura's existing LICENSE.txt is retained. Its project-level Creative Commons
 Attribution-NonCommercial-ShareAlike 4.0 notice does not replace the separate
 rights and terms of bundled fonts, icons, photographs or other third-party work.
-All existing copyright notices, embedded metadata and supplied licenses remain.
+All existing supplied licenses and notices remain, including historical notices
+for the two removed fonts described below. Retained fonts' metadata is unchanged.
 This summary is attribution and disclosure, not legal advice or a new license.
 
 FONT ATTRIBUTION AND SUPPLIED LICENSES
@@ -37,12 +38,41 @@ Name conditions; these fonts are not relicensed under Aura's project license):
   fonts/lyrics/Fredoka One_license.txt (RFN: Fredoka).
 - Ranchers: Pablo Impallari and Brenda Gallo, 2012;
   fonts/lyrics/Ranchers-Regular_license.txt (RFN: Ranchers).
+DejaVu 2.37 replacement fonts (Bitstream Vera and Arev permissions):
+- DejaVu Sans Bold: fonts/lyrics/DejaVuSans-Bold.ttf.
+- DejaVu Sans Condensed Book: fonts/lyrics/DejaVuSansCondensed.ttf.
+- Shared unmodified upstream notice: fonts/lyrics/DejaVu-LICENSE.txt.
+  Copyright (c) 2003 Bitstream, Inc. Arev glyphs copyright (c) 2006
+  Tavmjong Bah. DejaVu project changes are in the public domain.
+
+The two unmodified fonts replace SF Distant Galaxy and Nasalization,
+respectively. The full license permits reproduction and bundling subject to
+notice retention, naming conditions for modifications and the standalone
+sale restriction. The font files retain their upstream names and license.
+
+Source: https://github.com/dejavu-fonts/dejavu-fonts/releases/tag/version_2_37
+Source commit: 0eda8a319c08835009849583cd090bb5b141ce25
+Archive: dejavu-fonts-ttf-2.37.tar.bz2
+  e6476c1b80502924294eed40894c5b18e06c181444ca953e5334262df9c27724  DejaVuSans-Bold.ttf
+  8550cd5ca1acb65a8fc7877c46939cd0b4d909f8e7bc1e24716873d918c5e549  DejaVuSansCondensed.ttf
+  7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93  DejaVu-LICENSE.txt
+
 Exact-build/modification provenance remains incomplete for Exo 2 and Roboto
 Mono. A missing binary match is not by itself a prohibition or a new grant.
 
 Other supplied font notices, preserved verbatim:
 - SF Distant Galaxy / ShyFonts: fonts/lyrics/SF Distant Galaxy_Readme.txt
+  Historical notice only; SF Distant Galaxy.ttf is removed from current source
+  and the current ZIP. Its terms prohibit product bundling and impose original-
+  package conditions; no applicable broader permission was established.
 - Nasalization / Typodermic: fonts/lyrics/nasalization_license.pdf
+  Historical notice only; nasalization-rg.ttf is removed from current source
+  and the current ZIP. Its EULA restricts public sharing; the free-font exception
+  is company/household sharing, not an established public redistribution grant.
+These two notices document retired assets and retained history, not current font
+dependencies or licenses for the replacements. Removal does not clear old Git
+history or old archives. Other Typodermic public-domain fonts do not establish
+that the retired Nasalization edition is public domain.
 - Geomancy / Natasha Maria Fernandez-Fountain, One by Four:
   fonts/lyrics/Geomancy License.txt
 - BOXING / Tano Veron: fonts/lyrics/BOXING License.txt
@@ -50,13 +80,6 @@ Other supplied font notices, preserved verbatim:
 
 KNOWN UNRESOLVED REDISTRIBUTION RESTRICTIONS
 
-- SF Distant Galaxy's supplied terms prohibit inclusion as part of another
-  product and impose original-package conditions. No applicable permission
-  clearing public skin-source and ZIP distribution has been established.
-- Nasalization's supplied EULA restricts public sharing; its free-font exception
-  is company/household sharing. No applicable broader redistribution grant has
-  been established for this binary. Other Typodermic public-domain fonts do not
-  establish that this Nasalization edition is public domain.
 - Geomancy permits free distribution of unmodified fonts but prohibits edited
   versions, renaming and sale. The provenance of this TTF build remains unclear.
 - BOXING has personal-use, commercial-use and no-alteration/no-profit conditions;
@@ -79,6 +102,7 @@ KNOWN UNRESOLVED REDISTRIBUTION RESTRICTIONS
 Publishing raw files on GitHub and distributing an installable ZIP both involve
 redistribution. Acknowledging restrictions does not satisfy them or authorize
 publication. Existing public history, personal use, candidate status and a
-successful build/checker run do not establish permission. No fonts or artwork
-have been removed, replaced or cleared by adding this notice. Further asset
-changes require a separate decision; all supplied notices must remain available.
+successful build/checker run do not establish permission. Only the two font
+replacements documented above are made in this source delta; the other rights
+findings remain unresolved. Further asset changes require a separate decision;
+all supplied notices must remain available.

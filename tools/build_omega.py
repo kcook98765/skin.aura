@@ -65,16 +65,12 @@ def build(source, output):
         files[name] = {"sha256": sha256(data), "size": len(data), "mode": "0644"}
     label = "omega-baseline-local" if source.baseline else "omega-stage14-private"
     archive = output / ("skin.aura-" + version + "-" + label + ".zip")
-    entries = {directory + "/": b"" for directory in directories}
-    entries.update({"skin.aura/" + name: data for name, data in payload.items()})
+    entries = {"skin.aura/" + name: data for name, data in payload.items()}
     with zipfile.ZipFile(archive, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as tree:
         for name in sorted(entries):
-            directory = name.endswith("/")
             info = zipfile.ZipInfo(name, date_time=STAMP)
             info.create_system = 3
-            info.external_attr = ((stat.S_IFDIR | 0o755) if directory else (stat.S_IFREG | 0o644)) << 16
-            if directory:
-                info.external_attr |= 0x10
+            info.external_attr = (stat.S_IFREG | 0o644) << 16
             info.compress_type = zipfile.ZIP_DEFLATED
             tree.writestr(info, entries[name], compresslevel=9)
     archive.chmod(0o644)
@@ -85,14 +81,19 @@ def build(source, output):
         if tree.namelist() != sorted(entries):
             raise ValueError("ZIP inventory/order mismatch")
         for info in tree.infolist():
-            mode = 0o755 if info.is_dir() else 0o644
-            path = output / info.filename.rstrip("/")
-            if stat.S_IMODE(path.stat().st_mode) != mode or stat.S_IMODE(info.external_attr >> 16) != mode:
+            path = output / info.filename
+            if (info.is_dir() or info.create_system != 3
+                    or info.external_attr != (stat.S_IFREG | 0o644) << 16
+                    or path.stat().st_mode != stat.S_IFREG | 0o644):
                 raise ValueError("Stage/ZIP mode mismatch: " + info.filename)
-            if not info.is_dir():
-                data = tree.read(info)
-                if data != entries[info.filename] or path.read_bytes() != data:
-                    raise ValueError("ZIP/source/stage readback mismatch: " + info.filename)
+            if info.date_time != STAMP or info.compress_type != zipfile.ZIP_DEFLATED:
+                raise ValueError("ZIP timestamp/compression mismatch: " + info.filename)
+            data = tree.read(info)
+            if data != entries[info.filename] or path.read_bytes() != data:
+                raise ValueError("ZIP/source/stage readback mismatch: " + info.filename)
+    for directory in directories:
+        if (output / directory).stat().st_mode != stat.S_IFDIR | 0o755:
+            raise ValueError("Stage directory mode mismatch: " + directory)
     staged_files = {path.relative_to(output / "skin.aura").as_posix()
                     for path in (output / "skin.aura").rglob("*") if path.is_file()}
     if staged_files != set(files):

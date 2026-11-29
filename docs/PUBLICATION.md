@@ -32,8 +32,9 @@ source-hosting requirements.
 
 The actual remaining source concerns are the inherited asset restrictions and
 permission gaps listed in [THIRD-PARTY-NOTICES.txt](../THIRD-PARTY-NOTICES.txt).
-In particular, the supplied SF Distant Galaxy and Nasalization terms do not
-establish public skin-bundling permission. The other disclosed icon/font/flag
+SF Distant Galaxy and Nasalization have been replaced in current source by
+the licensed DejaVu Sans Bold and DejaVu Sans Condensed Book faces. The
+original font notices remain with the project history. The other disclosed icon/font/flag
 and artwork questions remain unresolved. A notice, personal purpose or an
 existing public copy does not supply missing rights. This proposal does not
 declare the source cleared for redistribution or require an unrelated redesign.

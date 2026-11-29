@@ -15,7 +15,7 @@ BASELINE_VERSION = "2.0.23"
 RUNTIME_MANIFEST = "tools/runtime-files.txt"
 RUNTIME_REVIEW_COMMIT = "2402785e7f5e16184955a5bc1f1e92ef666fb7da"
 # The import remains the anchor. These exact membership changes are proposed
-# for private Stage 14 qualification only, not public distribution approval.
+# for the 2.2.0 candidate. Distribution requires independent approval.
 RUNTIME_REVIEW_ADDITIONS = frozenset({
     "THIRD-PARTY-NOTICES.txt", "README.md",
     "fonts/Apache-2.0.txt", "fonts/Roboto-Regular-LineSpacingMod-NOTICE.txt",
@@ -23,12 +23,16 @@ RUNTIME_REVIEW_ADDITIONS = frozenset({
     "1080i/Custom_1141_SearchCategories.xml",
     "1080i/Custom_1142_LibraryOverview.xml",
     "1080i/Custom_1143_LibraryMaintenance.xml", "resources/library_overview.py",
+    "fonts/lyrics/DejaVuSans-Bold.ttf", "fonts/lyrics/DejaVuSansCondensed.ttf",
+    "fonts/lyrics/DejaVu-LICENSE.txt",
 })
-RUNTIME_REVIEW_REMOVALS = frozenset({"README"})
+RUNTIME_REVIEW_REMOVALS = frozenset({
+    "README", "fonts/lyrics/SF Distant Galaxy.ttf", "fonts/lyrics/nasalization-rg.ttf",
+})
 PYTHON_RUNTIME = "resources/library_overview.py"
 # Membership approval, not content hashes: a new path review must update both
 # this pin and the exact manifest. Never regenerate approval during a build.
-RUNTIME_MANIFEST_SHA256 = "b82f0287f7769d405d684039d23899bafb514a7e33e0d56a9353ea8c4a467546"
+RUNTIME_MANIFEST_SHA256 = "e61a770afa3d384606d53b546a18aff9a4d26944360a53605e90c31e6c964df7"
 DIRECTORIES = (
     "1080i", "colors", "extras", "fonts", "language", "media", "resources",
     "shortcuts", "themes",
@@ -51,7 +55,8 @@ ADDED_RUNTIME = frozenset("1080i/" + name + ".xml" for name in (
 )) | RUNTIME_REVIEW_ADDITIONS
 FOCUSED_DELTA = frozenset((
     "addon.xml", "README", "README.md", "changelog.txt", "shortcuts/overrides.xml",
-    *RUNTIME_REVIEW_ADDITIONS,
+    *RUNTIME_REVIEW_ADDITIONS, *RUNTIME_REVIEW_REMOVALS,
+    "1080i/Font.xml",
     # New calendar/PVR/settings labels in the three bundled locales.
     "language/resource.language.en_gb/strings.po", "language/resource.language.en_us/strings.po",
     "language/resource.language.de_de/strings.po",

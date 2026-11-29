@@ -439,6 +439,9 @@ fonts/RobotoCondensed-Regular.ttf
 fonts/RobotoMono-Bold.ttf
 fonts/lyrics/BOXING License.txt
 fonts/lyrics/BOXING.ttf
+fonts/lyrics/DejaVu-LICENSE.txt
+fonts/lyrics/DejaVuSans-Bold.ttf
+fonts/lyrics/DejaVuSansCondensed.ttf
 fonts/lyrics/Exo2 License.txt
 fonts/lyrics/Exo2-BlackItalic.ttf
 fonts/lyrics/Fredoka One.ttf
@@ -451,11 +454,9 @@ fonts/lyrics/Poller One_licence.txt
 fonts/lyrics/PollerOne.ttf
 fonts/lyrics/Ranchers-Regular.ttf
 fonts/lyrics/Ranchers-Regular_license.txt
-fonts/lyrics/SF Distant Galaxy.ttf
 fonts/lyrics/SF Distant Galaxy_Readme.txt
 fonts/lyrics/Theboldfont License.txt
 fonts/lyrics/Theboldfont.ttf
-fonts/lyrics/nasalization-rg.ttf
 fonts/lyrics/nasalization_license.pdf
 icon.png
 language/resource.language.de_de/strings.po

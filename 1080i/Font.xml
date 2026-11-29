@@ -224,8 +224,8 @@
         </font>
         <font>
             <name>lyr2</name>
-            <filename>lyrics/SF Distant Galaxy.ttf</filename>
-            <style>lowercase</style>
+            <filename>lyrics/DejaVuSans-Bold.ttf</filename>
+            <style>uppercase</style>
             <linespacing>0.9</linespacing>
             <size>120</size>
         </font>
@@ -271,7 +271,7 @@
         </font>
         <font>
             <name>lyr5b</name>
-            <filename>lyrics/nasalization-rg.ttf</filename>
+            <filename>lyrics/DejaVuSansCondensed.ttf</filename>
             <style>bold</style>
             <size>54</size>
         </font>
@@ -313,14 +313,14 @@
         </font>
         <font>
             <name>lyr8</name>
-            <filename>lyrics/SF Distant Galaxy.ttf</filename>
-            <style>lowercase</style>
+            <filename>lyrics/DejaVuSans-Bold.ttf</filename>
+            <style>uppercase</style>
             <linespacing>0.9</linespacing>
             <size>120</size>
         </font>
         <font>
             <name>lyr8b</name>
-            <filename>lyrics/nasalization-rg.ttf</filename>
+            <filename>lyrics/DejaVuSansCondensed.ttf</filename>
             <style>bold</style>
             <size>54</size>
         </font>
@@ -338,8 +338,8 @@
         </font>
         <font>
             <name>lyr10</name>
-            <filename>lyrics/SF Distant Galaxy.ttf</filename>
-            <style>lowercase</style>
+            <filename>lyrics/DejaVuSans-Bold.ttf</filename>
+            <style>uppercase</style>
             <linespacing>0.9</linespacing>
             <size>120</size>
         </font>
@@ -391,8 +391,8 @@
         </font>
         <font>
             <name>lyr13</name>
-            <filename>lyrics/SF Distant Galaxy.ttf</filename>
-            <style>lowercase</style>
+            <filename>lyrics/DejaVuSans-Bold.ttf</filename>
+            <style>uppercase</style>
             <linespacing>0.9</linespacing>
             <size>120</size>
         </font>
@@ -423,7 +423,7 @@
         </font>
         <font>
             <name>lyr15b</name>
-            <filename>lyrics/nasalization-rg.ttf</filename>
+            <filename>lyrics/DejaVuSansCondensed.ttf</filename>
             <style>bold</style>
             <size>56</size>
         </font>
@@ -441,7 +441,7 @@
         </font>
         <font>
             <name>lyrsh50</name>
-            <filename>lyrics/nasalization-rg.ttf</filename>
+            <filename>lyrics/DejaVuSansCondensed.ttf</filename>
             <style>bold</style>
             <size>74</size>
         </font>
@@ -730,8 +730,8 @@
         </font>
         <font>
             <name>lyr2</name>
-            <filename>lyrics/SF Distant Galaxy.ttf</filename>
-            <style>lowercase</style>
+            <filename>lyrics/DejaVuSans-Bold.ttf</filename>
+            <style>uppercase</style>
             <linespacing>0.9</linespacing>
             <size>120</size>
         </font>
@@ -777,7 +777,7 @@
         </font>
         <font>
             <name>lyr5b</name>
-            <filename>lyrics/nasalization-rg.ttf</filename>
+            <filename>lyrics/DejaVuSansCondensed.ttf</filename>
             <style>bold</style>
             <size>54</size>
         </font>
@@ -819,14 +819,14 @@
         </font>
         <font>
             <name>lyr8</name>
-            <filename>lyrics/SF Distant Galaxy.ttf</filename>
-            <style>lowercase</style>
+            <filename>lyrics/DejaVuSans-Bold.ttf</filename>
+            <style>uppercase</style>
             <linespacing>0.9</linespacing>
             <size>120</size>
         </font>
         <font>
             <name>lyr8b</name>
-            <filename>lyrics/nasalization-rg.ttf</filename>
+            <filename>lyrics/DejaVuSansCondensed.ttf</filename>
             <style>bold</style>
             <size>54</size>
         </font>
@@ -844,8 +844,8 @@
         </font>
         <font>
             <name>lyr10</name>
-            <filename>lyrics/SF Distant Galaxy.ttf</filename>
-            <style>lowercase</style>
+            <filename>lyrics/DejaVuSans-Bold.ttf</filename>
+            <style>uppercase</style>
             <linespacing>0.9</linespacing>
             <size>120</size>
         </font>
@@ -897,8 +897,8 @@
         </font>
         <font>
             <name>lyr13</name>
-            <filename>lyrics/SF Distant Galaxy.ttf</filename>
-            <style>lowercase</style>
+            <filename>lyrics/DejaVuSans-Bold.ttf</filename>
+            <style>uppercase</style>
             <linespacing>0.9</linespacing>
             <size>120</size>
         </font>
@@ -929,7 +929,7 @@
         </font>
         <font>
             <name>lyr15b</name>
-            <filename>lyrics/nasalization-rg.ttf</filename>
+            <filename>lyrics/DejaVuSansCondensed.ttf</filename>
             <style>bold</style>
             <size>56</size>
         </font>
@@ -947,7 +947,7 @@
         </font>
         <font>
             <name>lyrsh50</name>
-            <filename>lyrics/nasalization-rg.ttf</filename>
+            <filename>lyrics/DejaVuSansCondensed.ttf</filename>
             <style>bold</style>
             <size>74</size>
         </font>

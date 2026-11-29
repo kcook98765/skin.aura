@@ -54,7 +54,7 @@ tree comparison establishes these facts:
 - Inherited exact manifest: **1,806**, digest
   `0df24ff354c073cdf7a286d0d67f5467c54f6938ddc237d28aa12c28c6612812`.
   Its only further additions were the **four notices** below, not eight files.
-- The actual source tree has **eight added runtime paths since the anchor**:
+- Before the approved font delta, the source tree had **eight added runtime paths since the anchor**:
   those four notices and four campaign paths. The root notice is accounted for
   separately. No notice is removed or rewritten here.
 
@@ -65,10 +65,18 @@ tree comparison establishes these facts:
 | `resources/ICONMONSTR-LICENSE.txt` | `1080i/Custom_1143_LibraryMaintenance.xml` |
 | `resources/LEGACY-ASSET-NOTICES.txt` | `resources/library_overview.py` |
 
-Stage 14 also replaces current root `README` with **`README.md`**. The proposed
-manifest therefore contains **1,810 files**, SHA-256:
+Stage 14 also replaces current root `README` with **`README.md`**. The pre-font
+manifest contained **1,810 files**, SHA-256
+`b82f0287f7769d405d684039d23899bafb514a7e33e0d56a9353ea8c4a467546`.
 
-`b82f0287f7769d405d684039d23899bafb514a7e33e0d56a9353ea8c4a467546`
+The approved 2.2.0 BETA delta adds `fonts/lyrics/DejaVuSans-Bold.ttf`,
+`fonts/lyrics/DejaVuSansCondensed.ttf` and their shared `fonts/lyrics/DejaVu-LICENSE.txt`.
+It removes `fonts/lyrics/SF Distant Galaxy.ttf` and `fonts/lyrics/nasalization-rg.ttf`.
+The retired fonts' notices and the four reviewed notices above remain verbatim.
+See the [license review](THIRD-PARTY-LICENSE-REVIEW.md) for provenance and checksums.
+The only prior runtime files with changed bytes are `1080i/Font.xml` and the
+root third-party notice. The manifest now contains **1,811 files**, SHA-256
+`e61a770afa3d384606d53b546a18aff9a4d26944360a53605e90c31e6c964df7`.
 
 `RUNTIME_REVIEW_ADDITIONS` and `RUNTIME_REVIEW_REMOVALS` record the exact delta;
 receipts retain both. `runtime_path` admits **only** the exact Python path above
@@ -92,9 +100,16 @@ python3 -B -m unittest discover -s tools -p 'test_*.py' -v
 
 The output contains `skin.aura/`,
 `skin.aura-2.2.0-omega-stage14-private.zip` and private `receipt.json`.
-The builder snapshots bytes before output, sorts entries, fixes timestamps and
-normalizes modes (files 0644, directories 0755), then verifies CRC and source/
-stage/ZIP readback. It does **not** validate the add-on or authorize deployment.
+The builder snapshots bytes before output and writes a **file-only ZIP** in
+lexicographic member order under `skin.aura/`, with no explicit directory entries.
+Every member has Unix regular-file mode **0100644**, timestamp
+**1980-01-01 00:00:00**, and DEFLATE level **9** compression. The staging tree
+still contains directories normalized to **0755**, including those recorded in
+the receipt; staged files remain **0644**. The builder verifies the exact ZIP
+inventory/order, Unix type/mode, timestamp/compression, CRC and source/stage/ZIP
+content readback, plus staging directory modes and file inventory. Receipt
+structure and source/file/directory/hash semantics are preserved. The builder
+does **not** validate the add-on or authorize deployment.
 Retain artifact hashes and receipts privately outside Git. Branding work can
 change image bytes concurrently; receipts describe the bytes actually read,
 not an automatically frozen/release-qualified tree.
