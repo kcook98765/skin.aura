@@ -16,9 +16,15 @@ including the
 [`xbmc.gui` manifest](https://github.com/xbmc/xbmc/blob/a3a448d26b8d560a65655dab2cd122994dc4e146/addons/xbmc.gui/addon.xml).
 Moving development documentation is not a substitute for release-pinned source.
 
-The public **2.1.0 DEVELOPMENT CANDIDATE** label is an intended version, not proof
-of matching manifest and tooling bytes. Verify their agreement before packaging;
-the historical **2.0.23** baseline is a separate comparison artifact.
+The current public release remains **2.1.1 ALPHA**. Stage 14 freezes manifest
+and tooling version **`2.2.0`** for the forthcoming **2.2.0 BETA**; its build stays
+private pending owner approval of the exact manifest, adapter distribution,
+rights, unofficial admission and publication. **`2.1.90` remains the already
+qualified historical private version**; that qualification does not transfer
+to 2.2.0. A direct Python API **3.0.1** floor now
+declares the exact local overview script requirement, not a new platform claim.
+Verify agreement before packaging; the historical **2.0.23** baseline remains
+a separate comparison artifact with its historical README and bytes.
 Earlier Phase 2 results are recorded in [Testing](TESTING.md): 85 tests and 399 source
 checks passed, while the official Omega checker failed with five errors and
 three warnings. Phase 2 preserves
@@ -54,7 +60,7 @@ acceptance:
 | Confirmations / first home | Keep generic Yes/No confirmation behaviour separate from menu initialization; discover the confirmation regression tests along with the full suite. |
 | PVR / EPG | Preserve native event context and actions; the skin alone cannot establish backend feature support. |
 | Airing calendar | A library-oriented calendar using the current provider is not feature-identical to the old Next Aired guide. Empty or unavailable provider data must be handled. |
-| Backup | Use `script.xbmcbackup` with an explicitly configured destination, Add-on Data and custom asset folders. Do not claim compatibility with old Skin Helper archives. |
+| Backup | Use Backup 1.7.3 with a private destination and the two selective Advanced Aura/Skin Shortcuts sets in [Backup / Restore](BACKUP-RESTORE.md). Simple Add-on Data is broad. Estuary must be active before restore and through restart; switch back only afterward. Old Skin Helper archives are unsupported. |
 
 ## Official dependencies and optional enrichment
 

@@ -83,11 +83,12 @@ class DiscoveryWidget(unittest.TestCase):
                     ("reload", "0")])
                 self.assertIn("(Online, TMDb)", messages[label])
 
-    def test_direct_requirements_remain_the_reviewed_twelve(self):
+    def test_direct_requirements_remain_reviewed_twelve_plus_approved_python_core(self):
         imports = ET.parse(ROOT / "addon.xml").findall("requires/import")
-        self.assertEqual(len(imports), 12)
+        self.assertEqual(len(imports), 13)
         self.assertCountEqual([n.attrib for n in imports], [
-            dict(addon=addon, version=version) for addon, version in OFFICIAL_MINIMUMS.items()])
+            dict(addon=addon, version=version) for addon, version in OFFICIAL_MINIMUMS.items()
+        ] + [dict(addon="xbmc.python", version="3.0.1")])
 
     def test_discover_is_explicit_common_chooser_anchor_only(self):
         common = self.overrides.find("groupings/node[@label='32029']")

@@ -1,5 +1,38 @@
 # Testing status and procedure
 
+## Stage 14 source-only package preparation
+
+Current policy is documented in [Packaging](PACKAGING.md) and the sole primary
+[README.md](../README.md). The public release remains 2.1.1 ALPHA. The forthcoming
+**2.2.0 BETA** freeze uses numeric version `2.2.0`; its build remains private
+pending owner approval of the exact manifest, adapter distribution, rights,
+unofficial admission and publication. **`2.1.90` remains the already qualified
+historical private version**, not qualification of 2.2.0. The 1,810-file pinned
+list and digest remain unchanged; numeric ordering stays 2.1.1 < 2.1.90 < 2.2.0.
+Historical sections below retain their original versions/counts and results;
+they must not be interpreted as validation of the Stage 14 manifest or adapter.
+
+Full-suite command (offline; temporary build fixtures outside source):
+
+```sh
+python3 -B -m unittest discover -s tools -p 'test_*.py' -v
+```
+
+The suite covers strict membership/digest, unsafe paths and filesystem objects,
+unreviewed additions, current/historical README policies, the sole Python path,
+private identity rejection, deterministic ZIP/readback, all retained notices,
+manifest-only changes and public-guide links/safety facts. They are packaging
+checks alongside existing feature regressions, not Toolkit validation or runtime acceptance. Toolkit
+and native work are not performed by this source-only task.
+
+Affected documentation/notice regressions now use `README.md`, the private
+candidate version and 1,810 members. Notice tests retain the ten historical font
+notices and LICENSE.txt, plus exactly four later notices listed in Packaging.
+Manifest change/dependency comparisons use the permanent pre-campaign pin
+`145687548eee42efa8f84c65665f8b4eb4f9412e`, not moving HEAD. Unrelated historical
+checks remain unchanged. All prior warnings, checker failures and untested
+runtime/platform limits remain separately visible.
+
 ## Notice-only preparation results - 2026-10-20
 
 The simplified preparation changes only documentation, a shipped notice and
@@ -137,7 +170,7 @@ checked; that run is incomplete dependency evidence.
 The `preservation:baseline-runtime` assertion compares changes against the
 historical baseline and an explicit reviewed scope. Preserve unexpected-delta
 failures and review them rather than expanding the scope simply to force a pass.
-Verify candidate manifest and builder expectations agree on `2.1.0`; baseline
+Verify candidate manifest and builder expectations agree on `2.2.0`; baseline
 comparisons retain their historical `2.0.23` identity. The current-source exact
 payload list, `tools/runtime-files.txt`, must be present and match the runtime
 tree; an incomplete tooling checkout is not a successful validation environment.

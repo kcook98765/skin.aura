@@ -145,8 +145,10 @@ This is a bounded audit within the 32 reviewed runtime dependencies.
   [SystemGUIInfo][system-info] defines HasLocks and IsMaster at 541–542 and
   557–558. [RunScript][script] accepts a Python path and executes it
   asynchronously. The adapter uses
-  `special://skin/resources/library_overview.py` without a script extension,
-  manifest import or default `xbmcaddon.Addon()` context.
+  `special://skin/resources/library_overview.py` without a script extension
+  registration or default `xbmcaddon.Addon()` context. Stage 14 proposes
+  a direct `xbmc.python` 3.0.1 API import to declare this skin-owned Python
+  requirement; it does not add a script extension or change the adapter.
 
 ### Available and omitted capabilities
 
@@ -266,17 +268,16 @@ the final checkpoint test are still running, with no results claimed.
 - **Remaining A limits:** lock/failure recovery, rapid Refresh and
   exit-during-batch behavior, broader focus/visual coverage and representative
   large-library cost remain pending.
-- **Packaging approval pending:** the inherited manifest digest mismatch
-  remains unresolved. The Stage 3
-  `1080i/Custom_1141_SearchCategories.xml` entry remains unapproved. Stage 10 paths
-  `1080i/Custom_1142_LibraryOverview.xml`,
-  `1080i/Custom_1143_LibraryMaintenance.xml` and `resources/library_overview.py`
-  must be recorded in final-release packaging and require explicit
-  runtime-payload and pinned release-manifest approval.
-  Existing runtime edits include `1080i/SkinSettings.xml`,
-  `1080i/Includes_Labels.xml` and English strings. `tools/runtime-files.txt`,
-  package pins and `addon.xml` remain unchanged. Tests and this document stay
-  outside the runtime payload.
+- **Stage 14 private package proposal:** [Packaging](PACKAGING.md) records the
+  inherited digest discrepancy, four retained notices, four exact campaign
+  paths and current README.md rename. The pin is unchanged for the forthcoming
+  **2.2.0 BETA** freeze (numeric manifest version `2.2.0`), whose build stays private.
+  `2.1.90` remains the already qualified historical private version; its
+  qualification does not transfer to 2.2.0. The exact adapter is the
+  sole permitted runtime Python path; owner approval of the exact manifest, adapter
+  distribution, rights, unofficial admission and publication remains separate. Tests
+  and this document remain outside the payload. No adapter code changes or
+  new native acceptance are supplied by the packaging repair.
 - **Private-distribution review required:** one kdk unofficial Python policy
   warning flags the script in the skin. Its inclusion and execution need
   explicit review for private distribution. No official-repository package

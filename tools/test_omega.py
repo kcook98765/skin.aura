@@ -1049,15 +1049,25 @@ class PackagingRegressions(unittest.TestCase):
                              (parent / "two" / two["zip"]["name"]).read_bytes())
             self.assertTrue(one["zip"]["crc_verified"])
             self.assertTrue(one["zip"]["readback_tree_consistent"])
-            self.assertEqual(one["zip"]["name"], "skin.aura-2.1.0-omega-official-local.zip")
-            self.assertEqual(one["addon"]["version"], "2.1.0")
+            self.assertEqual(one["zip"]["name"], "skin.aura-2.2.0-omega-stage14-private.zip")
+            self.assertEqual(one["addon"]["version"], VERSION)
             self.assertEqual(set(one["files"]), set(source.files))
             self.assertEqual(json.loads((parent / "one/receipt.json").read_text()), one)
             with zipfile.ZipFile(parent / "one" / one["zip"]["name"]) as tree:
                 self.assertIsNone(tree.testzip())
+                self.assertEqual(tree.namelist(), ["skin.aura/" + name for name in sorted(source.files)])
                 for info in tree.infolist():
-                    self.assertEqual(stat.S_IMODE(info.external_attr >> 16), 0o755 if info.is_dir() else 0o644)
+                    self.assertFalse(info.is_dir())
+                    self.assertEqual(info.create_system, 3)
+                    self.assertEqual(info.external_attr, (stat.S_IFREG | 0o644) << 16)
                     self.assertEqual(info.date_time, (1980, 1, 1, 0, 0, 0))
+                    self.assertEqual(info.compress_type, zipfile.ZIP_DEFLATED)
+                    name = info.filename.removeprefix("skin.aura/")
+                    self.assertEqual(tree.read(info), source.read(name))
+                    self.assertEqual((parent / "one" / info.filename).read_bytes(), source.read(name))
+                for directory, mode in one["directories"].items():
+                    self.assertEqual(mode, "0755")
+                    self.assertEqual((parent / "one" / directory).stat().st_mode, stat.S_IFDIR | 0o755)
             with self.assertRaisesRegex(ValueError, "must not exist"):
                 build(source, parent / "one")
             baseline = build(self.source(parent / "source", baseline=True), parent / "baseline")

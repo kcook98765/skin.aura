@@ -137,8 +137,13 @@ class ResourcePackContracts(unittest.TestCase):
 
     def test_mandatory_dependencies_and_extension_points_unchanged(self):
         addon = ET.parse(ROOT / "addon.xml").getroot()
-        self.assertEqual([(n.get("addon"), n.get("version"), n.get("optional"))
-                          for n in addon.findall("requires/import")], [
+        dependencies = [(n.get("addon"), n.get("version"), n.get("optional"))
+                        for n in addon.findall("requires/import")]
+        # Stage 14 adds a direct core Python requirement; all other declarations
+        # retain their exact existing baseline, including order and duplicates.
+        self.assertEqual([d for d in dependencies if d[0] == "xbmc.python"],
+                         [("xbmc.python", "3.0.1", None)])
+        self.assertEqual([d for d in dependencies if d[0] != "xbmc.python"], [
             ("xbmc.gui", "5.17.0", None), ("script.skinshortcuts", "2.0.3", None),
             ("script.globalsearch", "9.0.5", None), ("script.image.resource.select", "0.0.5", None),
             ("resource.images.weathericons.white", "0.0.6", None),

@@ -9,10 +9,15 @@ import zipfile
 
 from build_omega import ROOT, build
 from check_omega import check_source
-from omega_common import FOCUSED_DELTA, ROOT_FILES, Source, parse_runtime_manifest
+from omega_common import FOCUSED_DELTA, ROOT_FILES, RUNTIME_REVIEW_ADDITIONS, Source, git, parse_runtime_manifest
 from test_omega import MemorySource
 
 NOTICE = "THIRD-PARTY-NOTICES.txt"
+RETAINED_NOTICES = frozenset({
+    "fonts/Apache-2.0.txt", "fonts/Roboto-Regular-LineSpacingMod-NOTICE.txt",
+    "resources/ICONMONSTR-LICENSE.txt", "resources/LEGACY-ASSET-NOTICES.txt",
+})
+PRE_CAMPAIGN = "145687548eee42efa8f84c65665f8b4eb4f9412e"
 FONT_NOTICES = frozenset("fonts/lyrics/" + name for name in (
     "BOXING License.txt", "Exo2 License.txt", "Fredoka One_license.txt",
     "Geomancy License.txt", "Luckiest Guy_LICENSE.txt", "Poller One_licence.txt",
@@ -28,14 +33,14 @@ class NoticeRegressions(unittest.TestCase):
         # Keep explicit fixture membership: MemorySource must never invent a
         # missing notice, or an omission regression would give a false pass.
         cls.data = {name: cls.source.read(name) for name in cls.source.files
-                    if Path(name).suffix.lower() in (".xml", ".xsp", ".po") or name == NOTICE}
+                    if Path(name).suffix.lower() in (".xml", ".xsp", ".po") or name in RUNTIME_REVIEW_ADDITIONS}
         cls.original = {name: cls.source.original(name) for name in cls.source.original_files
                         if Path(name).suffix.lower() in (".xml", ".xsp", ".po")}
 
     def test_candidate_packages_notice_verbatim_and_preserves_all_supplied_licenses(self):
         source = self.source
         self.assertIn(NOTICE, source.files)
-        self.assertEqual(len(source.files), 1802)
+        self.assertEqual(len(source.files), 1309)
         supplied = {name for name in source.original_files
                     if name.startswith("fonts/") and Path(name).suffix.lower() in (".txt", ".pdf")}
         self.assertEqual(supplied, FONT_NOTICES)
@@ -43,19 +48,20 @@ class NoticeRegressions(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="aura-notices-", dir=tempfile.gettempdir()) as temporary:
             output = Path(temporary) / "candidate"
             receipt = build(source, output)
-            self.assertEqual(receipt["file_count"], 1802)
-            self.assertEqual(receipt["addon"]["version"], "2.1.0")
+            self.assertEqual(receipt["file_count"], 1309)
+            self.assertEqual(receipt["addon"]["version"], "2.2.0")
             with zipfile.ZipFile(output / receipt["zip"]["name"]) as archive:
                 notice = (ROOT / NOTICE).read_bytes()
                 self.assertEqual(archive.read("skin.aura/" + NOTICE), notice)
                 self.assertEqual((output / "skin.aura" / NOTICE).read_bytes(), notice)
                 self.assertEqual(receipt["files"][NOTICE]["sha256"], hashlib.sha256(notice).hexdigest())
                 addon = ET.fromstring(archive.read("skin.aura/addon.xml"))
-                self.assertEqual(addon.get("version"), "2.1.0")
+                self.assertEqual(addon.get("version"), "2.2.0")
                 self.assertIn(b"development candidate", notice)
-                for name in sorted(supplied | {"LICENSE.txt"}):
+                for name in sorted(supplied | {"LICENSE.txt"} | RETAINED_NOTICES):
                     with self.subTest(preserved=name):
-                        original = source.original(name)
+                        original = (git(ROOT, "show", PRE_CAMPAIGN + ":" + name)
+                                    if name in RETAINED_NOTICES else source.original(name))
                         self.assertEqual(source.read(name), original)
                         self.assertEqual(archive.read("skin.aura/" + name), original)
                         self.assertEqual((output / "skin.aura" / name).read_bytes(), original)
@@ -64,8 +70,9 @@ class NoticeRegressions(unittest.TestCase):
                                   if not name.endswith("/")}, set(source.files))
                 self.assertFalse(any(name.startswith(("docs/", "tools/", ".local/", "private/"))
                                      for name in receipt["files"]))
-            print("Candidate notices: 1802 files; version=2.1.0; notice verbatim; "
-                  "10 supplied font notices + LICENSE.txt byte-identical to 203aba5")
+            print("Candidate notices: 1309 files; version=2.2.0; notice verbatim; "
+                  "10 supplied font notices + LICENSE.txt byte-identical to 203aba5; "
+                  "four retained notices byte-identical to " + PRE_CAMPAIGN)
 
     def test_candidate_checker_requires_notice_without_changing_baseline_notice_requirement(self):
         fixture = dict(self.data)

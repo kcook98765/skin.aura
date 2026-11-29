@@ -1,6 +1,7 @@
-<addon id="skin.aura" name="Aura" provider-name="kcook98765" version="2.1.1">
+<addon id="skin.aura" name="Aura" provider-name="kcook98765" version="2.2.0">
     <requires>
         <import addon="xbmc.gui" version="5.17.0" />
+        <import addon="xbmc.python" version="3.0.1" />
         <import addon="script.skinshortcuts" version="2.0.3"/>
         <import addon="script.globalsearch" version="9.0.5"/>
         <import addon="script.image.resource.select" version="0.0.5"/>
@@ -28,11 +29,6 @@
         <assets>
             <icon>icon.png</icon>
             <fanart>fanart.jpg</fanart>
-            <screenshot>resources/screenshot-01.jpg</screenshot>
-            <screenshot>resources/screenshot-02.jpg</screenshot>
-            <screenshot>resources/screenshot-03.jpg</screenshot>
-            <screenshot>resources/screenshot-04.jpg</screenshot>
-            <screenshot>resources/screenshot-05.jpg</screenshot>
         </assets>
     </extension>
 </addon>

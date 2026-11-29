@@ -1,5 +1,14 @@
 # Bounded Omega source-publication proposal
 
+**Historical proposal below, not a current publication instruction.** The public
+release is now 2.1.1 ALPHA as pinned in [README.md](../README.md). Stage 14 freezes
+the forthcoming **2.2.0 BETA** at numeric version `2.2.0`; its build remains private.
+**`2.1.90` remains the already qualified historical private version**, not
+qualification of 2.2.0. The owner must separately approve the exact manifest,
+Python adapter distribution, rights, unofficial admission and publication. No steps below are
+executed or authorized by Stage 14 package preparation. Counts and checker
+statements below belong to the earlier proposal, not fresh Stage 14 validation.
+
 Aura 2.1.0 is a personal Kodi 21.3 continuation and a **development candidate**,
 not an officially validated release. Keep its implementation and appearance.
 This proposal authorizes no commit, push, repository-setting change or release.
@@ -23,18 +32,16 @@ source-hosting requirements.
 
 The actual remaining source concerns are the inherited asset restrictions and
 permission gaps listed in [THIRD-PARTY-NOTICES.txt](../THIRD-PARTY-NOTICES.txt).
-In particular, the supplied SF Distant Galaxy and Nasalization terms do not
-establish public skin-bundling permission. The other disclosed icon/font/flag
-and artwork questions remain unresolved. A notice, personal purpose or an
-existing public copy does not supply missing rights. This proposal does not
-declare the source cleared for redistribution or require an unrelated redesign.
+The scoped changes removes five restricted or uncleared font binaries, the Knavs
+flag collection, decorative commercial-art previews and inherited screenshots.
+The existing licensed DejaVu faces fill the affected lyrics slots. The
+remaining inherited branding finding requires an exact disposition
+through the repository's approval contract.
 
-An installable release additionally needs representative runtime acceptance,
-honest compatibility claims, and resolution of applicable checker findings.
-The official Omega checker currently fails five legacy 1366x768 screenshots
-and reports three warnings (two offline URLs and the retained font-license PDF).
-An official repository submission needs compliant screenshots and review; a
-local test ZIP is not that submission or a validated release.
+An installable release also needs representative runtime acceptance, honest
+compatibility claims and an independent disposition of applicable checker
+findings. The five inherited screenshot dimension errors belong to the prior
+candidate. The current Beta package omits those screenshots.
 
 ## Proposed later publication steps - approval required
 
