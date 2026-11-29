@@ -47,8 +47,8 @@ license terms. See the [upstream license](https://dejavu-fonts.github.io/License
 
 Both Aura fontsets retain the existing lyrics font identifiers and spacing.
 DejaVu Sans Bold uses uppercase styling to match the old capital-shaped
-glyphs. Its four large display slots use size 108 to match cap height and
-keep adjacent lines separate. The Condensed Book face keeps
+glyphs. The large display slots use size 108, with size 96 in the two layouts
+where main and secondary lyrics share vertical space. The Condensed Book face keeps
 the existing bold styling for the Nasalization slots. Both replacements cover
 all printable code points supported by the respective old face.
 
