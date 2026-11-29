@@ -26,13 +26,18 @@ RUNTIME_REVIEW_ADDITIONS = frozenset({
     "fonts/lyrics/DejaVuSans-Bold.ttf", "fonts/lyrics/DejaVuSansCondensed.ttf",
     "fonts/lyrics/DejaVu-LICENSE.txt",
 })
-RUNTIME_REVIEW_REMOVALS = frozenset({
+MATERIAL_EXCLUSIONS = Path(__file__).with_name("runtime-material-exclusions.txt").read_bytes()
+MATERIAL_EXCLUSIONS_SHA256 = "cdb86e7f6af259528207a7af36454491452b215e9b9f62beb9286821e69da439"
+if hashlib.sha256(MATERIAL_EXCLUSIONS).hexdigest() != MATERIAL_EXCLUSIONS_SHA256:
+    raise ValueError("Runtime material exclusions differ from reviewed approval")
+MATERIAL_RUNTIME_REMOVALS = frozenset(MATERIAL_EXCLUSIONS.decode("utf-8").splitlines())
+RUNTIME_REVIEW_REMOVALS = MATERIAL_RUNTIME_REMOVALS | frozenset({
     "README", "fonts/lyrics/SF Distant Galaxy.ttf", "fonts/lyrics/nasalization-rg.ttf",
 })
 PYTHON_RUNTIME = "resources/library_overview.py"
 # Membership approval, not content hashes: a new path review must update both
 # this pin and the exact manifest. Never regenerate approval during a build.
-RUNTIME_MANIFEST_SHA256 = "e61a770afa3d384606d53b546a18aff9a4d26944360a53605e90c31e6c964df7"
+RUNTIME_MANIFEST_SHA256 = "1ed3e4e3d4b95dfef6782f7a7cc6e605d525a3ce7f1d330ace5f379e3707e10d"
 DIRECTORIES = (
     "1080i", "colors", "extras", "fonts", "language", "media", "resources",
     "shortcuts", "themes",
@@ -56,7 +61,8 @@ ADDED_RUNTIME = frozenset("1080i/" + name + ".xml" for name in (
 FOCUSED_DELTA = frozenset((
     "addon.xml", "README", "README.md", "changelog.txt", "shortcuts/overrides.xml",
     *RUNTIME_REVIEW_ADDITIONS, *RUNTIME_REVIEW_REMOVALS,
-    "1080i/Font.xml",
+    "1080i/Font.xml", "1080i/Custom_1117_EnableViews.xml",
+    *(f"extras/albumbacks/{i}.jpg" for i in range(10)),
     # New calendar/PVR/settings labels in the three bundled locales.
     "language/resource.language.en_gb/strings.po", "language/resource.language.en_us/strings.po",
     "language/resource.language.de_de/strings.po",

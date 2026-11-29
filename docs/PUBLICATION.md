@@ -32,19 +32,16 @@ source-hosting requirements.
 
 The actual remaining source concerns are the inherited asset restrictions and
 permission gaps listed in [THIRD-PARTY-NOTICES.txt](../THIRD-PARTY-NOTICES.txt).
-SF Distant Galaxy and Nasalization have been replaced in current source by
-the licensed DejaVu Sans Bold and DejaVu Sans Condensed Book faces. The
-original font notices remain with the project history. The other disclosed icon/font/flag
-and artwork questions remain unresolved. A notice, personal purpose or an
-existing public copy does not supply missing rights. This proposal does not
-declare the source cleared for redistribution or require an unrelated redesign.
+The scoped changes removes five restricted or uncleared font binaries, the Knavs
+flag collection, decorative commercial-art previews and inherited screenshots.
+The existing licensed DejaVu faces fill the affected lyrics slots. The
+remaining inherited icon and branding findings require an exact disposition
+through the repository's approval contract.
 
-An installable release additionally needs representative runtime acceptance,
-honest compatibility claims, and resolution of applicable checker findings.
-The official Omega checker currently fails five legacy 1366x768 screenshots
-and reports three warnings (two offline URLs and the retained font-license PDF).
-An official repository submission needs compliant screenshots and review; a
-local test ZIP is not that submission or a validated release.
+An installable release also needs representative runtime acceptance, honest
+compatibility claims and an independent disposition of applicable checker
+findings. The five inherited screenshot dimension errors belong to the prior
+candidate. The current Beta package omits those screenshots.
 
 ## Proposed later publication steps - approval required
 

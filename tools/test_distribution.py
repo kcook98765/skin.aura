@@ -18,7 +18,7 @@ class DistributionContracts(unittest.TestCase):
             one = build(source, parent / "one")
             two = build(Source(ROOT), parent / "two")
             self.assertEqual(one, two)
-            self.assertEqual(one["file_count"], 1811)
+            self.assertEqual(one["file_count"], 1307)
             self.assertEqual(one["addon"]["version"], VERSION)
             self.assertIn("stage14-private", one["zip"]["name"])
             with zipfile.ZipFile(parent / "one" / one["zip"]["name"]) as archive:
@@ -45,7 +45,7 @@ class DistributionContracts(unittest.TestCase):
         self.assertNotRegex(readme, r"!\[[^\]]*\]\([^)]*screenshot")
         self.assertRegex(readme, r"\A# [^\n]+\n\n!\[[^\]]+\]\(fanart\.jpg\)")
 
-    def test_manifest_changes_are_only_private_version_and_python_floor(self):
+    def test_manifest_changes_cover_version_python_floor_and_removed_screenshots(self):
         current = ET.parse(ROOT / "addon.xml").getroot()
         original = ET.fromstring(git(ROOT, "show", "145687548eee42efa8f84c65665f8b4eb4f9412e:addon.xml"))
         self.assertEqual(current.get("version"), VERSION)
@@ -53,6 +53,11 @@ class DistributionContracts(unittest.TestCase):
         self.assertEqual(python.attrib, {"addon": "xbmc.python", "version": "3.0.1"})
         current.find("requires").remove(python)
         current.set("version", original.get("version"))
+        self.assertFalse(current.findall(".//screenshot"))
+        assets = original.find(".//assets")
+        self.assertEqual(len(assets.findall("screenshot")), 5)
+        for screenshot in assets.findall("screenshot"):
+            assets.remove(screenshot)
         ET.indent(current)
         ET.indent(original)
         self.assertEqual(ET.tostring(current), ET.tostring(original))

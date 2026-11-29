@@ -74,9 +74,16 @@ The approved 2.2.0 BETA delta adds `fonts/lyrics/DejaVuSans-Bold.ttf`,
 It removes `fonts/lyrics/SF Distant Galaxy.ttf` and `fonts/lyrics/nasalization-rg.ttf`.
 The retired fonts' notices and the four reviewed notices above remain verbatim.
 See the [license review](THIRD-PARTY-LICENSE-REVIEW.md) for provenance and checksums.
-The only prior runtime files with changed bytes are `1080i/Font.xml` and the
-root third-party notice. The manifest now contains **1,811 files**, SHA-256
+That candidate changed `1080i/Font.xml` and the root third-party notice.
+The intermediate manifest contained **1,811 files**, SHA-256
 `e61a770afa3d384606d53b546a18aff9a4d26944360a53605e90c31e6c964df7`.
+
+The material clearance delta removes 504 reviewed paths listed in
+`tools/runtime-material-exclusions.txt`. The existing licensed fonts fill the
+removed lyrics slots. Audio and subtitle language codes replace the flag PNGs.
+The view settings keep their toggles, the album fallback files use the existing
+Aura geometry and inherited screenshots are omitted. The manifest contains
+**1,307 files**, SHA-256 `1ed3e4e3d4b95dfef6782f7a7cc6e605d525a3ce7f1d330ace5f379e3707e10d`.
 
 `RUNTIME_REVIEW_ADDITIONS` and `RUNTIME_REVIEW_REMOVALS` record the exact delta;
 receipts retain both. `runtime_path` admits **only** the exact Python path above

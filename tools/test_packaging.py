@@ -264,7 +264,10 @@ class ReviewedInventoryRegressions(unittest.TestCase):
             "fonts/lyrics/DejaVu-LICENSE.txt",
         }
         retired = {"fonts/lyrics/SF Distant Galaxy.ttf", "fonts/lyrics/nasalization-rg.ttf"}
-        inherited = (current - campaign - {"README.md"} - replacements) | {"README"} | retired
+        prior = set(parse_runtime_manifest(git(ROOT, "show", "1409adb:tools/runtime-files.txt")))
+        self.assertEqual(prior - current, set(git(ROOT, "show", "2a08ad2:tools/runtime-exclusions.txt")
+                         .decode().splitlines()) - retired)
+        inherited = (prior - campaign - {"README.md"} - replacements) | {"README"} | retired
         def digest(paths):
             return hashlib.sha256(("\n".join(sorted(paths)) + "\n").encode()).hexdigest()
         self.assertEqual(len(inherited), 1806)
@@ -290,13 +293,15 @@ class ReviewedInventoryRegressions(unittest.TestCase):
             "fonts/lyrics/DejaVu-LICENSE.txt",
         }
         removals = {"README", "fonts/lyrics/SF Distant Galaxy.ttf", "fonts/lyrics/nasalization-rg.ttf"}
+        prior = set(parse_runtime_manifest(git(ROOT, "show", "1409adb:tools/runtime-files.txt")))
+        removals |= prior - set(source.files)
         self.assertEqual(RUNTIME_REVIEW_ADDITIONS, additions)
         self.assertEqual(RUNTIME_REVIEW_REMOVALS, removals)
         self.assertEqual(len(reviewed), 1801)
         self.assertTrue(reviewed.isdisjoint(RUNTIME_REVIEW_ADDITIONS))
         self.assertEqual(set(source.files) - reviewed, additions)
         self.assertEqual(reviewed - set(source.files), removals)
-        self.assertEqual(len(source.files), 1811)
+        self.assertEqual(len(source.files), 1307)
         self.assertEqual(set(source.files),
                          (source.original_files - REMOVED_RUNTIME - RUNTIME_REVIEW_REMOVALS) | ADDED_RUNTIME)
         self.assertEqual(parse_runtime_manifest((ROOT / RUNTIME_MANIFEST).read_bytes()), source.files)

@@ -18,13 +18,21 @@ them; it neither replaces their terms nor grants permission.
   they document retired assets, not current dependencies or replacement terms.
   Product-bundling/public-sharing restrictions remain relevant to retained Git
   history and old archives; removal supplies no retroactive permission.
-- Geomancy's unmodified/no-renaming condition, BOXING's limited-use conditions
-  and The Bold Font's unclear redistribution grant remain disclosed.
-- iconmonstr permits application-design use but has redistribution restrictions;
-  applicable source/downstream permission and asset mapping remain unresolved.
-- Language flags contain a separate non-profitable/opensource condition. Some
-  inherited photographs, previews and other artwork lack established provenance.
-  Trademark rights are separate from copyright and project licensing.
+- The Geomancy, BOXING and The Bold Font binaries are absent from the current
+  candidate. Their supplied notices remain. Existing DejaVu faces fill their
+  lyrics slots and preserve printable glyph coverage.
+- Aura displays Kodi language codes in its audio and subtitle rows. The Knavs
+  PNGs are absent from the candidate. Their original notice remains.
+- The ten album fallbacks use the geometric compositions from source commit
+  `2a08ad2`. Eleven commercial-art view previews, two unused photos and five
+  inherited screenshots are omitted.
+- The current package still includes inherited icon images. The original
+  attribution to iconmonstr covers an incomplete file mapping. Application
+  use terms and transfer restrictions need an exact distribution disposition.
+- Current Aura splash and icon carry the original wordmark, the Matrix changes
+  by Muhammad Hussein Ammari (xmha97), and the Omega edit. The original Aura
+  project grant covers licensor-controlled content. The inherited blue Matrix
+  background and any third-party layers lack independent rights verification.
 
 ## Approved 2.2.0 BETA font delta and provenance
 
@@ -58,16 +66,13 @@ asset notices and all other supplied notices remain byte-identical.
 
 ## Current scope
 
-This is a personal continuation for Kodi 21.3, not a comprehensive historical
-rights-reconstruction project. Only the two font binaries are replaced as
-approved above; no other fonts, icons, flags, artwork or original notices change.
-No further broad asset investigations are scheduled under the current scope.
+The minimal material clearance retains both current Omega branding files.
+The owner accepts the outstanding provenance findings. The distribution
+repository's exact Alpha exceptions cover their original artifacts. The
+retained Beta branding still needs affirmative rights evidence or a separately
+reviewed artifact-specific repository admission policy. Repository admission
+does not grant underlying third-party rights.
 
-These boundaries do not erase restrictions or certify compliance. Public source
-and ZIP distribution still require applicable permission. Any specific asset
-change or rights-resolution work needs a separate decision. Deleting a file at
-a future branch tip would not remove it from retained Git history.
-
-See [Publication](PUBLICATION.md) for the separation between development-source
-publication and installable-release requirements. No source push or release
-is authorized by these documents.
+See [Publication](PUBLICATION.md) for the source and installable-release
+workflow. Remaining evidence and deferred material work are tracked in
+[Aura issue #59](https://github.com/kcook98765/skin.aura/issues/59).
