@@ -28,7 +28,8 @@ class DocumentationRegressions(unittest.TestCase):
                        "authorizes no commit", "Historical tags"):
             self.assertIn(phrase, proposal)
         self.assertIn("not themselves GitHub", proposal)
-        self.assertIn("do not erase restrictions", (ROOT / "docs/THIRD-PARTY-LICENSE-REVIEW.md").read_text())
+        self.assertIn("does not grant underlying third-party rights",
+                      (ROOT / "docs/THIRD-PARTY-LICENSE-REVIEW.md").read_text())
 
     def test_shipped_notice_names_all_existing_font_notices_and_restrictions(self):
         notice = (ROOT / NOTICE).read_text()
@@ -36,7 +37,7 @@ class DocumentationRegressions(unittest.TestCase):
             self.assertIn(name, notice)
         for phrase in ("LICENSE.txt", "not legal advice or a new license",
                        "does not satisfy them or authorize", "iconmonstr.com",
-                       "Nasalization", "SF Distant Galaxy", "media/lang/",
+                       "Nasalization", "SF Distant Galaxy", "Removed the Knavs language flag PNGs",
                        "499b3044d358c6b26d7be826482df43dc4f15d26"):
             self.assertIn(phrase, notice)
 
