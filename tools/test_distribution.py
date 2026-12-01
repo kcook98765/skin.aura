@@ -45,7 +45,7 @@ class DistributionContracts(unittest.TestCase):
         self.assertNotRegex(readme, r"!\[[^\]]*\]\([^)]*screenshot")
         self.assertRegex(readme, r"\A# [^\n]+\n\n!\[[^\]]+\]\(fanart\.jpg\)")
 
-    def test_manifest_changes_cover_version_python_floor_and_removed_screenshots(self):
+    def test_manifest_changes_cover_version_python_floor_forum_and_removed_screenshots(self):
         current = ET.parse(ROOT / "addon.xml").getroot()
         original = ET.fromstring(git(ROOT, "show", "145687548eee42efa8f84c65665f8b4eb4f9412e:addon.xml"))
         self.assertEqual(current.get("version"), VERSION)
@@ -53,6 +53,10 @@ class DistributionContracts(unittest.TestCase):
         self.assertEqual(python.attrib, {"addon": "xbmc.python", "version": "3.0.1"})
         current.find("requires").remove(python)
         current.set("version", original.get("version"))
+        metadata = "extension[@point='xbmc.addon.metadata']"
+        forum, = current.findall(f"{metadata}/forum")
+        self.assertEqual(forum.text, "https://forum.kodi.tv/showthread.php?tid=389836")
+        forum.text = original.findtext(f"{metadata}/forum")
         self.assertFalse(current.findall(".//screenshot"))
         assets = original.find(".//assets")
         self.assertEqual(len(assets.findall("screenshot")), 5)
