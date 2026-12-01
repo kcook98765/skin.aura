@@ -4,6 +4,8 @@
 
 **Aura 2.2.0 BETA** continues [jurialmunkey’s original Aura skin](https://github.com/jurialmunkey/skin.aura) for Kodi 21 Omega. It keeps Aura’s horizontal Home menu, customizable widgets and remote-friendly layout.
 
+**Kodi Forum:** [Project discussion](https://forum.kodi.tv/showthread.php?tid=389836) for community questions and feedback.
+
 ## Install or update
 
 **Use [kcook-lab-repo](https://github.com/kcook98765/kcook-lab-repo#readme)** for installation and future updates.
@@ -46,4 +48,4 @@ Aura was created by **jurialmunkey** with its original contributors. **kcook9876
 
 For problems, include your Kodi version, platform and steps in [GitHub Issues](https://github.com/kcook98765/skin.aura/issues). Remove private details from screenshots and logs.
 
-[Original Aura discussion](https://forum.kodi.tv/showthread.php?tid=328558) · [Kodi Lab discussion](https://forum.kodi.tv/showthread.php?tid=388999)
+[Original upstream Aura discussion](https://forum.kodi.tv/showthread.php?tid=328558) · [Kodi Lab development background](https://forum.kodi.tv/showthread.php?tid=388999)
