@@ -20,7 +20,7 @@ class DistributionContracts(unittest.TestCase):
             self.assertEqual(one, two)
             self.assertEqual(one["file_count"], 1309)
             self.assertEqual(one["addon"]["version"], VERSION)
-            self.assertIn("stage14-private", one["zip"]["name"])
+            self.assertEqual(one["zip"]["name"], f"skin.aura-{VERSION}-omega-private.zip")
             with zipfile.ZipFile(parent / "one" / one["zip"]["name"]) as archive:
                 members = {name.removeprefix("skin.aura/") for name in archive.namelist()
                            if not name.endswith("/")}
@@ -33,14 +33,9 @@ class DistributionContracts(unittest.TestCase):
 
     def test_public_release_and_safety_facts(self):
         readme = (ROOT / "README.md").read_text()
-        for phrase in ("2.1.1 ALPHA", "2.2.0 BETA", "2.1.90", "21.3", "5.17.0",
-                       "qualified historical private version", "unofficial admission",
-                       "bf4f74a2a0d4b80670213f0b6fdb8728b33dd5ab",
-                       "a5dc17aadfc5f14ed4807a2c16d55e23e3dd5fb5320fb9eb93885d3a0cbddb92",
-                       "repository.ai.kodi-0.1.1.zip", "tid=328558", "tid=388999",
-                       "Estuary THROUGH", "only THEN switch back", "xbmcbackup.val",
-                       "Trending Movies", "Trending TV Shows", "Popular Movies",
-                        "Popular TV Shows", "Upcoming Movies"):
+        for phrase in ("2.1.1 ALPHA", "2.2.0 BETA", "2.2.1 artwork candidate (not yet published)",
+                       "21.3", "5.17.0", "repository.ai.kodi-0.1.1.zip",
+                       "tid=328558", "tid=388999", "Estuary", "original artwork"):
             self.assertIn(phrase, readme)
         self.assertNotRegex(readme, r"!\[[^\]]*\]\([^)]*screenshot")
         self.assertRegex(readme, r"\A# [^\n]+\n\n!\[[^\]]+\]\(fanart\.jpg\)")

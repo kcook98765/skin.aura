@@ -63,7 +63,7 @@ def build(source, output):
             stream.write(data)
         path.chmod(0o644)
         files[name] = {"sha256": sha256(data), "size": len(data), "mode": "0644"}
-    label = "omega-baseline-local" if source.baseline else "omega-stage14-private"
+    label = "omega-baseline-local" if source.baseline else "omega-private"
     archive = output / ("skin.aura-" + version + "-" + label + ".zip")
     entries = {"skin.aura/" + name: data for name, data in payload.items()}
     with zipfile.ZipFile(archive, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as tree:

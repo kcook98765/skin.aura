@@ -1,3 +1,6 @@
+[B]2.2.1[/B]
+Replace the icon and splash artwork with original Aura artwork. No changes to skin behavior or dependency requirements.
+
 [B]2.1.1[/B]
 Fix episode video-info cast portraits inheriting season posters from the underlying library view.
 

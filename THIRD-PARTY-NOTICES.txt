@@ -1,4 +1,4 @@
-Aura 2.2.0 BETA - development candidate
+Aura 2.2.1 BETA - development candidate
 Third-party attribution and known licensing limitations
 
 Original Aura: jurialmunkey, https://github.com/jurialmunkey/skin.aura
@@ -91,8 +91,11 @@ CURRENT MATERIAL DISPOSITION
   two inherited unused photos and five inherited screenshots were omitted.
 - The original AURA treatment is credited to jurialmunkey. Muhammad Hussein
   Ammari (xmha97) prepared the Matrix revisions in 2022. The Omega subtitle
-  edits are part of the kcook98765 continuation. The retained Omega branding
-  still has unresolved inherited background and wordmark provenance.
+  edits are part of the kcook98765 continuation. These credits document the
+  earlier versions. In 2.2.1, both the old backdrop and wordmark are removed
+  from icon.png and fanart.jpg. Their replacements are original geometric art,
+  reproducible from tools/render_original_branding.py with no external font,
+  image, template or glyph source. They follow the existing project license.
 
 - Reused picker filenames now contain generic Material Design Icons 7.4.47
   by Pictogrammers and credited contributors under Apache License 2.0.
@@ -105,5 +108,6 @@ CURRENT MATERIAL DISPOSITION
 Publishing raw files on GitHub and distributing an installable ZIP both involve
 redistribution. Acknowledging restrictions does not satisfy them or authorize
 publication. Existing public history, personal use, candidate status and a
-successful build/checker run do not establish permission. The remaining
-inherited branding finding are tracked in Aura issue #59.
+successful build/checker run do not establish permission. The historical
+branding finding is tracked in Aura issue #59; removing the prior art from
+2.2.1 does not alter older archives or grant rights for those archives.

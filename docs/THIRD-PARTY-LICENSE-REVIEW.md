@@ -31,10 +31,10 @@ them; it neither replaces their terms nor grants permission.
   notices remain in the package for historical attribution. The pinned
   [mapping and attribution notice](../resources/MATERIAL-DESIGN-ICONS-NOTICE.txt)
   identifies every raster conversion, including generic stand-ins for logos.
-- Current Aura splash and icon carry the original wordmark, the Matrix changes
-  by Muhammad Hussein Ammari (xmha97), and the Omega edit. The original Aura
-  project grant covers licensor-controlled content. The inherited blue Matrix
-  background and any third-party layers lack independent rights verification.
+- Aura 2.2.1 replaces both inherited branding images and their wordmark with
+  original artwork generated solely from shapes and gradients. See
+  [artwork provenance](ORIGINAL-BRANDING-221.md). The inherited blue Matrix
+  background is still present in historical artifacts, not in the 2.2.1 payload.
 
 ## Approved 2.2.0 BETA font delta and provenance
 
@@ -68,12 +68,10 @@ asset notices and all other supplied notices remain byte-identical.
 
 ## Current scope
 
-The minimal material clearance retains both current Omega branding files.
-The owner accepts the outstanding provenance findings. The distribution
-repository's exact Alpha exceptions cover their original artifacts. The
-retained Beta branding still needs affirmative rights evidence or a separately
-reviewed artifact-specific repository admission policy. Repository admission
-does not grant underlying third-party rights.
+The replacement closes the specific source-of-backdrop concern for the 2.2.1
+artwork, not for older builds. All other inherited licensing and publication
+review requirements still apply. Repository admission does not grant underlying
+third-party rights.
 
 See [Publication](PUBLICATION.md) for the source and installable-release
 workflow. Remaining evidence and deferred material work are tracked in

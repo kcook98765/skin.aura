@@ -1,4 +1,6 @@
-# Private Stage 14 package preparation
+# Historical private Stage 14 packaging
+
+For the current 2.2.1 artwork candidate, see [its build notes](ORIGINAL-BRANDING-221.md). The Stage 14 version and filename references below describe 2.2.0 history.
 
 **2.2.0 BETA version freeze; forthcoming, private build only. PUBLIC DISTRIBUTION
 BLOCKERS remain unresolved.** The owner must separately approve the exact manifest,

@@ -6,6 +6,13 @@
 
 **Kodi Forum:** [Project discussion](https://forum.kodi.tv/showthread.php?tid=389836) for community questions and feedback.
 
+## 2.2.1 artwork candidate (not yet published)
+
+The candidate replaces the Aura icon and default splash with original artwork.
+Skin layouts, features, settings and dependency declarations are unchanged.
+The install instructions below describe the existing public release.
+See [artwork provenance and build notes](docs/ORIGINAL-BRANDING-221.md).
+
 ## Install or update
 
 **Use [kcook-lab-repo](https://github.com/kcook98765/kcook-lab-repo#readme)** for installation and future updates.

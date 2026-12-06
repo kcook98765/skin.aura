@@ -10,12 +10,12 @@ import subprocess
 import tarfile
 
 START = "203aba5"
-VERSION = "2.2.0"
+VERSION = "2.2.1"
 BASELINE_VERSION = "2.0.23"
 RUNTIME_MANIFEST = "tools/runtime-files.txt"
 RUNTIME_REVIEW_COMMIT = "2402785e7f5e16184955a5bc1f1e92ef666fb7da"
 # The import remains the anchor. These exact membership changes are proposed
-# for the 2.2.0 candidate. Distribution requires independent approval.
+# for the Omega fallback-art successor; the runtime membership is unchanged.
 RUNTIME_REVIEW_ADDITIONS = frozenset({
     "THIRD-PARTY-NOTICES.txt", "README.md",
     "fonts/Apache-2.0.txt", "fonts/Roboto-Regular-LineSpacingMod-NOTICE.txt",
