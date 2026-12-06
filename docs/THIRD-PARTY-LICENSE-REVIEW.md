@@ -70,8 +70,8 @@ asset notices and all other supplied notices remain byte-identical.
 
 The replacement closes the specific source-of-backdrop concern for the 2.2.1
 artwork, not for older builds. All other inherited licensing and publication
-review requirements still apply. Repository admission does not grant underlying
-third-party rights.
+review requirements still apply.
+Repository admission does not grant underlying third-party rights.
 
 See [Publication](PUBLICATION.md) for the source and installable-release
 workflow. Remaining evidence and deferred material work are tracked in
