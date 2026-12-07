@@ -4,6 +4,7 @@
 import argparse
 import ast
 import copy
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -56,6 +57,62 @@ INFO_BLUR_WINDOWS = (("DialogAddonInfo", "addoninformation"), ("DialogMusicInfo"
                      ("DialogVideoInfo", "movieinformation"))
 ENABLED_HELPERS = ("script.skin.info.service", "script.embuary.helper", "script.embuary.info",
                    "plugin.video.themoviedb.helper")
+
+
+# Exact already-published 2.2.0 bytes plus the reviewed 2.2.1 artwork and
+# notice-only font delta. These are not additional unrestricted writable paths.
+PRESERVATION_PINS = Path(__file__).with_name("omega-221-reviewed-preservation.json").read_bytes()
+PRESERVATION_PINS_SHA256 = "ed9187f9e4218a39c1f6cff6463f5a7dc05ed35305d60d1d6ae95476d3d9d5fa"
+if hashlib.sha256(PRESERVATION_PINS).hexdigest() != PRESERVATION_PINS_SHA256:
+    raise ValueError("Aura reviewed preservation inventory changed")
+PRESERVATION_FILES = json.loads(PRESERVATION_PINS)
+
+
+def reviewed_preservation_delta(source, change):
+    path = change["path"]
+    if path in FOCUSED_DELTA:
+        return True
+    digest = PRESERVATION_FILES.get(path)
+    return (digest is not None and change["status"] == "M" and
+            path in source.files and hashlib.sha256(source.read(path)).hexdigest() == digest)
+
+
+def explicit_discovery_controls(root):
+    """The five user-assigned Discover choices are not automatic enrichment."""
+    group = root.find("./widget-groupings/node[@label='$LOCALIZE[31942]']")
+    if group is None or group.attrib != {"label": "$LOCALIZE[31942]", "condition":
+            "System.AddonIsEnabled(plugin.video.themoviedb.helper)"}:
+        return set(), ()
+    choices = (
+        ("AuraDiscoverTrendingMovies", "trending_week", "movie", 31943),
+        ("AuraDiscoverTrendingTVShows", "trending_week", "tv", 31945),
+        ("AuraDiscoverPopularMovies", "popular", "movie", 31947),
+        ("AuraDiscoverPopularTVShows", "popular", "tv", 31948),
+        ("AuraDiscoverUpcomingMovies", "upcoming", "movie", 31949),
+    )
+    if len(group) != len(choices):
+        return set(), ()
+    routes = []
+    for node, (wid, info, kind, label) in zip(group, choices):
+        if node.tag != "shortcut" or node.attrib != {
+            "widget": wid, "label": "$LOCALIZE[%d]" % label, "widgetName": "$LOCALIZE[%d]" % label,
+            "icon": "DefaultTVShows.png" if kind == "tv" else "DefaultMovies.png",
+            "widgetType": "tvshows" if kind == "tv" else "movies", "widgetTarget": "videos",
+        }:
+            return set(), ()
+        category = "Aura%20Online%20Discovery" + ("%20TV" if kind == "tv" else "")
+        url = ("plugin://plugin.video.themoviedb.helper/?info=%s&tmdb_type=%s"
+               "&widget=true&limit=12&nextpage=false&cacheonly=true&fanarttv=false&plugin_category=%s&reload=0"
+               % (info, kind, category))
+        if node.text != url:
+            return set(), ()
+        routes.append(url)
+    comparisons = " | ".join("String.IsEqual($PARAM[content]," + url + ")" for url in routes)
+    items = "Integer.IsGreater(Container($PARAM[id]).NumItems,0)"
+    updating = "Container($PARAM[id]).IsUpdating"
+    return set(group), (items + " | " + updating + " | " + comparisons,
+                        "[" + comparisons + "] + !" + items + " + !" + updating,
+                        "![" + comparisons + "]")
 
 
 def po_messages(data):
@@ -505,7 +562,7 @@ def check_source(source, index_bytes=None):
     else:
         warnings.append("Official recursive closure NOT CHECKED: supply --index /path/to/official/omega/addons.xml; no automatic download.")
     changes = source.deltas()
-    unexpected = [change for change in changes if change["path"] not in FOCUSED_DELTA]
+    unexpected = [change for change in changes if not reviewed_preservation_delta(source, change)]
     checks.require("preservation:baseline-runtime", not unexpected, json.dumps(unexpected, sort_keys=True))
     return {
         **source.provenance(), "counts": counts, "checks": checks.results,
@@ -656,6 +713,8 @@ def migration_checks(checks, source, roots, original_xml):
     info_visible = info_section.findall("./definition/control[@type='group']/visible") if info_section is not None else []
     info_visible_wired = any(n.text == "$PARAM[visible]" for n in info_visible)
     checks.require("enrichment:info-section-visible-param", info_visible_wired)
+    explicit_discover, widget_comparisons = explicit_discovery_controls(xml("shortcuts/overrides.xml"))
+    checks.require("enrichment:explicit-discovery-routes", len(explicit_discover) == 5)
     ungated = []
     for name, root in roots.items():
         parents = {child: parent for parent in root.iter() for child in parent}
@@ -664,6 +723,12 @@ def migration_checks(checks, source, roots, original_xml):
             if not (re.search(r"SkinInfo\.(?:Player\.)?Online\.", value) or
                     re.search(r"(?:RunScript\(|plugin://)plugin\.video\.themoviedb\.helper", value, re.I) or
                     ("plugin://script.skin.info.service" in value and ("online=true" in value or "tmdb_id=" in value))):
+                continue
+            # Exact presentation-only comparisons do not invoke a provider.
+            # Only literal, provider-enabled picker choices are explicit consent.
+            if (name == "shortcuts/overrides.xml" and node in explicit_discover) or (
+                    name == "1080i/Includes_Widgets.xml" and node.tag == "visible"
+                    and not node.attrib and node.text in widget_comparisons):
                 continue
             context, ancestor = node.get("condition", ""), node
             while ancestor is not None:
@@ -769,11 +834,35 @@ def migration_checks(checks, source, roots, original_xml):
                    signature(original_xml("1080i/Includes_Global.xml").find("variable[@name='Global_Background_Image_NoFanart']")))
     provider_boundary_checks(checks, roots)
     label_routes = xml("1080i/Includes_Labels.xml").findall("variable/value")
-    ungated_routes = [node.text for node in label_routes if (node.text or "").startswith("plugin://script.skin.info.service/") and
-                     "System.AddonIsEnabled(script.skin.info.service)" not in node.get("condition", "")]
+    # Recognize only the reviewed indirect local route. Do not accept a mere
+    # substring match in an expanded or negated expression as its provider gate.
+    provider_enabled = "System.AddonIsEnabled(script.skin.info.service)"
+    local_guard = ("$EXP[Aura.LocalTVSubject] + String.IsEqual(Window(movieinformation).Property(Aura.Info.DBType),episode)"
+                   " + " + provider_enabled + " + String.IsEqual(System.AddonVersion(script.skin.info.service),2.0.2)")
+    local_route = ("plugin://script.skin.info.service/?action=getdetails"
+                   "&dbid=$INFO[Window(movieinformation).Property(Aura.Info.DBID)]"
+                   "&dbtype=$INFO[Window(movieinformation).Property(Aura.Info.DBType)]")
+    def local_tv_provider_checked(node):
+        return (node.text == local_route and node.get("condition") == "$EXP[Aura.LocalTVDetailsRequest]"
+                and expressions.get("Aura.LocalTVDetailsRequest") == local_guard)
+    ungated_routes = [node.text for node in label_routes if (node.text or "").startswith("plugin://script.skin.info.service/")
+                     and provider_enabled not in node.get("condition", "") and not local_tv_provider_checked(node)]
     checks.require("providers:library-routes-enabled", not ungated_routes, str(ungated_routes))
-    for mode in ("backup", "restore"):
-        checks.require("backup:mode:" + mode, "RunScript(script.xbmcbackup,mode=%s)" % mode in actions(settings))
+    checks.require("backup:mode:backup", "RunScript(script.xbmcbackup,mode=backup)" in actions(settings))
+    prepare = control(settings, 9902, "button")
+    handoff = control(settings, 9907, "button")
+    restore_guard = ("$EXP[Aura.Backup.Preparing] + $EXP[Aura.Backup.Destination] + "
+                     "Addon.SettingBool(script.xbmcbackup,always_prompt_restore_settings)")
+    checks.require("backup:manual-inactive-restore", prepare is not None and handoff is not None and
+                   [(n.get("condition"), n.text) for n in prepare.findall("onclick")] == [
+                       ("$EXP[Aura.Backup.Context] + !$EXP[Aura.Backup.Preparing]",
+                        "SetProperty(Aura.Backup.PrepareRestore,true)"),
+                       ("$EXP[Aura.Backup.Preparing]", "ClearProperty(Aura.Backup.PrepareRestore)")] and
+                   [(n.get("condition"), n.text) for n in handoff.findall("onclick")] == [
+                       (restore_guard, "ActivateWindow(InterfaceSettings,lookandfeel.skin)")] and
+                   handoff.findtext("enable") == restore_guard and
+                   not any(re.search(r"RunScript\(script\.xbmcbackup[^)]*,\s*(?:mode|action)=restore(?:[,)]|$)", xml_text, re.I)
+                           for xml_text in all_actions))
     checks.require("backup:settings", "Addon.OpenSettings(script.xbmcbackup)" in actions(settings))
     checks.require("backup:no-action-parameter", not re.search(r"RunScript\(script\.xbmcbackup,action=", text(settings), re.I))
     template = "shortcuts/template.xml"
@@ -800,7 +889,8 @@ def migration_checks(checks, source, roots, original_xml):
     widgets = [n.text for n in overrides.iter("shortcut") if (n.text or "").startswith("plugin://script.skin.info.service/")]
     for action, dbtype, seed in (("similar", "movie", "9986"), ("similar", "tvshow", "9987"),
                                  ("recommended", "movie", None), ("recommended", "tvshow", None), ("next_up", "episodes", None)):
-        matches = [url for url in widgets if "action=" + action in url and (action == "next_up" or "dbtype=" + dbtype in url)]
+        matches = [url for url in widgets if re.search(r"[?&]action=" + action + r"(?:&|$)", url)
+                   and (action == "next_up" or "dbtype=" + dbtype in url)]
         valid = len(matches) == 1 and "reload=$INFO[Window(Home).Property(SkinInfo.Library.Refreshed)]" in matches[0]
         if seed:
             content = xml("1080i/Includes_Widgets.xml").find(".//control[@id='%s']/content" % seed)

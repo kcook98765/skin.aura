@@ -255,11 +255,13 @@ class AiringCalendar(unittest.TestCase):
             self.assertTrue(messages[number])
         for ref in re.findall(r"\$LOCALIZE\[(31\d+)\]", ET.tostring(self.window, encoding="unicode")):
             self.assertTrue(messages[int(ref)])
-        # Fresh semantic IDs prevent existing en_us/de_de legacy translations
-        # from overriding the neutral fallback with the old provider's wording.
-        for locale in ("en_us", "de_de"):
-            translated, _ = po_messages((ROOT / ("language/resource.language.%s/strings.po" % locale)).read_bytes())
-            self.assertFalse(set(range(31972, 31979)) & translated.keys())
+        # US English explicitly uses the same neutral text. German uses the
+        # UK English fallback until these fresh IDs have a reviewed translation.
+        us, _ = po_messages((ROOT / "language/resource.language.en_us/strings.po").read_bytes())
+        de, _ = po_messages((ROOT / "language/resource.language.de_de/strings.po").read_bytes())
+        self.assertEqual({i: us.get(i) for i in range(31972, 31979)},
+                         {i: messages[i] for i in range(31972, 31979)})
+        self.assertFalse(set(range(31972, 31979)) & de.keys())
 
     def test_focus_edges_all_states_and_retry_mouse_target(self):
         for enabled, library, updating, rows, pending in itertools.product((False, True), repeat=5):

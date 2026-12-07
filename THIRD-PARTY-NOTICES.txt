@@ -25,8 +25,9 @@ Roboto-Regular-LineSpacingMod.ttf is a modified Roboto font. jurialmunkey
 introduced this exact binary in Horizon commit
 499b3044d358c6b26d7be826482df43dc4f15d26 on 2017-07-19, described as
 "linespacing mod of font so that textboxes play nice". It retains Google's
-2014 copyright and embedded Apache licensing. This records the known change;
-it is not a certification that every modified-file notice obligation is resolved.
+2014 copyright and embedded Apache licensing. In this candidate, the font
+also carries the modification notice in its own description metadata. The
+notice edit does not change glyphs, metrics, or rendering tables.
 Source: https://github.com/jurialmunkey/skin.horizon/commit/499b3044d358c6b26d7be826482df43dc4f15d26
 
 SIL Open Font License 1.1 (preserve the full copyright/license and Reserved Font
@@ -59,7 +60,8 @@ Archive: dejavu-fonts-ttf-2.37.tar.bz2
 
 Retained Apache/OFL faces carry their embedded permission notices. Full license
 texts and the identified Roboto line-spacing modification notice accompany them.
-Retained notices and font binaries were copied unchanged.
+The supplied license texts and other font binaries are unchanged. The Roboto
+line-spacing font differs only in description metadata and its file checksum.
 
 Other supplied font notices, preserved verbatim:
 - SF Distant Galaxy / ShyFonts: fonts/lyrics/SF Distant Galaxy_Readme.txt

@@ -2066,3 +2066,283 @@ msgstr "Choose date"
 msgctxt "#31932"
 msgid "Programme options"
 msgstr "Program options"
+
+msgctxt "#31913"
+msgid "Open Kodi Interface settings"
+msgstr "Open Kodi Interface settings"
+
+msgctxt "#31914"
+msgid "Cancel / return to Prepare restore"
+msgstr "Cancel / return to Prepare restore"
+
+msgctxt "#31916"
+msgid "Never restore while Aura is active: Kodi saves active skin settings on unload.[CR]1. Set a private destination. In Backup General, enable Ask before restoring Kodi UI settings. If hidden, raise Kodi's Settings level to Advanced or Expert from a standard Kodi settings screen.[CR]2. Open Kodi Interface settings; deliberately switch to Estuary first.[CR]3. Open Backup from Program add-ons; choose Restore and a trusted archive. At Restore Kodi UI Settings, select No. Select only Aura and Skin Shortcuts; check scopes. Cancel is not an undo.[CR]4. Restart Kodi while Estuary is active, then switch back to Aura. Master profile, same versions only."
+msgstr "Never restore while Aura is active: Kodi saves active skin settings on unload.[CR]1. Set a private destination. In Backup General, enable Ask before restoring Kodi UI settings. If hidden, raise Kodi's Settings level to Advanced or Expert from a standard Kodi settings screen.[CR]2. Open Kodi Interface settings; deliberately switch to Estuary first.[CR]3. Open Backup from Program add-ons; choose Restore and a trusted archive. At Restore Kodi UI Settings, select No. Select only Aura and Skin Shortcuts; check scopes. Cancel is not an undo.[CR]4. Restart Kodi while Estuary is active, then switch back to Aura. Master profile, same versions only."
+
+msgctxt "#31933"
+msgid "Search by category"
+msgstr "Search by category"
+
+msgctxt "#31934"
+msgid "Recently Added Episodes (Grouped)"
+msgstr "Recently Added Episodes (Grouped)"
+
+msgctxt "#31935"
+msgid "Continue Watching & Next Up"
+msgstr "Continue Watching & Next Up"
+
+msgctxt "#31936"
+msgid "Recently Added Video"
+msgstr "Recently Added Video"
+
+msgctxt "#31937"
+msgid "TV Shows & Episodes"
+msgstr "TV Shows & Episodes"
+
+msgctxt "#31938"
+msgid "Local Recommendations"
+msgstr "Local Recommendations"
+
+msgctxt "#31939"
+msgid "Live TV & Recordings"
+msgstr "Live TV & Recordings"
+
+msgctxt "#31940"
+msgid "Library & Sources"
+msgstr "Library & Sources"
+
+msgctxt "#31941"
+msgid "Recent Shows with Unwatched Episodes"
+msgstr "Recent Shows with Unwatched Episodes"
+
+msgctxt "#31942"
+msgid "Online Discovery (TMDb)"
+msgstr "Online Discovery (TMDb)"
+
+msgctxt "#31943"
+msgid "Trending Movies (Online, TMDb)"
+msgstr "Trending Movies (Online, TMDb)"
+
+msgctxt "#31944"
+msgid "Unavailable or no results. Check your connection."
+msgstr "Unavailable or no results. Check your connection."
+
+msgctxt "#31945"
+msgid "Trending TV Shows (Online, TMDb)"
+msgstr "Trending TV Shows (Online, TMDb)"
+
+msgctxt "#31946"
+msgid "Discover (Online)"
+msgstr "Discover (Online)"
+
+msgctxt "#31947"
+msgid "Popular Movies (Online, TMDb)"
+msgstr "Popular Movies (Online, TMDb)"
+
+msgctxt "#31948"
+msgid "Popular TV Shows (Online, TMDb)"
+msgstr "Popular TV Shows (Online, TMDb)"
+
+msgctxt "#31949"
+msgid "Upcoming Movies (Online, TMDb)"
+msgstr "Upcoming Movies (Online, TMDb)"
+
+msgctxt "#31950"
+msgid "Online cast & crew (TMDb)"
+msgstr "Online cast & crew (TMDb)"
+
+msgctxt "#31951"
+msgid "Online person (TMDb)"
+msgstr "Online person (TMDb)"
+
+msgctxt "#31952"
+msgid "Online directors (TMDb)"
+msgstr "Online directors (TMDb)"
+
+msgctxt "#31953"
+msgid "Online writers (TMDb)"
+msgstr "Online writers (TMDb)"
+
+msgctxt "#31954"
+msgid "Online details (TMDb)"
+msgstr "Online details (TMDb)"
+
+msgctxt "#31955"
+msgid "Release date"
+msgstr "Release date"
+
+msgctxt "#31956"
+msgid "Local library"
+msgstr "Local library"
+
+msgctxt "#31957"
+msgid "Discovery · Not matched to library"
+msgstr "Discovery · Not matched to library"
+
+msgctxt "#31958"
+msgid "Stored IMDb"
+msgstr "Stored IMDb"
+
+msgctxt "#31959"
+msgid "Stored TMDb"
+msgstr "Stored TMDb"
+
+msgctxt "#31960"
+msgid "Status"
+msgstr "Status"
+
+msgctxt "#31961"
+msgid "First aired"
+msgstr "First aired"
+
+msgctxt "#31962"
+msgid "Season"
+msgstr "Season"
+
+msgctxt "#31963"
+msgid "Episode"
+msgstr "Episode"
+
+msgctxt "#31964"
+msgid "Episodes"
+msgstr "Episodes"
+
+msgctxt "#31965"
+msgid "Watched"
+msgstr "Watched"
+
+msgctxt "#31966"
+msgid "Resumable"
+msgstr "Resumable"
+
+msgctxt "#31967"
+msgid "Unwatched"
+msgstr "Unwatched"
+
+msgctxt "#31968"
+msgid "Discography"
+msgstr "Discography"
+
+msgctxt "#31969"
+msgid "Album tracks"
+msgstr "Album tracks"
+
+msgctxt "#31970"
+msgid "Song contributors"
+msgstr "Song contributors"
+
+msgctxt "#31971"
+msgid "Original release date"
+msgstr "Original release date"
+
+msgctxt "#31972"
+msgid "The TV show library is empty."
+msgstr "The TV show library is empty."
+
+msgctxt "#31973"
+msgid "Scheduled"
+msgstr "Scheduled"
+
+msgctxt "#31974"
+msgid "Retry schedule"
+msgstr "Retry schedule"
+
+msgctxt "#31975"
+msgid "No schedule results, or schedule unavailable."
+msgstr "No schedule results, or schedule unavailable."
+
+msgctxt "#31976"
+msgid "Select a schedule row to browse its library series. Schedule dates do not indicate playable availability."
+msgstr "Select a schedule row to browse its library series. Schedule dates do not indicate playable availability."
+
+msgctxt "#31977"
+msgid "Library airing schedule • Today can include earlier airings"
+msgstr "Library airing schedule • Today can include earlier airings"
+
+msgctxt "#31978"
+msgid "Schedule unavailable while Skin Info Service is disabled."
+msgstr "Schedule unavailable while Skin Info Service is disabled."
+
+msgctxt "#31979"
+msgid "Library overview"
+msgstr "Library overview"
+
+msgctxt "#31980"
+msgid "Video: Total / Watched / Unwatched / In progress • % watched. Music: Total only."
+msgstr "Video: Total / Watched / Unwatched / In progress • % watched. Music: Total only."
+
+msgctxt "#31981"
+msgid "Series with episodes"
+msgstr "Series with episodes"
+
+msgctxt "#31982"
+msgid "Album artists"
+msgstr "Album artists"
+
+msgctxt "#31983"
+msgid "— means unavailable or unsupported. 0 means empty. In progress can overlap watched/unwatched. Select a row to browse its native library (except Album artists). Native display filters, including empty-series visibility, still apply."
+msgstr "— means unavailable or unsupported. 0 means empty. In progress can overlap watched/unwatched. Select a row to browse its native library (except Album artists). Native display filters, including empty-series visibility, still apply."
+
+msgctxt "#31984"
+msgid "Refresh counts"
+msgstr "Refresh counts"
+
+msgctxt "#31985"
+msgid "Reading local library…"
+msgstr "Reading local library…"
+
+msgctxt "#31986"
+msgid "Some counts unavailable or changed during refresh. Refresh to retry."
+msgstr "Some counts unavailable or changed during refresh. Refresh to retry."
+
+msgctxt "#31987"
+msgid "Local snapshot • Refresh after library or playback changes. No automatic updates."
+msgstr "Local snapshot • Refresh after library or playback changes. No automatic updates."
+
+msgctxt "#31988"
+msgid "Snapshot interrupted or not started. Select Refresh counts."
+msgstr "Snapshot interrupted or not started. Select Refresh counts."
+
+msgctxt "#31989"
+msgid "Counts unavailable in a locked non-master session. Native library browsing remains available."
+msgstr "Counts unavailable in a locked non-master session. Native library browsing remains available."
+
+msgctxt "#31990"
+msgid "Library maintenance"
+msgstr "Library maintenance"
+
+msgctxt "#31991"
+msgid "Update video library"
+msgstr "Update video library"
+
+msgctxt "#31992"
+msgid "Update music library"
+msgstr "Update music library"
+
+msgctxt "#31993"
+msgid "Clean video library… Open settings"
+msgstr "Clean video library… Open settings"
+
+msgctxt "#31994"
+msgid "Clean music library… Open settings"
+msgstr "Clean music library… Open settings"
+
+msgctxt "#31995"
+msgid "Clean opens Kodi settings. Select Clean library there and confirm to remove unavailable items. Clean is visible at Advanced or Expert level. At lower levels only the Library category may be focused. This page does not change the settings level.[CR]Actions are unavailable during a library operation or in a locked non-master session. Return to the overview and refresh counts after operations."
+msgstr "Clean opens Kodi settings. Select Clean library there and confirm to remove unavailable items. Clean is visible at Advanced or Expert level. At lower levels only the Library category may be focused. This page does not change the settings level.[CR]Actions are unavailable during a library operation or in a locked non-master session. Return to the overview and refresh counts after operations."
+
+msgctxt "#31996"
+msgid "Video library operation active. Kodi may be updating or cleaning."
+msgstr "Video library operation active. Kodi may be updating or cleaning."
+
+msgctxt "#31997"
+msgid "Music library operation active. Kodi may be updating or cleaning."
+msgstr "Music library operation active. Kodi may be updating or cleaning."
+
+msgctxt "#31998"
+msgid "No library operation reported active."
+msgstr "No library operation reported active."
+
+msgctxt "#31999"
+msgid "Maintenance unavailable in a locked non-master session."
+msgstr "Maintenance unavailable in a locked non-master session."

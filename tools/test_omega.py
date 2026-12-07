@@ -280,7 +280,7 @@ class StaticRegressions(unittest.TestCase):
     def test_secondary_action_and_preserved_content(self):
         self.assertFails(self.report(lambda data: self.edit(data, "1080i/Includes_Dialog.xml",
             "./include[@name='Dialog_Select_Standard']//control[@id='8']", remove=True)), "select:secondary8-in-include")
-        for name in ("1080i/MyMusicNav.xml", "shortcuts/template.xml", "1080i/Font.xml",
+        for name in ("1080i/MyMusicNav.xml", "shortcuts/template.xml",
                      "colors/defaults.xml", "media/Textures.xbt", "fonts/Roboto-Regular.ttf"):
             with self.subTest(protected=name):
                 self.assertFails(self.report(changes=[{"status": "M", "path": name}]), "preservation:baseline-runtime")
@@ -374,9 +374,44 @@ class StaticRegressions(unittest.TestCase):
         self.assertFails(self.report(lambda data: data.update({"1080i/Includes_Images.xml": data["1080i/Includes_Images.xml"].replace(b"Skin.HasSetting(Aura.OnlineEnrichment)", b"true")})), "enrichment:online-consumers-gated")
         self.assertFails(self.report(lambda data: data.update({"1080i/Includes_Images.xml": data["1080i/Includes_Images.xml"].replace(b"Skin.HasSetting(Aura.OnlineEnrichment)", b"!Skin.HasSetting(Aura.OnlineEnrichment)")})), "enrichment:online-consumers-gated")
         self.assertFails(self.report(lambda data: data.update({"1080i/Startup.xml": data["1080i/Startup.xml"].replace(b"<controls>", b"<onload>Skin.SetBool(TMDbHelper.Service)</onload><controls>", 1)})), "enrichment:online-flags-opt-in")
-        for mode in ("backup", "restore"):
-            self.assertFails(self.report(lambda data: data.update({"1080i/SkinSettings.xml": data["1080i/SkinSettings.xml"].replace(("mode=" + mode).encode(), ("action=" + mode).encode())})), "backup:mode:" + mode)
+        self.assertFails(self.report(lambda data: data.update({"1080i/SkinSettings.xml":
+            data["1080i/SkinSettings.xml"].replace(b"mode=backup", b"action=backup")})), "backup:mode:backup")
+        for bad in ("RunScript(script.xbmcbackup,mode=restore)", "ActivateWindow(Home)"):
+            self.assertFails(self.report(lambda data: self.edit(data, "1080i/SkinSettings.xml",
+                ".//control[@id='9907']/onclick", value=bad)), "backup:manual-inactive-restore")
+        self.assertPasses(self.report(), "backup:manual-inactive-restore")
         self.assertFails(self.report(lambda data: data.update({"1080i/Startup.xml": data["1080i/Startup.xml"].replace(b"<controls>", b"<onload>Skin.ResetAll()</onload><controls>", 1)})), "startup:no-reset-all")
+
+    def test_scoped_discover_provider_and_preservation_acceptance(self):
+        self.assertPasses(self.report(), "enrichment:explicit-discovery-routes")
+        self.assertPasses(self.report(), "providers:library-routes-enabled")
+        self.assertPasses(self.report(), "widgets:official-next_up-episodes")
+        def discover_without_consent(data):
+            p = "shortcuts/overrides.xml"
+            data[p] = data[p].replace(
+                b'condition="System.AddonIsEnabled(plugin.video.themoviedb.helper)"', b'condition="true"')
+        report = self.report(discover_without_consent)
+        self.assertFails(report, "enrichment:explicit-discovery-routes")
+        self.assertFails(report, "enrichment:online-consumers-gated")
+        def allow_uncached_discover(data):
+            p = "shortcuts/overrides.xml"
+            data[p] = data[p].replace(b"cacheonly=true", b"cacheonly=false", 1)
+        self.assertFails(self.report(allow_uncached_discover), "enrichment:explicit-discovery-routes")
+        p = "1080i/Includes_Labels.xml"
+        self.assertFails(self.report(lambda data: self.edit(data, p,
+            "expression[@name='Aura.LocalTVDetailsRequest']", value="true")), "providers:library-routes-enabled")
+        self.assertFails(self.report(lambda data: data.update({"shortcuts/overrides.xml":
+            data["shortcuts/overrides.xml"].replace(b"action=next_up&amp;", b"action=next_up_favourites&amp;")})),
+            "widgets:official-next_up-episodes")
+        p = "fonts/Roboto-Regular-LineSpacingMod.ttf"
+        real = (ROOT / p).read_bytes()
+        change = [{"path": p, "status": "M"}]
+        self.assertPasses(self.report(lambda data: data.update({p: real}), change),
+                          "preservation:baseline-runtime")
+        self.assertFails(self.report(lambda data: data.update({p: real + b"unexpected"}), change),
+                         "preservation:baseline-runtime")
+        self.assertFails(self.report(lambda data: data.update({p: real}), [{"path": p, "status": "A"}]),
+                         "preservation:baseline-runtime")
 
     def test_calendar_contract_negative_perturbations(self):
         path = "1080i/Custom_1140_AiringCalendar.xml"

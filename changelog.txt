@@ -1,5 +1,5 @@
 [B]2.2.1[/B]
-Replace the icon and splash artwork with original Aura artwork. No changes to skin behavior or dependency requirements.
+Replace the icon and splash artwork with original Aura artwork. Add the inherited Roboto line-spacing change notice inside the font without changing its appearance. Include missing US English labels using existing English wording. Dependency requirements are unchanged.
 
 [B]2.1.1[/B]
 Fix episode video-info cast portraits inheriting season posters from the underlying library view.

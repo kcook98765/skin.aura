@@ -76,3 +76,10 @@ Repository admission does not grant underlying third-party rights.
 See [Publication](PUBLICATION.md) for the source and installable-release
 workflow. Remaining evidence and deferred material work are tracked in
 [Aura issue #59](https://github.com/kcook98765/skin.aura/issues/59).
+
+## Aura 2.2.1 modified Roboto notice candidate
+
+The bundled line-spacing variant matched the historical Horizon binary. This
+review candidate adds the historical change attribution to the font description
+metadata. It preserves existing license and copyright records, the sidecar
+notice, and every rendering table. No appearance change is intended.
