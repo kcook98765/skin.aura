@@ -683,7 +683,7 @@ class StaticRegressions(unittest.TestCase):
         self.assertPasses(baseline, "providers:library-routes-enabled")
         for path, addon in (("1080i/Includes_Global.xml", "script.skin.info.service"),
                             ("1080i/Includes_Labels.xml", "script.skin.info.service"),
-                            ("1080i/Includes_Object.xml", "script.embuary.info")):
+                            ("1080i/DialogVideoInfo.xml", "script.embuary.info")):
             def mutate(data):
                 token = ("System.AddonIsEnabled(%s)" % addon).encode()
                 self.assertIn(token, data[path])
