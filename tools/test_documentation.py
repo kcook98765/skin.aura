@@ -12,7 +12,7 @@ from test_notices import FONT_NOTICES, NOTICE
 class DocumentationRegressions(unittest.TestCase):
     def test_readme_keeps_candidate_target_attribution_and_permission_limits(self):
         readme = (ROOT / "README.md").read_text()
-        for phrase in ("2.1.1 ALPHA", "2.2.0 BETA", "2.2.1 artwork candidate (not yet published)",
+        for phrase in ("2.1.1 ALPHA", "2.2.0 BETA", "2.2.1 release",
                        "21.3", "5.17.0", "jurialmunkey/skin.aura", "kcook98765/skin.aura",
                        NOTICE, "Kodi Lab", "OpenCode", "AI-assisted tooling"):
             self.assertIn(phrase, readme)

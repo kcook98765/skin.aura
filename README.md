@@ -2,16 +2,17 @@
 
 ![Aura Omega](fanart.jpg)
 
-**Aura 2.2.0 BETA** continues [jurialmunkey’s original Aura skin](https://github.com/jurialmunkey/skin.aura) for Kodi 21 Omega. It keeps Aura’s horizontal Home menu, customizable widgets and remote-friendly layout.
+**Aura 2.2.1 BETA** continues [jurialmunkey’s original Aura skin](https://github.com/jurialmunkey/skin.aura) for Kodi 21 Omega. It keeps Aura’s horizontal Home menu, customizable widgets and remote-friendly layout.
 
 **Kodi Forum:** [Project discussion](https://forum.kodi.tv/showthread.php?tid=389836) for community questions and feedback.
 
-## 2.2.1 artwork candidate (not yet published)
+## 2.2.1 release
 
-The candidate replaces the Aura icon and default splash with original artwork.
-Skin layouts, features, settings and dependency declarations are unchanged.
-The install instructions below describe the existing public release.
-See [artwork provenance and build notes](docs/ORIGINAL-BRANDING-221.md).
+This update replaces the Aura icon and default splash with original artwork,
+documents the inherited Roboto change without affecting rendering, and fills
+missing US English labels. Aura 2.2.0 BETA is retired from public downloads.
+See [artwork provenance and build notes](docs/ORIGINAL-BRANDING-221.md) and the
+[exact release source](https://github.com/kcook98765/skin.aura/tree/v2.2.1-omega-beta).
 
 ## Install or update
 
@@ -19,9 +20,9 @@ See [artwork provenance and build notes](docs/ORIGINAL-BRANDING-221.md).
 
 1. In Kodi, open **Settings → File manager → Add source**. Enter `https://kcook98765.github.io/kcook-lab-repo/` and name the source **kcook-lab-repo**.
 2. Open **Settings → Add-ons → Install from zip file**. Select the source and install [**repository.ai.kodi-0.1.1.zip**](https://kcook98765.github.io/kcook-lab-repo/repository.ai.kodi-0.1.1.zip). If Kodi prompts for **Unknown sources**, read its warning before continuing. Skip these two steps if you already have the repository.
-3. Open **Install from repository → kcook-lab-repo → Look and feel → Skin → Aura**. Install or update to 2.2.0 and let Kodi resolve its dependencies. Activate Aura in **Settings → Interface → Skin**.
+3. Open **Install from repository → kcook-lab-repo → Look and feel → Skin → Aura**. Install or update to 2.2.1 and let Kodi resolve its dependencies. Activate Aura in **Settings → Interface → Skin**.
 
-For a manual installation, download [skin.aura-2.2.0.zip](https://kcook98765.github.io/kcook-lab-repo/packages/skin.aura/skin.aura-2.2.0.zip) and use Kodi’s **Install from zip file**. The [release notes and checksum](https://github.com/kcook98765/kcook-lab-repo/releases/tag/aura-omega-2.2.0-beta) identify the installer. GitHub’s automatically generated source archive is for browsing and building source.
+For a manual installation, download [skin.aura-2.2.1.zip](https://kcook98765.github.io/kcook-lab-repo/packages/skin.aura/skin.aura-2.2.1.zip) and use Kodi’s **Install from zip file**. The [release notes and checksum](https://github.com/kcook98765/kcook-lab-repo/releases/tag/aura-omega-2.2.1-beta) identify the installer. GitHub’s automatically generated source archive is for browsing and building source.
 
 **Upgrading from 2.1.1 ALPHA?** Make a private Aura and Skin Shortcuts backup. Switch to **Estuary**, restart Kodi, and install the update with Estuary active. Switch back to Aura, restart and check your menus, widgets and settings. Reselect any widgets still pointing to retired providers. [Alpha release record](https://github.com/kcook98765/kcook-lab-repo/releases/tag/aura-omega-2.1.1-alpha)
 
@@ -47,7 +48,7 @@ Use Backup 1.7.3 and select only **Aura** and **Skin Shortcuts**. Decline restor
 
 Kodi’s official add-on repository supplies the required helpers and default artwork packs. These include Skin Shortcuts for Home customization, Global Search, TMDb Helper and Skin Info Service for provider-backed views, and Backup for manual archives. The skin declares the Kodi GUI 5.17.0 and Python 3.0.1 APIs. [Dependency declarations](addon.xml)
 
-This unofficial Beta was tested on **Flathub Kodi 21.3 Omega on Linux amd64** with the documented test profiles. Other Linux builds, Windows, Android, Shield, and connected PVR have separate coverage limits. Automatic artwork-derived colours, broader online schedules and extended online music are deferred. [Compatibility details](docs/COMPATIBILITY.md)
+This unofficial Beta was tested on **Kodi 21.3 Omega on Linux amd64** with the documented test profiles. Other Linux builds, Windows, Android, Shield, and connected PVR have separate coverage limits. Automatic artwork-derived colours, broader online schedules and extended online music are deferred. [Compatibility details](docs/COMPATIBILITY.md)
 
 ## Credits and help
 
