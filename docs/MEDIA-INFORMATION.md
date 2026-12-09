@@ -429,3 +429,18 @@ Python or establish native behavior.
 * The Stage 3 required runtime manifest path
   `1080i/Custom_1141_SearchCategories.xml` remains part of the final packaging
   approval gate; see `GLOBAL-SEARCH.md` and `PERSON-EXPLORATION.md`.
+
+## Native movie versions and extras (Omega)
+
+Open a movie from Kodi's local library and choose **Versions** or **Extras**
+in Aura's Movie Info action row. These open Kodi's own managers. Versions
+keeps different cuts or encodes under one library title; Extras holds bonus
+clips. Use the manager's **Play** button to play the selected entry. Kodi does
+the linking and manages the default version. The actions are also available
+for an ordinary local movie so you can add its first version or extra.
+
+The management actions are hidden outside the library movie context and in
+Aura's kiosk mode. The existing file-based Special Features row is separate;
+its entries are not automatically migrated or removed. See Kodi's
+[Video versions](https://kodi.wiki/view/Video_versions) and
+[Video extras](https://kodi.wiki/view/Video_extras) guides for library setup.

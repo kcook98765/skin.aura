@@ -72,6 +72,15 @@ def reviewed_preservation_delta(source, change):
     path = change["path"]
     if path in FOCUSED_DELTA:
         return True
+    if path == "1080i/Includes_View_List.xml" and change["status"] == "M" and path in source.files:
+        # Narrow Omega change: only the two removed channel-number labels may
+        # differ from the historical file. Do not relax layout or other PVR guards.
+        original = b"$INFO[ListItem.ChannelNumber,,. ]"
+        supported = b"$INFO[ListItem.ChannelNumberLabel,,. ]"
+        data = source.read(path)
+        return (data.count(original) == 0 and data.count(supported) == 2 and
+                hashlib.sha256(data.replace(supported, original)).hexdigest() ==
+                "cc21063e8015cc87a4ebe3cb68f05386e3e341bd713c674e189b3525b7bbffa6")
     digest = PRESERVATION_FILES.get(path)
     return (digest is not None and change["status"] == "M" and
             path in source.files and hashlib.sha256(source.read(path)).hexdigest() == digest)

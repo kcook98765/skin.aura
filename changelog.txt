@@ -1,3 +1,6 @@
+[B]2.2.2[/B]
+Open Kodi's native Versions and Extras managers from Movie Info for library movies. Use the supported channel-number label in PVR lists and widgets. Restore navigation past the retired Studio Movies row. Use the currently playing file for pathname-based badges in the video and music-video information overlays. No layout redesign or new dependencies.
+
 [B]2.2.1[/B]
 Replace the icon and splash artwork with original Aura artwork. Add the inherited Roboto line-spacing change notice inside the font without changing its appearance. Include missing US English labels using existing English wording. Dependency requirements are unchanged.
 

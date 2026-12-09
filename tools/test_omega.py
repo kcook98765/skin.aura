@@ -285,6 +285,13 @@ class StaticRegressions(unittest.TestCase):
             with self.subTest(protected=name):
                 self.assertFails(self.report(changes=[{"status": "M", "path": name}]), "preservation:baseline-runtime")
 
+    def test_channel_number_migration_does_not_relax_preservation_guard(self):
+        p = "1080i/Includes_View_List.xml"
+        change = [{"status": "M", "path": p}]
+        self.assertPasses(self.report(changes=change), "preservation:baseline-runtime")
+        self.assertFails(self.report(lambda data: data.update({p: data[p] + b" "}), change),
+                         "preservation:baseline-runtime")
+
     def test_python_ast_only_and_broken_expressions(self):
         value = "$PYTHON[[']', [1, 2]][0]]suffix$PYTHON['''x]y''']"
         expressions = list(python_expressions(value))
@@ -1084,7 +1091,7 @@ class PackagingRegressions(unittest.TestCase):
                              (parent / "two" / two["zip"]["name"]).read_bytes())
             self.assertTrue(one["zip"]["crc_verified"])
             self.assertTrue(one["zip"]["readback_tree_consistent"])
-            self.assertEqual(one["zip"]["name"], "skin.aura-2.2.1-omega-private.zip")
+            self.assertEqual(one["zip"]["name"], "skin.aura-2.2.2-omega-private.zip")
             self.assertEqual(one["addon"]["version"], VERSION)
             self.assertEqual(set(one["files"]), set(source.files))
             self.assertEqual(json.loads((parent / "one/receipt.json").read_text()), one)
