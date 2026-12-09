@@ -44,4 +44,3 @@ class NativeMovieActionTests(unittest.TestCase):
         self.assertEqual(images[0]["onup"], "9502")
         self.assertNotIn("9503", ET.tostring(dialog, encoding="unicode"))
         self.assertIsNone(dialog.find(".//control[@id='9006']"))
-
