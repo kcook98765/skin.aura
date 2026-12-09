@@ -57,6 +57,7 @@
          never read Home service ratings or a cast/Similar container as this title. -->
     <expression name="Aura.InfoSubject">Window.IsVisible(movieinformation) + String.IsEqual(ListItem.DBType,Window(movieinformation).Property(Aura.Info.DBType)) + !String.IsEmpty(Window(movieinformation).Property(Aura.Info.MovieTitle)) + String.IsEqual(ListItem.Title,Window(movieinformation).Property(Aura.Info.MovieTitle)) + String.IsEqual(ListItem.FileNameAndPath,Window(movieinformation).Property(Aura.Info.MoviePath)) + String.IsEqual(ListItem.DBID,Window(movieinformation).Property(Aura.Info.DBID)) + String.IsEqual(ListItem.UniqueID(tmdb),Window(movieinformation).Property(Aura.Info.TMDB))</expression>
     <expression name="Aura.MovieSubject">$EXP[Aura.InfoSubject] + String.IsEqual(Window(movieinformation).Property(Aura.Info.DBType),movie)</expression>
+    <expression name="Aura.NativeMovieAssets">$EXP[Aura.MovieSubject] + Integer.IsGreater(Window(movieinformation).Property(Aura.Info.DBID),0) + !$EXP[Aura.PersonDiscovery] + !Window.IsVisible(Custom_1140_AiringCalendar.xml) + !Skin.HasSetting(global.kioskmode)</expression>
     <!-- Stage 8B: only positively local TV subjects; no default/online-row state.
          Reuse 8A's escaped title/path snapshots (names retained for compatibility).
          Coordinates also bind seasons/episodes, including specials season zero. -->

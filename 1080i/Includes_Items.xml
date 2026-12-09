@@ -205,6 +205,21 @@
                 <visible>!Window.IsVisible(Custom_1140_AiringCalendar.xml)</visible>
             </item>
 
+            <!-- Native library management, not the legacy Specials row. -->
+            <item>
+                <label>$INFO[Control.GetLabel(14)]</label>
+                <icon>special://skin/extras/icons/sets.png</icon>
+                <onclick>SendClick(14)</onclick>
+                <visible>$EXP[Aura.NativeMovieAssets] + Control.IsEnabled(14)</visible>
+            </item>
+
+            <item>
+                <label>$INFO[Control.GetLabel(15)]</label>
+                <icon>special://skin/extras/icons/film.png</icon>
+                <onclick>SendClick(15)</onclick>
+                <visible>$EXP[Aura.NativeMovieAssets] + Control.IsEnabled(15)</visible>
+            </item>
+
             <!-- Plot -->
             <item>
                 <label>$LOCALIZE[207]</label>

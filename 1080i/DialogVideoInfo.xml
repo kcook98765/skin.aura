@@ -642,7 +642,7 @@
                     <include content="Object_VideoInfo_CastList" condition="String.IsEqual(ListItem.DBType,movie)">
                         <param name="onup" value="9501" />
                         <param name="id" value="9502" />
-                        <param name="ondown" value="9503" />
+                        <param name="ondown" value="9504" />
                         <param name="label" value="$INFO[ListItem.Title,$LOCALIZE[31350],]" />
                         <param name="content" value="$VAR[Aura_InfoSimilarMovies]" />
                         <param name="infolabel" value="false" />
@@ -654,7 +654,7 @@
                     <include content="Object_VideoInfo_CastList" condition="!String.IsEqual(ListItem.DBType,movie)">
                         <param name="onup" value="9501" />
                         <param name="id" value="9502" />
-                        <param name="ondown" value="9503" />
+                        <param name="ondown" value="9504" />
                         <param name="label" value="$INFO[ListItem.Title,$LOCALIZE[31350],]" />
                         <param name="content" value="$VAR[Aura_InfoSimilarTV]" />
                         <param name="infolabel" value="false" />
@@ -662,22 +662,9 @@
                         <param name="visible" value="!Skin.HasSetting(VideoInfo.SimilarTvShows)" />
                     </include>
 
-<!-- Studio Movies 9503
-                    <include content="Object_VideoInfo_CastList">
-                        <param name="onup" value="9502" />
-                        <param name="id" value="9503" />
-                        <param name="ondown" value="9504" />
-                        <param name="label" value="$INFO[ListItem.Studio,$LOCALIZE[31025] ,]" />
-                        <param name="content" value="$VAR[Defs_VideoInfo_StudioMovies]" />
-                        <param name="infolabel" value="false" />
-                        <param name="include_onclick" value="true" />
-                        <param name="onclick" value="noop" />
-                        <param name="visible" value="!Skin.HasSetting(VideoInfo.StudioMovies)" />
-                    </include>
--->
                     <!-- Images -->
                     <include content="Object_VideoInfo_CastList">
-                        <param name="onup" value="9503" />
+                        <param name="onup" value="9502" />
                         <param name="id" value="9504" />
                         <param name="ondown" value="9505" />
                         <param name="label" value="$LOCALIZE[31365]" />
@@ -1056,11 +1043,15 @@
             <onclick>SetFocus(300)</onclick>
         </control>
 
-        <control type="button" id="9006">
-            <label>20339</label>
-            <onclick>SetFocus(9503)</onclick>
-            <visible>String.IsEqual(ListItem.DBType,movie)</visible>
-            <visible>!String.IsEmpty(ListItem.IMDBNumber)</visible>
+        <!-- Kodi Omega handles these IDs using the current native movie item. -->
+        <control type="button" id="14">
+            <description>Manage video versions</description>
+            <label>$LOCALIZE[40000]</label>
+            <include>Defs_Hidden_Button</include>
+        </control>
+        <control type="button" id="15">
+            <description>Manage video extras</description>
+            <label>$LOCALIZE[40211]</label>
             <include>Defs_Hidden_Button</include>
         </control>
 

@@ -1010,7 +1010,7 @@
                     <texture background="true" diffuse="diffuse/widgetsquare.png">$INFO[ListItem.Icon]</texture>
                     <aspectratio scalediffuse="false">scale</aspectratio>
                     <visible>!String.Contains(ListItem.Icon,/extras/icons/) + !String.Contains(ListItem.Icon,Default)</visible>
-                    <visible>String.IsEmpty(ListItem.ChannelName) + String.IsEmpty(ListItem.ChannelNumber) + !String.Contains(ListItem.FileNameAndPath,channelid)</visible>
+                    <visible>String.IsEmpty(ListItem.ChannelName) + String.IsEmpty(ListItem.ChannelNumberLabel) + !String.Contains(ListItem.FileNameAndPath,channelid)</visible>
                 </control>
                 <control type="image">
                     <top>0</top>
@@ -1020,7 +1020,7 @@
                     <texture background="true" colordiffuse="$PARAM[color]" diffuse="diffuse/widgetsquare.png">$INFO[ListItem.Icon]</texture>
                     <aspectratio scalediffuse="false">scale</aspectratio>
                     <visible>!String.Contains(ListItem.Icon,/extras/icons/) + String.Contains(ListItem.Icon,Default)</visible>
-                    <visible>String.IsEmpty(ListItem.ChannelName) + String.IsEmpty(ListItem.ChannelNumber) + !String.Contains(ListItem.FileNameAndPath,channelid)</visible>
+                    <visible>String.IsEmpty(ListItem.ChannelName) + String.IsEmpty(ListItem.ChannelNumberLabel) + !String.Contains(ListItem.FileNameAndPath,channelid)</visible>
                 </control>
                 <control type="image">
                     <top>0</top>
@@ -1030,7 +1030,7 @@
                     <texture background="true" diffuse="diffuse/widgetsquare.png">$INFO[ListItem.Icon]</texture>
                     <aspectratio scalediffuse="false">keep</aspectratio>
                     <visible>!String.Contains(ListItem.Icon,/extras/icons/)</visible>
-                    <visible>!String.IsEmpty(ListItem.ChannelName) | !String.IsEmpty(ListItem.ChannelNumber) | String.Contains(ListItem.FileNameAndPath,channelid)</visible>
+                    <visible>!String.IsEmpty(ListItem.ChannelName) | !String.IsEmpty(ListItem.ChannelNumberLabel) | String.Contains(ListItem.FileNameAndPath,channelid)</visible>
                 </control>
                 <control type="image">
                     <top>47</top>
@@ -1058,7 +1058,7 @@
                     <texture background="true" diffuse="diffuse/widgetsquare.png">$INFO[ListItem.Icon]</texture>
                     <aspectratio scalediffuse="false">scale</aspectratio>
                     <visible>!String.Contains(ListItem.Icon,/extras/icons/) + !String.Contains(ListItem.Icon,Default)</visible>
-                    <visible>String.IsEmpty(ListItem.ChannelName) + String.IsEmpty(ListItem.ChannelNumber) + !String.Contains(ListItem.FileNameAndPath,channelid)</visible>
+                    <visible>String.IsEmpty(ListItem.ChannelName) + String.IsEmpty(ListItem.ChannelNumberLabel) + !String.Contains(ListItem.FileNameAndPath,channelid)</visible>
                 </control>
                 <control type="image">
                     <top>0</top>
@@ -1068,7 +1068,7 @@
                     <texture background="true" colordiffuse="$PARAM[color]" diffuse="diffuse/widgetsquare.png">$INFO[ListItem.Icon]</texture>
                     <aspectratio scalediffuse="false">scale</aspectratio>
                     <visible>!String.Contains(ListItem.Icon,/extras/icons/) + String.Contains(ListItem.Icon,Default)</visible>
-                    <visible>String.IsEmpty(ListItem.ChannelName) + String.IsEmpty(ListItem.ChannelNumber) + !String.Contains(ListItem.FileNameAndPath,channelid)</visible>
+                    <visible>String.IsEmpty(ListItem.ChannelName) + String.IsEmpty(ListItem.ChannelNumberLabel) + !String.Contains(ListItem.FileNameAndPath,channelid)</visible>
                 </control>
                 <control type="image">
                     <top>0</top>
@@ -1078,7 +1078,7 @@
                     <texture background="true" diffuse="diffuse/widgetsquare.png">$INFO[ListItem.Icon]</texture>
                     <aspectratio scalediffuse="false">keep</aspectratio>
                     <visible>!String.Contains(ListItem.Icon,/extras/icons/)</visible>
-                    <visible>!String.IsEmpty(ListItem.ChannelName) | !String.IsEmpty(ListItem.ChannelNumber) | String.Contains(ListItem.FileNameAndPath,channelid)</visible>
+                    <visible>!String.IsEmpty(ListItem.ChannelName) | !String.IsEmpty(ListItem.ChannelNumberLabel) | String.Contains(ListItem.FileNameAndPath,channelid)</visible>
                 </control>
                 <control type="image">
                     <top>47</top>

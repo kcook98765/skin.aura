@@ -125,11 +125,6 @@
             </control>
         </definition>
     </include>
-<!--
-    <variable name="Defs_VideoInfo_StudioMovies">
-         <value condition="Container.Content(movies)">plugin://script.extendedinfo?info=studio&amp;&amp;studio=$INFO[ListItem.Studio]</value> 
-    </variable>
--->
     <variable name="Defs_VideoInfo_Images2">
         <value condition="Container.Content(movies) + !String.StartsWith(ListItem.Path,plugin://)">$INFO[ListItem.Path,,/extrafanart/]</value>
         <value condition="!Container.Content(movies) + !String.StartsWith(ListItem.Path,plugin://)">$INFO[ListItem.FileNameAndPath,,/extrafanart/]</value>
