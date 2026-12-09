@@ -417,7 +417,10 @@ class ReviewedInventoryRegressions(unittest.TestCase):
 
     def test_unapproved_candidate_versions_fail_before_output(self):
         from test_omega import MemorySource
-        for version in ("2.1.1", "2.1.90", "2.1.89", "2.1.91", "2.2.0", "2.2.2"):
+        major, minor, patch = map(int, VERSION.split("."))
+        next_unapproved = f"{major}.{minor}.{patch + 1}"
+        older = ("2.1.1", "2.1.90", "2.1.89", "2.1.91", "2.2.0", "2.2.1")
+        for version in (*older, next_unapproved):
             with self.subTest(version=version), tempfile.TemporaryDirectory(dir="/tmp") as temporary:
                 data = {"addon.xml": ('<addon id="skin.aura" name="Aura" provider-name="kcook98765" '
                                       'version="%s"/>' % version).encode()}
