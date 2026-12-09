@@ -320,7 +320,7 @@ class ReviewedInventoryRegressions(unittest.TestCase):
         source = Source(ROOT, baseline=True, archive=True)
         self.assertEqual(ET.fromstring(source.read("addon.xml")).get("version"), "2.0.23")
         self.assertEqual(BASELINE_VERSION, "2.0.23")
-        self.assertEqual(VERSION, "2.2.1")
+        self.assertEqual(VERSION, "2.2.2")
         self.assertIn("README", source.files)
         self.assertNotIn("README.md", source.files)
         self.assertNotIn("resources/library_overview.py", source.files)
@@ -398,7 +398,7 @@ class ReviewedInventoryRegressions(unittest.TestCase):
     def test_numeric_release_version_ordering(self):
         self.assertRegex(VERSION, r"^[0-9]+\.[0-9]+\.[0-9]+$")
         # Only these numeric comparators; not a general Kodi version sort.
-        self.assertEqual(VERSION, "2.2.1")
+        self.assertEqual(VERSION, "2.2.2")
         published, historical_private, frozen_beta = (
             tuple(map(int, version.split(".")))
             for version in ("2.1.1", "2.1.90", VERSION))

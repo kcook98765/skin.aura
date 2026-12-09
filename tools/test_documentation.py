@@ -12,7 +12,7 @@ from test_notices import FONT_NOTICES, NOTICE
 class DocumentationRegressions(unittest.TestCase):
     def test_readme_keeps_candidate_target_attribution_and_permission_limits(self):
         readme = (ROOT / "README.md").read_text()
-        for phrase in ("2.1.1 ALPHA", "2.2.0 BETA", "2.2.1 release",
+        for phrase in ("2.1.1 ALPHA", "2.2.0 BETA", "2.2.2 release",
                        "21.3", "5.17.0", "jurialmunkey/skin.aura", "kcook98765/skin.aura",
                        NOTICE, "Kodi Lab", "OpenCode", "AI-assisted tooling"):
             self.assertIn(phrase, readme)
@@ -62,7 +62,7 @@ class DocumentationRegressions(unittest.TestCase):
         data = (ROOT / "addon.xml").read_bytes()
         addon = ET.fromstring(data)
         self.assertEqual(addon.get("id"), "skin.aura")
-        self.assertEqual(addon.get("version"), "2.2.1")
+        self.assertEqual(addon.get("version"), "2.2.2")
         self.assertEqual(addon.find("./requires/import[@addon='xbmc.gui']").get("version"), "5.17.0")
 
 
