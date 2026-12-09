@@ -33,7 +33,7 @@ class DistributionContracts(unittest.TestCase):
 
     def test_public_release_and_safety_facts(self):
         readme = (ROOT / "README.md").read_text()
-        for phrase in ("2.1.1 ALPHA", "2.2.0 BETA", "2.2.1 artwork candidate (not yet published)",
+        for phrase in ("2.1.1 ALPHA", "2.2.0 BETA", "2.2.1 BETA",
                        "21.3", "5.17.0", "repository.ai.kodi-0.1.1.zip",
                        "tid=328558", "tid=388999", "Estuary", "original artwork"):
             self.assertIn(phrase, readme)

@@ -285,6 +285,13 @@ class StaticRegressions(unittest.TestCase):
             with self.subTest(protected=name):
                 self.assertFails(self.report(changes=[{"status": "M", "path": name}]), "preservation:baseline-runtime")
 
+    def test_channel_number_migration_does_not_relax_preservation_guard(self):
+        p = "1080i/Includes_View_List.xml"
+        change = [{"status": "M", "path": p}]
+        self.assertPasses(self.report(changes=change), "preservation:baseline-runtime")
+        self.assertFails(self.report(lambda data: data.update({p: data[p] + b" "}), change),
+                         "preservation:baseline-runtime")
+
     def test_python_ast_only_and_broken_expressions(self):
         value = "$PYTHON[[']', [1, 2]][0]]suffix$PYTHON['''x]y''']"
         expressions = list(python_expressions(value))
